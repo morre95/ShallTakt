@@ -198,7 +198,7 @@ void main() {
         .import(name: 'Laptop', text: buildPrivateKey());
     app.container.read(routerProvider).push(Routes.newConnection);
     await app.settle();
-    await app.tapText(app.l10n.formAuthKey);
+    await app.tapText(app.l10n.formKey);
     await app.tapText(app.l10n.formKeyNone);
     await app.tap(find.textContaining('Laptop'));
 
