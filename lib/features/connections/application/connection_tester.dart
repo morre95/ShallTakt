@@ -17,7 +17,7 @@ class ConnectionTester {
     required CancelSignal cancel,
     String? password,
   }) async {
-    final watch = Stopwatch()..start();
+    final watch = Stopwatch();
     final transport = await _ref
         .read(shellConnectorProvider(false))
         .connect(
@@ -29,10 +29,11 @@ class ConnectionTester {
             secrets: SessionSecrets()..password = password,
             interactor: _ref.read(connectionInteractorProvider),
             cancel: cancel,
-            // Stops at the server's first answer, before any question to the
-            // user can add to the time.
-            onStage: (stage) {
-              if (stage == ConnectionStage.verifyingHost) watch.stop();
+            // Leaves out the time the user spends on questions: the one about
+            // the passphrase comes before, the others after.
+            onStage: (stage) => switch (stage) {
+              ConnectionStage.connecting => watch.start(),
+              _ => watch.stop(),
             },
           ),
         );

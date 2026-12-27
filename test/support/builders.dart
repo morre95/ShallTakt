@@ -65,3 +65,13 @@ String buildPrivateKey({int seed = 1}) => OpenSSHEd25519KeyPair(
   Uint8List.fromList(List.generate(64, (i) => i + seed)),
   'test',
 ).toPem();
+
+SshKey buildKey({String id = 'laptop', String name = 'Laptop'}) => SshKey(
+  id: id,
+  name: name,
+  type: 'ED25519',
+  fingerprint: 'SHA256:$id',
+  publicKey: 'ssh-ed25519 AAAA',
+  isEncrypted: false,
+  createdAt: DateTime(2026),
+);

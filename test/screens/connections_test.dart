@@ -5,7 +5,6 @@ import 'package:shelltakt/features/connections/domain/connection_profile_x.dart'
 import 'package:shelltakt/app/router.dart';
 import 'package:shelltakt/core/navigation/routes.dart';
 import 'package:shelltakt/core/storage/app_database.dart';
-import 'package:shelltakt/features/ssh/data/key_repository.dart';
 import 'package:shelltakt/features/connections/presentation/connection_card.dart';
 import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
 
@@ -193,9 +192,7 @@ void main() {
     tester,
   ) async {
     final app = await TestApp.start(tester);
-    await app.container
-        .read(keyRepositoryProvider)
-        .import(name: 'Laptop', text: buildPrivateKey());
+    await app.database.into(app.database.sshKeys).insert(buildKey());
     app.container.read(routerProvider).push(Routes.newConnection);
     await app.settle();
     await app.tapText(app.l10n.formKey);
