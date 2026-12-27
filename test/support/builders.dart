@@ -1,0 +1,58 @@
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:shelltakt/core/storage/app_database.dart';
+import 'package:shelltakt/core/storage/tables.dart';
+import 'package:shelltakt/features/sessions/application/terminal_session.dart';
+import 'package:shelltakt/features/settings/domain/app_settings.dart';
+import 'package:shelltakt/features/connections/domain/connection_profile_x.dart';
+import 'package:shelltakt/features/ssh/domain/host_key.dart';
+
+import 'fakes.dart';
+
+AppDatabase memoryDatabase() => AppDatabase(
+  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
+);
+
+ConnectionProfile buildProfile({
+  String id = 'home',
+  String name = 'Hemservern',
+  String host = 'home.example.org',
+  String username = 'alex',
+  int? port,
+}) => newConnectionProfile(
+  const ConnectionSettings(),
+  id: id,
+  name: name,
+  host: host,
+  username: username,
+  port: port,
+);
+
+TerminalSession buildSession(
+  FakeConnector connector, {
+  ConnectionProfile? profile,
+  ReconnectPolicy reconnect = (isEnabled: false, attempts: 0),
+  bool isPrivate = false,
+  void Function(TerminalSession session, String command)? onCommand,
+}) => TerminalSession(
+  id: 'session',
+  profile: profile ?? buildProfile(),
+  label: 'Hemservern',
+  connector: connector,
+  interactor: FakeInteractor(),
+  reconnectPolicy: () => reconnect,
+  scrollbackLines: 1000,
+  defaultMode: InputMode.editor,
+  isPrivate: isPrivate,
+  onCommand: onCommand,
+);
+
+HostKey buildHostKey({
+  String host = 'home.example.org',
+  String fingerprint = 'SHA256:first',
+}) => HostKey(
+  host: host,
+  port: 22,
+  type: 'ssh-ed25519',
+  fingerprint: fingerprint,
+);
