@@ -43,6 +43,10 @@ class EditorField extends StatelessWidget {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.enter, control: true): onRun,
+        // Otherwise Tab moves to the Run button, and Enter then presses it.
+        // Shift and Tab still leaves the editor.
+        const SingleActivator(LogicalKeyboardKey.tab): () =>
+            controller.insert('\t'),
       },
       child: TextField(
         controller: controller.text,

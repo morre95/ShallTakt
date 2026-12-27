@@ -108,7 +108,11 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
     if (_session.mode == _shownMode) return;
     _shownMode = _session.mode;
     final hadFocus = _editorFocus.hasFocus || _directFocus.hasFocus;
-    if (hadFocus) _showKeyboard();
+    if (!hadFocus) return;
+    // The new input cannot take the focus until it has been built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _showKeyboard();
+    });
   }
 
   void _showKeyboard() {

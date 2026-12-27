@@ -91,6 +91,33 @@ void main() {
       expect(connector.last.sent, isEmpty);
     });
 
+    testWidgets('a hardware Tab then Enter runs nothing', (tester) async {
+      final app = await openTerminal(tester);
+      await tester.enterText(editor(), 'rm -r /srv/da');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await app.settle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await app.settle();
+      expect(connector.last.sent, isEmpty);
+      expect(app.session.editor.text.text, 'rm -r /srv/da\t');
+    });
+
+    testWidgets('Shift and Tab leaves the editor, not the mode', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      await tester.enterText(editor(), 'ls');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await app.settle();
+      final field = tester.widget<EditableText>(editor());
+      expect(field.focusNode.hasFocus, isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+      expect(connector.last.sent, isEmpty);
+      expect(app.session.editor.text.text, 'ls');
+    });
+
     testWidgets('symbol keys write in the draft', (tester) async {
       final app = await openTerminal(tester);
       await tester.enterText(editor(), 'ls ');
@@ -229,6 +256,7 @@ void main() {
       await app.tapText(app.l10n.pasteReviewEdit);
       expect(app.session.mode, InputMode.editor);
       expect(app.session.editor.text.text, 'cd /tmp\nrm -r x');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(connector.last.sent, isEmpty);
     });
 

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../core/storage/tables.dart';
 import '../../keyboard/domain/toolbar_key.dart';
 import '../../sessions/application/terminal_session.dart';
 import '../domain/key_encoder.dart';
@@ -66,6 +67,8 @@ class _DirectInputState extends State<DirectInput> with TextInputClient {
   @override
   Widget build(BuildContext context) => Focus(
     focusNode: widget.focusNode,
+    // In editor mode no key may reach the shell, however the focus is moved.
+    canRequestFocus: widget.session.mode == InputMode.direct,
     onKeyEvent: _onKeyEvent,
     child: widget.child,
   );

@@ -4,6 +4,13 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Tab on a hardware keyboard writes a tab in the editor. It used to move to the
+  Run button, so that Enter ran a half-written command.
+- Keys no longer go straight to the shell in editor mode after Edit in the paste
+  review, or after leaving the editor with Shift and Tab.
+
 ### Security
 
 - Answers to password prompts that wrap to several rows, or that hold an address
