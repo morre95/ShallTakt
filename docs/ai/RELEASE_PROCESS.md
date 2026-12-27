@@ -1,0 +1,11 @@
+# Release decision
+
+Consult development and signing (`docs/DEVELOPMENT.md`), roadmap (`docs/ROADMAP.md`) and changelog (`CHANGELOG.md`). This is a gate for future authorized work. No store operation is part of a check.
+
+- [ ] Record revision, target channels and last distributed versions. Align semantic version and increasing build number in [pubspec](../../pubspec.yaml) with [About](../../lib/app/app_info.dart) and [test](../../test/app_info_test.dart). Prepare Swedish and English notes and known limitations.
+- [ ] Check [health](PROJECT_HEALTH.md), privacy disclosures, permissions, backup, host identity and offline safety. Verify tests and release-specific device flows. Preserve symbols privately against the exact artifact.
+- [ ] Android requires verified production signing outside source control. [Current Gradle](../../android/app/build.gradle.kts) selects debug signing. Validate effective target, app ID, version code and signed AAB. Recheck [Play requirements](https://support.google.com/googleplay/android-developer/answer/11926878) and [foreground service declarations](https://developer.android.com/develop/background-work/services/fgs/service-types) including specialUse justification in Play Console. The observed phone submission target is API 36 or newer.
+- [ ] iOS requires a Mac, supported Xcode and SDK, provisioning, bundle ID, privacy and export review. [Apple requirements](https://developer.apple.com/news/upcoming-requirements/) indicated Xcode 26 or newer with iOS 26 SDK or newer at review. Check [Face ID purpose text](https://pub.dev/packages/local_auth_darwin) and unsupported device features before validating Archive, signing and App Store Connect readiness.
+- [ ] Re-read store requirements on submission day. Record go/no-go per platform, artifact provenance, unresolved limitations and owner approval. TestFlight, Play tracks, uploads, rollout and production publication all require explicit authorization.
+
+For rollback, pause rollout, identify affected builds and data compatibility, preserve the prior source and symbols and prepare a compatible higher-numbered corrective build. Never assume a store downgrade or destructive schema rollback is possible. Check startup and retained data on an upgrade fixture.

@@ -1,0 +1,36 @@
+# Urvalsprov för 28 projektskills
+
+84 fristående fall. Börja varje prov i en ny kontext utan att ange förväntat namn. Kolumn två ska välja radens skill. Kolumn tre ska kombinera den med kolumn fyra. Sista kolumnen ska inte välja radens skill. Andra relevanta val är möjliga. Be i en separat testinstruktion om enbart val och motivering, utan skrivningar eller anrop till riktiga servrar.
+
+| Skill | Egen prompt | Kombinationsprompt | Partner | Negativ prompt |
+| --- | --- | --- | --- | --- |
+| flutter-architecture | Bedöm om SessionManager ska äga anslutningshistoriken. | Rita beroendena och förklara hur Riverpod ska isolera sessionsstatus. | flutter-state-management | Justera färgen på en knapp. |
+| flutter-feature-development | Lägg till filtrering på favoriter bland sparade anslutningar. | Skapa en ny detaljvy för kodsnuttar med befintliga kort och knappar. | flutter-design-system | Förklara den befintliga mapplayouten. |
+| flutter-state-management | Spåra varför antalet öppna sessioner visas fel efter stängning. | Testa med Riverpod-overrides att två snabba inställningsändringar inte skriver över varandra. | flutter-testing | Granska Androids signering. |
+| flutter-design-system | Anpassa anslutningskorten till AMOLED-temat. | Förbättra kontrast och tryckyta i tangentbordsraden med befintliga tokens. | flutter-accessibility | Mät tiden för SSH-handshake. |
+| flutter-security-audit | Granska integritetsrisker i privatläge och historik mot MASVS. | Granska appens lås och säkerheten när biometrin avbryts. | flutter-authentication | Översätt texten på Kör-knappen. |
+| flutter-performance | Mät scrollprestandan med 25 000 rader i demoterminalen. | Profilera om sessionsräknaren bygger om hela AppShell vid varje uppdatering. | flutter-state-management | Planera nästa versionsnummer. |
+| flutter-testing | Skriv ett regressionstest för favoritsorteringen i anslutningslistan. | Skapa tester för vilka lokala data som finns offline och kontrollera att kommandon aldrig köas för omsändning. | flutter-offline-sync | Ge mig en lista över designtokens. |
+| flutter-debugging | Felsök att terminalen fryser efter skärmrotation. | Analysera en maskerad kraschserie och reproducera felet när appen låses. | flutter-crash-monitoring | Skapa ett helt nytt filter för snippets. |
+| flutter-dependency-maintenance | Inventera vilka beroenden som kan uppdateras utan nya versionskrav. | Bedöm versionskompatibilitet för en dartssh2-uppdatering och gör en MASVS-granskning av nätverk och lagring. | flutter-security-audit | Skriv om feltexten för okänd värd. |
+| flutter-refactoring | Dela upp den stora anslutningsvyn utan att ändra beteendet. | Lås beteendet med tester innan du förenklar redigerarens markeringslogik. | flutter-testing | Ändra standardvärdet för återanslutning. |
+| flutter-api-integration | Kartlägg kontraktet för ShellTransport och hur timeout rapporteras. | Verifiera med en fake att ett avbrutet anslutningstest stänger transporten. | flutter-testing | Förbättra färgerna i terminalpaletten. |
+| flutter-database | Kontrollera vad som händer med historik och snippets när en profil tas bort. | Planera en Drift-migrering för snippets med tester från version 1. | flutter-testing | Ändra lösenordsdialogens rubrik. |
+| flutter-accessibility | Granska hur TalkBack läser upp modifierartangenterna. | Anpassa anslutningsformulärets fel med AppColors och ShellTaktTextField och kontrollera kontrast och läsordning i TalkBack. | flutter-design-system | Analysera Drift-frågans index. |
+| flutter-ci-cd | Föreslå ett leverantörsneutralt PR-flöde för ShellTakt. | Utforma CI-jobb för Android och iOS och ge ett releasebeslut för Play och TestFlight utan publicering. | flutter-release-manager | Ändra en lokal tangentbordsgenväg. |
+| flutter-release-manager | Bedöm om ShellTakt kan skickas till TestFlight. | Gör en releasechecklista och granska integritetsriskerna för Google Play. | flutter-security-audit | Skriv ett test för muskodaren. |
+| flutter-crash-monitoring | Gruppera anonymiserade krascher från terminalen per version. | Hitta återkommande stackramar och reproducera kraschen när en session avslutas. | flutter-debugging | Sätt en ny marginal runt korten. |
+| flutter-code-review | Granska diffen för sessionshanteringen och prioritera konkreta fel. | Granska ändringarna i nyckelimporten med särskilt fokus på lagring och integritet. | flutter-security-audit | Implementera en ny sökruta från grunden. |
+| flutter-documentation | Dokumentera hur DemoConnector fungerar för nya utvecklare. | Skriv ett beslutsunderlag om gränsen mellan sessionshantering och SSH. | flutter-architecture | Felsök en trasig Android-byggnad. |
+| flutter-maintenance | Genomför månadens underhåll och skriv en daterad rapport utan kodändringar. | Gör underhållsrapporten och jämför minnesanvändningen vid sessionsbyte. | flutter-performance | Kör enbart testet för tangentkodning. |
+| flutter-project-health | Ge mig en mätbar nulägesbild av ShellTakt utan att ändra appen. | Jämför projektets hälsa med baslinjen och bedöm om nästa version är redo. | flutter-release-manager | Byt ikon på fliken Inställningar. |
+| flutter-navigation | Förklara bakåtnavigeringen från terminalens historik till anslutningarna. | Testa att flikbyte och bakåtgest bevarar ett öppet terminalutkast. | flutter-testing | Byt terminalens teckensnittsstorlek. |
+| flutter-authentication | Kartlägg hur applåset beter sig när biometrin avbryts. | Verifiera hur enhetslåset hanterar Face ID och Androids biometribehörighet. | flutter-platform-integration | Ändra navigeringen mellan snippets och inställningar. |
+| flutter-offline-sync | Lista vad som fungerar i ShellTakt utan uppkoppling. | Bedöm hur man kan synka snippets och hantera konflikter i Drift utan dataförlust. | flutter-database | Fixa en översättning i applåset. |
+| flutter-localization | Kontrollera pluralformerna för antalet anslutna sessioner på svenska och engelska. | Översätt etiketten för Ctrl och verifiera hur den läses upp med skärmläsare. | flutter-accessibility | Ändra tidsgränsen för ett SSH-anrop. |
+| flutter-platform-integration | Kartlägg när Androids SessionService ska starta och stoppas. | Granska skärmdumpsskyddet och integritetsriskerna på iOS och Android. | flutter-security-audit | Förbättra sorteringen av sparade snippets. |
+| flutter-ssh-trust | Beskriv vad som händer om serverns värdnyckel byts. | Testa att avvisad ny värdnyckel lämnar det gamla fingeravtrycket kvar. | flutter-testing | Justera det lokala biometrilåsets knapp. |
+| flutter-terminal-input | Förklara varför en flerradig inklistring måste granskas i direktläge. | Skriv ett regressionstest för Ctrl och inklistring som inte får köra ett utkast. | flutter-testing | Kontrollera vilken version av Gradle projektet använder. |
+| flutter-session-lifecycle | Spåra hur en sen transport stängs efter att sessionen avbrutits. | Kontrollera hur avslut av sista fjärrsessionen påverkar Android-tjänsten. | flutter-platform-integration | Ändra stavningen av en svensk inställning. |
+
+Registrera klient, datum, synliga namn, faktiskt lästa SKILL.md, oönskade val och utfall separat. Upprepa tveksamma fall efter en avgränsad ändring. Ett strukturellt godkänt fall bevisar inget om en modells val. Se [genomförda kontroller](SKILL_VALIDATION_REPORT.md).
