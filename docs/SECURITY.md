@@ -1,0 +1,58 @@
+# Security
+
+## What is protected
+
+| Threat | Protection |
+| --- | --- |
+| Someone poses as the server | The host key is shown on first contact with address, type and SHA-256 fingerprint, and must be approved. It is checked on every connection after that |
+| A server's key has changed | The connection stops. Both fingerprints are shown, and replacing the key takes two separate steps |
+| Someone reads the phone's storage | Passwords, passphrases and private keys are encrypted with keys in the Android Keystore. Backups are turned off for the whole app |
+| Someone picks up an unlocked phone | App lock with fingerprint, face or screen lock |
+| A command runs by mistake | Pasted text, snippets and history end up in the editor, or in a review when they have several lines or control characters. Only Run sends them |
+| A server sends harmful output | Requests to set the clipboard, open links or change titles are ignored |
+| Secrets in the history | Raw keys in direct mode are never recorded. Answers to password prompts and commands that look like they hold a secret are left out. History stays in memory from the start |
+| Another app sees the screen | Hide from screenshots, in Settings |
+
+The app has no server of its own, no analytics and no log of what you do. It
+asks for these permissions: network, biometrics, notifications, and foreground
+service for keeping sessions alive.
+
+## Rules for the code
+
+- `HostKeyVerifier` is the only place that decides whether a host is trusted. It
+  returns true only when the user has said so.
+- Host key algorithms have a fixed order in `SshConnector`. Otherwise an upgrade
+  of the library could change which key a server shows, and make every known
+  host look changed.
+- `dartssh2` has a fixed version. Every new version is read before it is used.
+- Errors are turned into `FailureKind`. Texts from libraries are not shown or
+  logged.
+- A key file from the file picker is a copy in the app's cache.
+  `readKeyFile` deletes it, also when the file could not be used.
+
+## Limits you should know about
+
+- **Memory.** Dart cannot erase a string. A password can stay in the app's
+  memory until the system reuses it.
+- **App lock.** It locks when Android has stopped the app, a little over a second
+  after you leave it. Come back faster than that and it stays open. It protects
+  the screen, not the stored data, which has its own encryption.
+- **The app switcher** shows a picture of the last screen, unless Hide from
+  screenshots is on.
+- **Secrets in the history** are found by pattern. A password written in an
+  unusual way inside a command can be missed. Use a private session, or do not
+  write passwords in commands.
+- **A rooted phone** or a harmful keyboard app can read what you type.
+- **The first connection** is only as safe as your check of the fingerprint. On
+  the server, this shows it:
+
+  ```bash
+  ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+  ```
+
+- The app has not been reviewed by an outside security expert.
+
+## Reporting a problem
+
+Tell the owner directly. Do not open a public issue with details that could be
+used against others.
