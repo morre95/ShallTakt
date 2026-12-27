@@ -19,13 +19,13 @@ class CommandEditor extends StatelessWidget {
     required this.canRun,
     required this.enterRuns,
     required this.maxHeight,
-    required this.isCramped,
     required this.onRun,
     required this.onCharacter,
     required this.onPaste,
     required this.onHistory,
     required this.onSaveSnippet,
     required this.onFullscreen,
+    this.singleRowLines,
     super.key,
   });
 
@@ -39,8 +39,6 @@ class CommandEditor extends StatelessWidget {
   /// Limit for resizing by hand.
   final double maxHeight;
 
-  /// Stays on one row of controls, for landscape with an open keyboard.
-  final bool isCramped;
   final VoidCallback onRun;
   final bool Function(String character) onCharacter;
   final VoidCallback onPaste;
@@ -48,15 +46,22 @@ class CommandEditor extends StatelessWidget {
   final VoidCallback onSaveSnippet;
   final VoidCallback onFullscreen;
 
+  /// Keeps the text and its controls on one row that shows at most this many
+  /// lines, for landscape with an open keyboard.
+  final int? singleRowLines;
+
+  bool get _isSingleRow => singleRowLines != null;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => ListenableBuilder(
       listenable: Listenable.merge([controller, focusNode]),
       builder: (context, _) {
         final width = constraints.maxWidth;
-        final isExpanded = !isCramped && controller.size == EditorSize.expanded;
+        final isExpanded =
+            !_isSingleRow && controller.size == EditorSize.expanded;
         final isTall =
-            isExpanded || !isCramped && !_fitsOnOneLine(context, width);
+            isExpanded || !_isSingleRow && !_fitsOnOneLine(context, width);
         return ColoredBox(
           color: context.colors.backgroundSurface,
           child: Column(
@@ -90,10 +95,6 @@ class CommandEditor extends StatelessWidget {
       },
     ),
   );
-
-  /// Two lines of large text would push the terminal keys out of view.
-  int _crampedLines(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 1 : 2;
 
   /// Whether the text fits next to the icons and the compact run button.
   bool _fitsOnOneLine(BuildContext context, double width) {
@@ -141,9 +142,7 @@ class CommandEditor extends StatelessWidget {
               onPaste: onPaste,
               enterRuns: enterRuns,
               minLines: isExpanded ? null : 1,
-              maxLines: isExpanded
-                  ? null
-                  : (isCramped ? _crampedLines(context) : _maxLines),
+              maxLines: isExpanded ? null : singleRowLines ?? _maxLines,
               expands: isExpanded,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: isTall ? AppSpacing.s12 : 0,
@@ -156,7 +155,7 @@ class CommandEditor extends StatelessWidget {
               icon: Icons.open_in_full_rounded,
               label: l10n.editorExpand,
               // There is no room to grow in here.
-              onPressed: isCramped ? onFullscreen : controller.toggleSize,
+              onPressed: _isSingleRow ? onFullscreen : controller.toggleSize,
               onLongPress: onFullscreen,
             ),
         ],

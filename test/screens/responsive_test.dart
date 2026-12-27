@@ -90,7 +90,7 @@ void main() {
         final app = await start(tester);
         await app.tapText(connections.last.name);
         expectFits(tester);
-        await app.showKeyboard(height: size == landscapePhone ? 200 : 300);
+        await app.showKeyboard(height: size == landscapePhone ? 264 : 300);
         app.session.editor.replaceAll(List.filled(8, 'echo rad').join('\n'));
         await app.settle();
         expectFits(tester);

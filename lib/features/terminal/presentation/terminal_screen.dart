@@ -58,7 +58,11 @@ class _TerminalView extends ConsumerStatefulWidget {
 class _TerminalViewState extends ConsumerState<_TerminalView> {
   /// Below this height the header and the edit bar give way to the text.
   static const double _crampedHeight = 300;
-  static const double _minTerminalHeight = 64;
+  static const double _minTerminalHeight = 48;
+
+  /// Below this height the terminal, the editor and the keys do not fit
+  /// together, and the text matters more than the keys.
+  static const double _heightForKeys = 176;
 
   final _editorFocus = FocusNode(debugLabel: 'command editor');
   final _directFocus = FocusNode(debugLabel: 'direct input');
@@ -243,49 +247,58 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
     required double height,
     required bool isCramped,
     required bool isKeyboardVisible,
-  }) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      TerminalNotice(
-        session: _session,
-        maxAttempts: settings.connection.reconnectAttempts,
-        onReconnect: _session.connect,
-      ),
-      if (_isEditing)
-        CommandEditor(
-          controller: _session.editor,
-          focusNode: _editorFocus,
-          canRun: _session.isConnected,
-          enterRuns: settings.keyboard.enterRuns,
-          maxHeight: height * 0.45,
-          isCramped: isCramped,
-          onRun: () => _actions.run(context),
-          onCharacter: _actions.interceptCharacter,
-          onPaste: () => _actions.paste(context),
-          onHistory: _openHistory,
-          onSaveSnippet: _saveSnippet,
-          onFullscreen: () => context.push(Routes.terminalEditor(_session.id)),
-        ),
-      if (!isCramped)
-        EditBar(
+  }) {
+    final hasRoom = height >= _heightForKeys;
+    final hasLargeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TerminalNotice(
           session: _session,
-          isKeyboardVisible: isKeyboardVisible,
-          onModeChanged: (mode) => _session.mode = mode,
-          onCopyText: (text) => Clipboard.setData(ClipboardData(text: text)),
-          onPaste: () => _actions.paste(context),
-          onSelectOutput: _interaction.selectLastLine,
-          onToggleKeyboard: () => _toggleKeyboard(isKeyboardVisible),
+          maxAttempts: settings.connection.reconnectAttempts,
+          onReconnect: _session.connect,
         ),
-      KeyboardToolbar(
-        controller: _session.keyboard,
-        settings: settings.keyboard,
-        isSingleRow: MediaQuery.orientationOf(context) == Orientation.landscape,
-        onKey: _actions.pressKey,
-        onCtrlLetter: _actions.pressCtrlLetter,
-      ),
-      const SizedBox(height: AppSpacing.s4),
-    ],
-  );
+        if (_isEditing)
+          CommandEditor(
+            controller: _session.editor,
+            focusNode: _editorFocus,
+            canRun: _session.isConnected,
+            enterRuns: settings.keyboard.enterRuns,
+            maxHeight: height * 0.45,
+            onRun: () => _actions.run(context),
+            onCharacter: _actions.interceptCharacter,
+            onPaste: () => _actions.paste(context),
+            onHistory: _openHistory,
+            onSaveSnippet: _saveSnippet,
+            onFullscreen: () =>
+                context.push(Routes.terminalEditor(_session.id)),
+            singleRowLines: isCramped
+                ? (hasRoom && !hasLargeText ? 2 : 1)
+                : null,
+          ),
+        if (!isCramped)
+          EditBar(
+            session: _session,
+            isKeyboardVisible: isKeyboardVisible,
+            onModeChanged: (mode) => _session.mode = mode,
+            onCopyText: (text) => Clipboard.setData(ClipboardData(text: text)),
+            onPaste: () => _actions.paste(context),
+            onSelectOutput: _interaction.selectLastLine,
+            onToggleKeyboard: () => _toggleKeyboard(isKeyboardVisible),
+          ),
+        if (hasRoom || !_isEditing)
+          KeyboardToolbar(
+            controller: _session.keyboard,
+            settings: settings.keyboard,
+            isSingleRow:
+                MediaQuery.orientationOf(context) == Orientation.landscape,
+            onKey: _actions.pressKey,
+            onCtrlLetter: _actions.pressCtrlLetter,
+          ),
+        const SizedBox(height: AppSpacing.s4),
+      ],
+    );
+  }
 
   // Navigation
 
