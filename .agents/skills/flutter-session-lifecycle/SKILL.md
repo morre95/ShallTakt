@@ -9,7 +9,7 @@ Identify the session id, profile, demo flag, initiating event and transport gene
 
 ## ShellTakt context
 
-For implementation details see [architecture](../../../docs/ai/ARCHITECTURE.md).
+For implementation details see [architecture](../../../docs/ARCHITECTURE.md).
 Trace [session_manager.dart](../../../lib/features/sessions/application/session_manager.dart), [terminal_session.dart](../../../lib/features/sessions/application/terminal_session.dart), [ssh_shell_transport.dart](../../../lib/features/ssh/data/ssh_shell_transport.dart), [terminal_session_test.dart](../../../test/sessions/terminal_session_test.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [session_manager.dart](../../../lib/features/sessions/application/session_
 ## Verification and output
 
 Use fake_async and FakeTransport. Report transition sequence, transport count, emitted writes, remaining resources and the session test result.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Spåra hur en sen transport stängs efter att sessionen avbrutits.”
 

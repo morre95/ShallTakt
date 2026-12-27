@@ -9,8 +9,8 @@ Identify the reader, changed contract and canonical source. Confirm the spelling
 
 ## ShellTakt context
 
-For implementation details see [development workflow](../../../docs/ai/DEVELOPMENT_WORKFLOW.md).
-Trace [README.md](../../../README.md), [AGENTS.md](../../../AGENTS.md), [DECISIONS.md](../../../docs/ai/DECISIONS.md), [PROJECT_STRUCTURE.md](../../../docs/ai/PROJECT_STRUCTURE.md).
+For implementation details see [project rules](../../../AGENTS.md).
+Trace [README.md](../../../README.md), [AGENTS.md](../../../AGENTS.md), [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).
 
 ## Workflow
 
@@ -21,7 +21,7 @@ Trace [README.md](../../../README.md), [AGENTS.md](../../../AGENTS.md), [DECISIO
 ## Verification and output
 
 Run dart tool/ai/check.dart docs. Return updated paths, evidence and unresolved documentation gaps.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Dokumentera hur DemoConnector fungerar för nya utvecklare.”
 

@@ -9,7 +9,7 @@ Identify screen, states, reference and viewport. Preserve existing dark modes. T
 
 ## ShellTakt context
 
-For implementation details see [design system](../../../docs/ai/DESIGN_SYSTEM.md).
+For implementation details see [design system](../../../docs/DESIGN_SYSTEM.md).
 Trace [app_theme.dart](../../../lib/design_system/app_theme.dart), [components](../../../lib/design_system/components), [tokens](../../../lib/design_system/tokens), [shelltakt_app.dart](../../../lib/app/shelltakt_app.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [app_theme.dart](../../../lib/design_system/app_theme.dart), [components](
 ## Verification and output
 
 Report reused components and visual checks with sizes. Run test/screens/responsive_test.dart and flag device-only checks.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Anpassa anslutningskorten till AMOLED-temat.”
 

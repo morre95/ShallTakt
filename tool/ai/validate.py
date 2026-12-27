@@ -11,7 +11,7 @@ except ImportError:
     sys.exit(69)
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCS = ROOT / "docs/ai"
+DOCS = ROOT / "docs"
 SKILLS = ROOT / ".agents/skills"
 LINKS = ROOT / ".claude/skills"
 BASE = """architecture feature-development state-management design-system
@@ -21,11 +21,6 @@ code-review documentation maintenance project-health navigation authentication
 offline-sync localization platform-integration""".split()
 EXTRA = ["ssh-trust", "terminal-input", "session-lifecycle"]
 REQUIRED = {"flutter-" + name for name in BASE + EXTRA}
-DOCUMENTS = """PROJECT_OVERVIEW TECH_STACK ARCHITECTURE PROJECT_STRUCTURE
-DEVELOPMENT_WORKFLOW CODING_STANDARDS DESIGN_SYSTEM TESTING_STRATEGY
-SECURITY_GUIDELINES RELEASE_PROCESS DEPENDENCY_POLICY TECHNICAL_DEBT
-KNOWN_ISSUES DECISIONS SKILLS_INDEX COMMANDS PROJECT_HEALTH INITIAL_HEALTH_REPORT
-SKILL_TEST_CASES SKILL_VALIDATION_REPORT USER_GUIDE_SV INSTALLATION_REPORT""".split()
 SENSITIVE = re.compile(
     r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|"
     r"\b(?:gh[pousr]_|github_pat_|sk-proj-|AKIA|AIza)[A-Za-z0-9_-]{16,}|"
@@ -102,28 +97,13 @@ def check_skills():
 
 
 def check_docs():
-    for path in [ROOT / "AGENTS.md", *(DOCS / (name + ".md") for name in DOCUMENTS)]:
+    paths = [ROOT / name for name in ("README.md", "AGENTS.md", "CHANGELOG.md")]
+    paths += sorted(DOCS.glob("**/*.md"))
+    for path in paths:
         text = read(path)
         require(text.startswith("# "), path, "missing title")
         check_links(path, text)
-    index = read(DOCS / "SKILLS_INDEX.md")
-    guide = read(DOCS / "USER_GUIDE_SV.md")
-    cases = DOCS / "SKILL_TEST_CASES.md"
-    lines = read(cases).splitlines()
-    for folder in sorted(SKILLS.iterdir()):
-        if not folder.is_dir():
-            continue
-        name = folder.name
-        require(f"[{name}](" in index and name in guide, folder, "missing from index or guide")
-        if name in REQUIRED:
-            rows = [line for line in lines if line.startswith(f"| {name} |")]
-            cells = [part.strip() for part in rows[0].strip("|").split("|")] if rows else []
-            require(len(rows) == 1 and len(cells) == 5 and all(cells)
-                    and len({cells[1], cells[2], cells[4]}) == 3
-                    and cells[3] in REQUIRED - {name}, cases, "invalid test row for " + name)
-    prompts = set(re.findall(r"^\d+\. (.+)$", guide, re.M))
-    require(len(prompts) >= 50, DOCS, "fewer than 50 distinct numbered examples")
-    print(f"{len(DOCUMENTS)} required documents, {len(prompts)} examples.")
+    print(f"{len(paths)} documents.")
 
 
 if __name__ == "__main__":

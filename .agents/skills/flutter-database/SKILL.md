@@ -9,7 +9,7 @@ Identify the starting schema and populated-device cases. Require explicit approv
 
 ## ShellTakt context
 
-For implementation details see [architecture](../../../docs/ai/ARCHITECTURE.md).
+For implementation details see [architecture](../../../docs/ARCHITECTURE.md).
 Trace [tables.dart](../../../lib/core/storage/tables.dart), [app_database.dart](../../../lib/core/storage/app_database.dart), [connection_repository.dart](../../../lib/features/connections/data/connection_repository.dart), [command_history.dart](../../../lib/features/history/data/command_history.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [tables.dart](../../../lib/core/storage/tables.dart), [app_database.dart](
 ## Verification and output
 
 Supply a schema and data impact table, migration evidence and residual recovery risks. Run test/connections and test/history on fixtures.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Kontrollera vad som händer med historik och snippets när en profil tas bort.”
 

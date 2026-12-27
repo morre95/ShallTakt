@@ -9,7 +9,7 @@ Identify the actual endpoint, payload and side effects. Existing traffic is SSH.
 
 ## ShellTakt context
 
-For implementation details see [architecture](../../../docs/ai/ARCHITECTURE.md).
+For implementation details see [architecture](../../../docs/ARCHITECTURE.md).
 Trace [shell_transport.dart](../../../lib/features/ssh/domain/shell_transport.dart), [ssh_connector.dart](../../../lib/features/ssh/data/ssh_connector.dart), [attempt_timer.dart](../../../lib/features/ssh/data/attempt_timer.dart), [failure_mapper.dart](../../../lib/features/ssh/data/failure_mapper.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [shell_transport.dart](../../../lib/features/ssh/domain/shell_transport.da
 ## Verification and output
 
 Deliver the contract, failure mapping and test evidence. Check test/ssh/failure_mapper_test.dart plus the touched adapter. Exclude real servers and credentials.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Kartlägg kontraktet för ShellTransport och hur timeout rapporteras.”
 

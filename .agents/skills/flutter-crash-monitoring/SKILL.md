@@ -9,7 +9,7 @@ Use only sanitized stack frames, platform, build and occurrence counts. Verify i
 
 ## ShellTakt context
 
-For implementation details see [security guidelines](../../../docs/ai/SECURITY_GUIDELINES.md).
+For implementation details see [security](../../../docs/SECURITY.md).
 Trace [main.dart](../../../lib/main.dart), [connection_failure.dart](../../../lib/features/ssh/domain/connection_failure.dart), [failure_mapper.dart](../../../lib/features/ssh/data/failure_mapper.dart), [secure_store.dart](../../../lib/core/storage/secure_store.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [main.dart](../../../lib/main.dart), [connection_failure.dart](../../../li
 ## Verification and output
 
 Report grouped incidents, reproduction leads, verified trend window, missing symbols and follow-up checks. Do not install telemetry as part of triage.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Gruppera anonymiserade krascher från terminalen per version.”
 

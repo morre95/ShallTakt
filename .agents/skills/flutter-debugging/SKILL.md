@@ -9,7 +9,7 @@ Capture expected and actual behavior, build, platform and shortest synthetic rep
 
 ## ShellTakt context
 
-For implementation details see [testing strategy](../../../docs/ai/TESTING_STRATEGY.md).
+For implementation details see [testing](../../../docs/TESTING.md).
 Trace [fakes.dart](../../../test/support/fakes.dart), [failure_mapper.dart](../../../lib/features/ssh/data/failure_mapper.dart), [terminal_session.dart](../../../lib/features/sessions/application/terminal_session.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [fakes.dart](../../../test/support/fakes.dart), [failure_mapper.dart](../.
 ## Verification and output
 
 Report root cause with path and line, trigger, evidence before/after and remaining uncertainty. If unreproduced, give the next discriminating check.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Felsök att terminalen fryser efter skärmrotation.”
 

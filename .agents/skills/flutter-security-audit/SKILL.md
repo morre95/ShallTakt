@@ -9,7 +9,7 @@ Define the authorized code scope, assets and trust boundaries. Use synthetic fix
 
 ## ShellTakt context
 
-For implementation details see [security guidelines](../../../docs/ai/SECURITY_GUIDELINES.md).
+For implementation details see [security](../../../docs/SECURITY.md).
 Trace [secure_store.dart](../../../lib/core/storage/secure_store.dart), [data](../../../lib/features/ssh/data), [command_history.dart](../../../lib/features/history/data/command_history.dart), [AndroidManifest.xml](../../../android/app/src/main/AndroidManifest.xml), [Info.plist](../../../ios/Runner/Info.plist).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [secure_store.dart](../../../lib/core/storage/secure_store.dart), [data](.
 ## Verification and output
 
 Prioritize findings by severity, file and line, precondition, consequence, mitigation and verification. Include untested boundaries and a sanitized regression plan.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Granska integritetsrisker i privatläge och historik mot MASVS.”
 

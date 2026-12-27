@@ -9,7 +9,7 @@ Identify the user goal and affected flows. Agree observable acceptance criteria 
 
 ## ShellTakt context
 
-For implementation details see [development workflow](../../../docs/ai/DEVELOPMENT_WORKFLOW.md).
+For implementation details see [project rules](../../../AGENTS.md).
 Trace [snippets](../../../lib/features/snippets), [connections](../../../lib/features/connections), [router.dart](../../../lib/app/router.dart), [app.dart](../../../test/support/app.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [snippets](../../../lib/features/snippets), [connections](../../../lib/fea
 ## Verification and output
 
 Map each criterion to new behavior, test evidence or remaining gap. Use the targeted test command in the testing guide and report limitations.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Lägg till filtrering på favoriter bland sparade anslutningar.”
 

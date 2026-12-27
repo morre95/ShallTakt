@@ -9,7 +9,7 @@ Distinguish local device verification, remote authentication and host identity. 
 
 ## ShellTakt context
 
-For implementation details see [security guidelines](../../../docs/ai/SECURITY_GUIDELINES.md).
+For implementation details see [security](../../../docs/SECURITY.md).
 Trace [app_lock_gate.dart](../../../lib/features/app_lock/app_lock_gate.dart), [authenticator.dart](../../../lib/core/platform/authenticator.dart), [ssh_connector.dart](../../../lib/features/ssh/data/ssh_connector.dart), [credential_store.dart](../../../lib/features/ssh/data/credential_store.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [app_lock_gate.dart](../../../lib/features/app_lock/app_lock_gate.dart), [
 ## Verification and output
 
 Provide a state and credential-lifetime table, redacted failure mapping and tests. Run test/screens/settings_test.dart and relevant SSH tests.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Kartlägg hur applåset beter sig när biometrin avbryts.”
 

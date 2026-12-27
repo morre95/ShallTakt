@@ -9,7 +9,7 @@ Recheck tracked workflows and user constraints. No provider is established by th
 
 ## ShellTakt context
 
-For implementation details see [development workflow](../../../docs/ai/DEVELOPMENT_WORKFLOW.md).
+For implementation details see [project rules](../../../AGENTS.md).
 Trace [check.dart](../../../tool/ai/check.dart), [pubspec.lock](../../../pubspec.lock), [build.gradle.kts](../../../android/app/build.gradle.kts), [project.pbxproj](../../../ios/Runner.xcodeproj/project.pbxproj).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [check.dart](../../../tool/ai/check.dart), [pubspec.lock](../../../pubspec
 ## Verification and output
 
 Return a job graph, runner needs, commands and evidence from local checks. Distinguish proposed jobs from observed CI. No external activation or upload without authorization.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Föreslå ett leverantörsneutralt PR-flöde för ShellTakt.”
 

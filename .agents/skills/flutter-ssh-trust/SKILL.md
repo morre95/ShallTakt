@@ -9,7 +9,7 @@ Identify whether the issue concerns the server identity. User credentials and de
 
 ## ShellTakt context
 
-For implementation details see [security guidelines](../../../docs/ai/SECURITY_GUIDELINES.md).
+For implementation details see [security](../../../docs/SECURITY.md).
 Trace [trusted_host_repository.dart](../../../lib/features/ssh/data/trusted_host_repository.dart), [ssh_connector.dart](../../../lib/features/ssh/data/ssh_connector.dart), [host_key_dialogs.dart](../../../lib/features/ssh/presentation/host_key_dialogs.dart), [host_key_verifier_test.dart](../../../test/ssh/host_key_verifier_test.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [trusted_host_repository.dart](../../../lib/features/ssh/data/trusted_host
 ## Verification and output
 
 Run test/ssh/host_key_verifier_test.dart and test/screens/host_key_dialogs_test.dart. Report each decision, mutation and whether authentication is allowed.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Beskriv vad som händer om serverns värdnyckel byts.”
 

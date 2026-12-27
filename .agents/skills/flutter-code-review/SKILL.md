@@ -9,7 +9,7 @@ Identify base, target, staged, unstaged and untracked scope. Keep review read-on
 
 ## ShellTakt context
 
-For implementation details see [coding standards](../../../docs/ai/CODING_STANDARDS.md).
+For implementation details see [project rules](../../../AGENTS.md).
 Trace [features](../../../lib/features), [test](../../../test), [android](../../../android), [ios](../../../ios).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [features](../../../lib/features), [test](../../../test), [android](../../
 ## Verification and output
 
 Lead with findings ordered Critical, High, Medium, Low, Improvement. Give file and line, scenario, impact, recommended solution and regression test. If none, state residual risks.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Granska diffen för sessionshanteringen och prioritera konkreta fel.”
 

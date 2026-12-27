@@ -9,8 +9,8 @@ Establish date, revision, worktree state, environment and last report. Keep fixe
 
 ## ShellTakt context
 
-For implementation details see [development workflow](../../../docs/ai/DEVELOPMENT_WORKFLOW.md).
-Trace [PROJECT_HEALTH.md](../../../docs/ai/PROJECT_HEALTH.md), [TECHNICAL_DEBT.md](../../../docs/ai/TECHNICAL_DEBT.md), [check.dart](../../../tool/ai/check.dart).
+For implementation details see [project rules](../../../AGENTS.md).
+Trace [ROADMAP.md](../../../docs/ROADMAP.md), [check.dart](../../../tool/ai/check.dart).
 
 ## Workflow
 
@@ -21,7 +21,7 @@ Trace [PROJECT_HEALTH.md](../../../docs/ai/PROJECT_HEALTH.md), [TECHNICAL_DEBT.m
 ## Verification and output
 
 Report the file and highest risks. For requested fixes verify changes independently and add outcomes without rewriting the baseline.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Genomför månadens underhåll och skriv en daterad rapport utan kodändringar.”
 

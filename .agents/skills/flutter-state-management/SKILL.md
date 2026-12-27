@@ -9,7 +9,7 @@ Find the event, visible state and owner. Use performance profiling separately fo
 
 ## ShellTakt context
 
-For implementation details see [architecture](../../../docs/ai/ARCHITECTURE.md).
+For implementation details see [architecture](../../../docs/ARCHITECTURE.md).
 Trace [main.dart](../../../lib/main.dart), [settings_controller.dart](../../../lib/features/settings/application/settings_controller.dart), [session_manager.dart](../../../lib/features/sessions/application/session_manager.dart), [device_sync.dart](../../../lib/app/device_sync.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [main.dart](../../../lib/main.dart), [settings_controller.dart](../../../l
 ## Verification and output
 
 List owner, transitions and teardown. Prove latest-state and isolation behavior with ProviderContainer overrides or TestApp, including a failure path.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Spåra varför antalet öppna sessioner visas fel efter stängning.”
 

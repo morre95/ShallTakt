@@ -9,8 +9,8 @@ Identify the revision, environment and comparison period. Use this for a snapsho
 
 ## ShellTakt context
 
-For implementation details see [project health](../../../docs/ai/PROJECT_HEALTH.md).
-Trace [INITIAL_HEALTH_REPORT.md](../../../docs/ai/INITIAL_HEALTH_REPORT.md), [KNOWN_ISSUES.md](../../../docs/ai/KNOWN_ISSUES.md), [check.dart](../../../tool/ai/check.dart).
+For implementation details see [roadmap](../../../docs/ROADMAP.md).
+Trace [TESTING.md](../../../docs/TESTING.md), [ROADMAP.md](../../../docs/ROADMAP.md), [check.dart](../../../tool/ai/check.dart).
 
 ## Workflow
 
@@ -21,7 +21,7 @@ Trace [INITIAL_HEALTH_REPORT.md](../../../docs/ai/INITIAL_HEALTH_REPORT.md), [KN
 ## Verification and output
 
 Return evidence, status, changes since comparable run and ordered next actions. Mark unavailable checks explicitly even if other checks pass.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Ge mig en mätbar nulägesbild av ShellTakt utan att ändra appen.”
 

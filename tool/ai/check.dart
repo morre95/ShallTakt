@@ -227,7 +227,7 @@ Future<int> check(String mode) async {
   }
   if (r.exitCode != 0) {
     stderr.writeln(
-      'Flutter $mode failed. Inspect locally with redaction. See docs/ai/COMMANDS.md.',
+      'Flutter $mode failed. Inspect locally with redaction. See docs/DEVELOPMENT.md.',
     );
   }
   return r.exitCode;

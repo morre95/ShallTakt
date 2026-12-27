@@ -9,7 +9,7 @@ Identify the requested package, current constraints, lock, SDK and target platfo
 
 ## ShellTakt context
 
-For implementation details see [dependency policy](../../../docs/ai/DEPENDENCY_POLICY.md).
+For implementation details see [upgrading packages](../../../docs/DEVELOPMENT.md).
 Trace [pubspec.yaml](../../../pubspec.yaml), [pubspec.lock](../../../pubspec.lock), [settings.gradle.kts](../../../android/settings.gradle.kts), [gradle-wrapper.properties](../../../android/gradle/wrapper/gradle-wrapper.properties), [project.pbxproj](../../../ios/Runner.xcodeproj/project.pbxproj).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [pubspec.yaml](../../../pubspec.yaml), [pubspec.lock](../../../pubspec.loc
 ## Verification and output
 
 Report a version matrix and breakage risks. Require relevant tests, analysis and platform evidence before claiming compatibility.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Inventera vilka beroenden som kan uppdateras utan nya versionskrav.”
 

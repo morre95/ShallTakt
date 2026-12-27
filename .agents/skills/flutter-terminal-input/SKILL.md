@@ -9,7 +9,7 @@ Identify input source, mode, selection, modifiers and terminal flags. Use synthe
 
 ## ShellTakt context
 
-For implementation details see [security guidelines](../../../docs/ai/SECURITY_GUIDELINES.md).
+For implementation details see [security](../../../docs/SECURITY.md).
 Trace [terminal_text.dart](../../../lib/features/terminal/domain/terminal_text.dart), [terminal_actions.dart](../../../lib/features/terminal/presentation/terminal_actions.dart), [command_editor_controller.dart](../../../lib/features/editor/application/command_editor_controller.dart), [terminal_session.dart](../../../lib/features/sessions/application/terminal_session.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [terminal_text.dart](../../../lib/features/terminal/domain/terminal_text.d
 ## Verification and output
 
 Run test/terminal, test/editor and test/screens/terminal_test.dart. Report a mode-by-event table of visible change, write count and history effect.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Förklara varför en flerradig inklistring måste granskas i direktläge.”
 

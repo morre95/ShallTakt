@@ -9,7 +9,7 @@ Identify target OS, lifecycle event, minimum version and capability. Check Flutt
 
 ## ShellTakt context
 
-For implementation details see [tech stack](../../../docs/ai/TECH_STACK.md).
+For implementation details see [architecture and packages](../../../docs/ARCHITECTURE.md).
 Trace [device_service.dart](../../../lib/core/platform/device_service.dart), [device_sync.dart](../../../lib/app/device_sync.dart), [AndroidManifest.xml](../../../android/app/src/main/AndroidManifest.xml), [mobile](../../../android/app/src/main/kotlin/app/shelltakt/mobile), [Info.plist](../../../ios/Runner/Info.plist).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [device_service.dart](../../../lib/core/platform/device_service.dart), [de
 ## Verification and output
 
 Return a platform matrix of implemented, denied, unsupported and device-verified cases. Pair FakeDeviceService tests with native evidence where possible.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Kartlägg när Androids SessionService ska starta och stoppas.”
 

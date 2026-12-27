@@ -9,7 +9,7 @@ Identify the pain point and bounded files. Route changes to module ownership thr
 
 ## ShellTakt context
 
-For implementation details see [coding standards](../../../docs/ai/CODING_STANDARDS.md).
+For implementation details see [project rules](../../../AGENTS.md).
 Trace [presentation](../../../lib/features/editor/presentation), [presentation](../../../lib/features/terminal/presentation), [components](../../../lib/design_system/components), [screens](../../../test/screens).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [presentation](../../../lib/features/editor/presentation), [presentation](
 ## Verification and output
 
 Run relevant tests before and after plus analysis. Explain the reduced complexity, preserved contracts and any uncovered behavior.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Dela upp den stora anslutningsvyn utan att ändra beteendet.”
 

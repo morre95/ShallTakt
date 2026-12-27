@@ -9,7 +9,7 @@ Identify source, destination, id lifetime and return path. Check native declarat
 
 ## ShellTakt context
 
-For implementation details see [architecture](../../../docs/ai/ARCHITECTURE.md).
+For implementation details see [architecture](../../../docs/ARCHITECTURE.md).
 Trace [routes.dart](../../../lib/core/navigation/routes.dart), [router.dart](../../../lib/app/router.dart), [app_shell.dart](../../../lib/app/app_shell.dart), [app_lock_gate.dart](../../../lib/features/app_lock/app_lock_gate.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [routes.dart](../../../lib/core/navigation/routes.dart), [router.dart](../
 ## Verification and output
 
 Supply a path and back-behavior matrix with widget and device evidence. Check [tab tests](../../../test/screens/settings_test.dart) and [terminal tests](../../../test/screens/terminal_test.dart).
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Förklara bakåtnavigeringen från terminalens historik till anslutningarna.”
 

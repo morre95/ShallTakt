@@ -9,7 +9,7 @@ Start with the proposed responsibility, owners and import graph. Keep mechanical
 
 ## ShellTakt context
 
-For implementation details see [architecture](../../../docs/ai/ARCHITECTURE.md).
+For implementation details see [architecture](../../../docs/ARCHITECTURE.md).
 Trace [main.dart](../../../lib/main.dart), [session_manager.dart](../../../lib/features/sessions/application/session_manager.dart), [shell_transport.dart](../../../lib/features/ssh/domain/shell_transport.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [main.dart](../../../lib/main.dart), [session_manager.dart](../../../lib/f
 ## Verification and output
 
 Give a before/after dependency map, decision and smallest test proving the seam. Inspect imports with git grep and run the affected tests.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Bedöm om SessionManager ska äga anslutningshistoriken.”
 

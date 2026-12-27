@@ -9,7 +9,7 @@ Classify local metadata, memory-only draft, remote shell operation or proposed c
 
 ## ShellTakt context
 
-For implementation details see [architecture](../../../docs/ai/ARCHITECTURE.md).
+For implementation details see [architecture](../../../docs/ARCHITECTURE.md).
 Trace [demo_connector.dart](../../../lib/features/demo/demo_connector.dart), [command_history.dart](../../../lib/features/history/data/command_history.dart), [terminal_session.dart](../../../lib/features/sessions/application/terminal_session.dart), [connection_failure.dart](../../../lib/features/ssh/domain/connection_failure.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [demo_connector.dart](../../../lib/features/demo/demo_connector.dart), [co
 ## Verification and output
 
 Deliver a persistence and disconnect matrix. Verify loss, retry, manual disconnect and recovery with test/sessions/terminal_session_test.dart and history tests.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Lista vad som fungerar i ShellTakt utan uppkoppling.”
 

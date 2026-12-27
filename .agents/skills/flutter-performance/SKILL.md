@@ -9,7 +9,7 @@ Record the symptom, hardware, build mode, workload and baseline. Separate networ
 
 ## ShellTakt context
 
-For implementation details see [project health](../../../docs/ai/PROJECT_HEALTH.md).
+For implementation details see [roadmap](../../../docs/ROADMAP.md).
 Trace [terminal_viewport.dart](../../../lib/features/terminal/presentation/terminal_viewport.dart), [terminal_session.dart](../../../lib/features/sessions/application/terminal_session.dart), [key_parser.dart](../../../lib/features/ssh/data/key_parser.dart), [device_sync.dart](../../../lib/app/device_sync.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [terminal_viewport.dart](../../../lib/features/terminal/presentation/termi
 ## Verification and output
 
 Return a before/after table with units, workload, spread and test results. Label estimates and missing device traces explicitly.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Mät scrollprestandan med 25 000 rader i demoterminalen.”
 

@@ -9,7 +9,7 @@ Identify target, candidate revision and last shipped version from evidence. Rech
 
 ## ShellTakt context
 
-For implementation details see [release process](../../../docs/ai/RELEASE_PROCESS.md).
+For implementation details see [signing a release](../../../docs/DEVELOPMENT.md).
 Trace [pubspec.yaml](../../../pubspec.yaml), [app_info.dart](../../../lib/app/app_info.dart), [app_info_test.dart](../../../test/app_info_test.dart), [build.gradle.kts](../../../android/app/build.gradle.kts), [Info.plist](../../../ios/Runner/Info.plist).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [pubspec.yaml](../../../pubspec.yaml), [app_info.dart](../../../lib/app/ap
 ## Verification and output
 
 Return a dated go/no-go checklist per platform, blockers, unknowns, rollback plan and draft release notes. Do not equate static checks with signed artifacts.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Bedöm om ShellTakt kan skickas till TestFlight.”
 

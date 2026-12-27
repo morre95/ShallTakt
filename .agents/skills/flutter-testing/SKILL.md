@@ -9,7 +9,7 @@ Name the behavior and failure that would catch a regression. Select the lowest l
 
 ## ShellTakt context
 
-For implementation details see [testing strategy](../../../docs/ai/TESTING_STRATEGY.md).
+For implementation details see [testing](../../../docs/TESTING.md).
 Trace [app.dart](../../../test/support/app.dart), [fakes.dart](../../../test/support/fakes.dart), [builders.dart](../../../test/support/builders.dart), [flutter_test_config.dart](../../../test/flutter_test_config.dart).
 
 ## Workflow
@@ -21,7 +21,7 @@ Trace [app.dart](../../../test/support/app.dart), [fakes.dart](../../../test/sup
 ## Verification and output
 
 Run the focused file with flutter test --no-pub, then the safe subset. Report pass/fail/skip and evidence. Only quote coverage from measured reports.
-For changes use the [local command guide](../../../docs/ai/COMMANDS.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
+For changes use the [development guide](../../../docs/DEVELOPMENT.md). For explanation or planning alone, cite inspected evidence and label proposed checks.
 
 Example request in Swedish — “Skriv ett regressionstest för favoritsorteringen i anslutningslistan.”
 
