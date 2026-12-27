@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/design_system/components/form_fields.dart';
 import 'package:shelltakt/features/connections/domain/connection_profile_x.dart';
+import 'package:shelltakt/app/router.dart';
+import 'package:shelltakt/core/navigation/routes.dart';
+import 'package:shelltakt/core/storage/app_database.dart';
+import 'package:shelltakt/features/ssh/data/key_repository.dart';
 import 'package:shelltakt/features/connections/presentation/connection_card.dart';
 import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
 
@@ -183,5 +187,29 @@ void main() {
     expect(connector.requests.single.profile.address, 'alex@10.0.0.4:2222');
     final saved = await app.savedConnections();
     expect(saved, isEmpty);
+  });
+
+  testWidgets('the only key still has to be chosen, and can be', (
+    tester,
+  ) async {
+    final app = await TestApp.start(tester);
+    await app.container
+        .read(keyRepositoryProvider)
+        .import(name: 'Laptop', text: buildPrivateKey());
+    app.container.read(routerProvider).push(Routes.newConnection);
+    await app.settle();
+    await app.tapText(app.l10n.formAuthKey);
+    await app.tapText(app.l10n.formKeyNone);
+    await app.tap(find.textContaining('Laptop'));
+
+    expect(find.byType(RadioListTile<SshKey>), findsNothing);
+    expect(find.text('Laptop'), findsOneWidget);
+    expect(find.text(app.l10n.formKeyNone), findsNothing);
+
+    // Choosing the same one again closes the sheet and keeps it.
+    await app.tapText('Laptop');
+    await app.tap(find.textContaining('Laptop (').hitTestable());
+    expect(find.byType(RadioListTile<SshKey>), findsNothing);
+    expect(find.text('Laptop'), findsOneWidget);
   });
 }

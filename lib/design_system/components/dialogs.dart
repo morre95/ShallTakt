@@ -141,12 +141,12 @@ Future<T?> showShellTaktSheet<T>(
   ),
 );
 
-/// Lets the user pick one of a few values. Null when dismissed.
+/// Lets the user pick one of a few values. Null when nothing changed.
 Future<T?> pickOption<T>(
   BuildContext context, {
   required String title,
   required List<T> options,
-  required T selected,
+  required T? selected,
   required String Function(T option) labelOf,
 }) => showShellTaktSheet<T>(
   context,
@@ -157,7 +157,12 @@ Future<T?> pickOption<T>(
     child: Column(
       children: [
         for (final option in options)
-          RadioListTile<T>(value: option, title: Text(labelOf(option))),
+          RadioListTile<T>(
+            value: option,
+            title: Text(labelOf(option)),
+            // Reports a tap on the current value too, so it closes the sheet.
+            toggleable: true,
+          ),
       ],
     ),
   ),

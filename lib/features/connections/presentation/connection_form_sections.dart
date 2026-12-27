@@ -136,7 +136,7 @@ class AuthenticationSection extends ConsumerWidget {
       context,
       title: l10n.formKeyNone,
       options: keys,
-      selected: selected ?? keys.first,
+      selected: selected,
       labelOf: (key) => '${key.name} (${key.type})',
     );
     if (key != null) onKeyChanged(key.id);
