@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Shown until Flutter draws its first frame. AppCompat, because the
          biometric prompt needs it on Android 8 and older. -->
     <style name="LaunchTheme" parent="Theme.AppCompat.NoActionBar">
@@ -8,5 +8,8 @@
     <!-- Behind the Flutter UI while it runs. -->
     <style name="NormalTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/brand_background</item>
+        <!-- Flutter shows focus itself. Android would tint the whole screen
+             when a hardware keyboard is used. -->
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="o">false</item>
     </style>
 </resources>
