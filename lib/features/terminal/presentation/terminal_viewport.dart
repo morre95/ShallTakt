@@ -74,15 +74,18 @@ class _TerminalViewportState extends ConsumerState<TerminalViewport> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              _buildTerminal(theme),
-              IgnorePointer(
-                child: TerminalCursor(
-                  interaction: _interaction,
-                  style: _style,
-                  shape: settings.appearance.cursorShape,
-                  isActive: widget.isInputActive,
-                  shouldBlink: settings.appearance.cursorBlink,
-                  composing: widget.composing,
+              // xterm paints rows that are only partly visible in full.
+              ClipRect(child: _buildTerminal(theme)),
+              ClipRect(
+                child: IgnorePointer(
+                  child: TerminalCursor(
+                    interaction: _interaction,
+                    style: _style,
+                    shape: settings.appearance.cursorShape,
+                    isActive: widget.isInputActive,
+                    shouldBlink: settings.appearance.cursorBlink,
+                    composing: widget.composing,
+                  ),
                 ),
               ),
               TerminalOverlay(

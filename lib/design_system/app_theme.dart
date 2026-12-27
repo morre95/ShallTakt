@@ -50,6 +50,18 @@ abstract final class AppTheme {
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.medium),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          textStyle: AppTypography.label,
+          minimumSize: const Size.fromHeight(AppSizes.touchTarget),
+          backgroundColor: colors.backgroundSurface,
+          foregroundColor: colors.textSecondary,
+          selectedBackgroundColor: colors.accentPrimarySubtle,
+          selectedForegroundColor: colors.accentPrimary,
+          side: BorderSide(color: colors.borderDefault),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.medium),
+        ),
+      ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: colors.accentPrimary,
         foregroundColor: colors.textOnAccent,

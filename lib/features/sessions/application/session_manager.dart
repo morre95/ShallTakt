@@ -51,10 +51,12 @@ final shellConnectorProvider = Provider.family<ShellConnector, bool>(
 
 /// Owns the sessions. They outlive every screen and are only removed here.
 class SessionManager extends Notifier<SessionsState> {
+  final _sessions = <TerminalSession>[];
+
   @override
   SessionsState build() {
     ref.onDispose(() {
-      for (final session in state.sessions) {
+      for (final session in _sessions) {
         session.dispose();
       }
     });
@@ -78,28 +80,23 @@ class SessionManager extends Notifier<SessionsState> {
       onCommand: _onCommand,
     );
     session.addListener(_publish);
-    state = SessionsState(
-      sessions: [...state.sessions, session],
-      activeId: session.id,
-    );
+    _sessions.add(session);
+    activate(session.id);
     unawaited(session.connect());
     return session;
   }
 
   void activate(String id) =>
-      state = SessionsState(sessions: state.sessions, activeId: id);
+      state = SessionsState(sessions: List.of(_sessions), activeId: id);
 
   void close(String id) {
     final session = state.find(id);
     if (session == null) return;
-    final remaining = [
-      for (final other in state.sessions)
-        if (other.id != id) other,
-    ];
+    _sessions.remove(session);
     state = SessionsState(
-      sessions: remaining,
+      sessions: List.of(_sessions),
       activeId: state.activeId == id
-          ? remaining.lastOrNull?.id
+          ? _sessions.lastOrNull?.id
           : state.activeId,
     );
     session

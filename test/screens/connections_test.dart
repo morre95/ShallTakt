@@ -1,0 +1,193 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shelltakt/design_system/components/form_fields.dart';
+import 'package:shelltakt/features/connections/data/connection_repository.dart';
+import 'package:shelltakt/features/connections/presentation/connection_card.dart';
+import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
+
+import '../support/app.dart';
+import '../support/builders.dart';
+import '../support/fakes.dart';
+
+Finder field(String label) => find.descendant(
+  of: find.ancestor(
+    of: find.text(label),
+    matching: find.byType(ShellTaktTextField),
+  ),
+  matching: find.byType(EditableText),
+);
+
+void main() {
+  final home = buildProfile();
+  final work = buildProfile(
+    id: 'work',
+    name: 'Jobbet',
+    host: '10.0.0.4',
+    username: 'deploy',
+  );
+
+  Finder menuOf(String name) => find.descendant(
+    of: find.ancestor(
+      of: find.text(name),
+      matching: find.byType(ConnectionCard),
+    ),
+    matching: find.byIcon(Icons.adaptive.more),
+  );
+
+  testWidgets('offers a first step when nothing is saved', (tester) async {
+    final app = await TestApp.start(tester);
+    expect(find.text(app.l10n.connectionsEmptyTitle), findsOneWidget);
+    expect(find.text(app.l10n.connectionsDemo), findsOneWidget);
+  });
+
+  group('the list', () {
+    testWidgets('finds connections by host', (tester) async {
+      final app = await TestApp.start(tester, connections: [home, work]);
+      await tester.enterText(find.byType(EditableText), '10.0');
+      await app.settle();
+      expect(find.text('Jobbet'), findsOneWidget);
+      expect(find.text('Hemservern'), findsNothing);
+    });
+
+    testWidgets('explains an empty search', (tester) async {
+      final app = await TestApp.start(tester, connections: [home]);
+      await tester.enterText(find.byType(EditableText), 'finns inte');
+      await app.settle();
+      expect(find.text(app.l10n.connectionsNoMatchTitle), findsOneWidget);
+    });
+
+    testWidgets('filters favorites', (tester) async {
+      final app = await TestApp.start(
+        tester,
+        connections: [home.copyWith(isFavorite: true), work],
+      );
+      await app.tapText(app.l10n.connectionsFilterFavorites);
+      expect(find.text('Hemservern'), findsOneWidget);
+      expect(find.text('Jobbet'), findsNothing);
+    });
+
+    testWidgets('deletes only after a confirmation', (tester) async {
+      final app = await TestApp.start(tester, connections: [home, work]);
+      await app.tap(menuOf('Jobbet'));
+      await app.tapText(app.l10n.actionDelete);
+      expect(
+        find.text(app.l10n.connectionDeleteTitle('Jobbet')),
+        findsOneWidget,
+      );
+      await app.tapText(app.l10n.actionCancel);
+      expect(find.text('Jobbet'), findsOneWidget);
+
+      await app.tap(menuOf('Jobbet'));
+      await app.tapText(app.l10n.actionDelete);
+      await app.tapText(app.l10n.actionDelete);
+      expect(find.text('Jobbet'), findsNothing);
+      expect(find.text('Hemservern'), findsOneWidget);
+    });
+
+    testWidgets('duplicates a connection', (tester) async {
+      final app = await TestApp.start(tester, connections: [home]);
+      await app.tap(menuOf('Hemservern'));
+      await app.tapText(app.l10n.actionDuplicate);
+      expect(
+        find.text(app.l10n.connectionCopyName('Hemservern')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows an open session and returns to it', (tester) async {
+      final app = await TestApp.start(tester, connections: [home]);
+      await app.tapText('Hemservern');
+      final session = app.session;
+      app.sendBack();
+      await app.settle();
+      expect(find.text(app.l10n.statusConnected), findsOneWidget);
+      await app.tapText('Hemservern');
+      expect(app.session, same(session));
+    });
+  });
+
+  group('the form', () {
+    testWidgets('explains what is missing', (tester) async {
+      final app = await TestApp.start(tester);
+      await app.tapText(app.l10n.connectionsNew);
+      await tester.enterText(field(app.l10n.formPort), '70000');
+      await app.tapText(app.l10n.actionSave);
+      expect(find.text(app.l10n.validationHost), findsOneWidget);
+      expect(find.text(app.l10n.validationPort), findsOneWidget);
+      expect(find.text(app.l10n.validationRequired), findsOneWidget);
+    });
+
+    testWidgets('keeps the password in secure storage only', (tester) async {
+      final store = MemorySecureStore();
+      final app = await TestApp.start(tester, secureStore: store);
+      await app.tapText(app.l10n.connectionsNew);
+      await tester.enterText(field(app.l10n.formHost), 'home.example.org');
+      await tester.enterText(field(app.l10n.formUsername), 'alex');
+      await tester.enterText(find.byType(EditableText).at(4), 'hunter2');
+      await app.tapText(app.l10n.formSavePassword);
+      await app.tapText(app.l10n.actionSave);
+
+      final saved = await app.container
+          .read(connectionRepositoryProvider)
+          .watchAll()
+          .first;
+      expect(saved.single.name, 'home.example.org');
+      expect(saved.single.toJson().values, isNot(contains('hunter2')));
+      expect(store.values.values, ['hunter2']);
+    });
+
+    testWidgets('does not store a password unless asked to', (tester) async {
+      final store = MemorySecureStore();
+      final app = await TestApp.start(tester, secureStore: store);
+      await app.tapText(app.l10n.connectionsNew);
+      await tester.enterText(field(app.l10n.formHost), 'home.example.org');
+      await tester.enterText(field(app.l10n.formUsername), 'alex');
+      await tester.enterText(find.byType(EditableText).at(4), 'hunter2');
+      await app.tapText(app.l10n.actionSave);
+      expect(store.values, isEmpty);
+    });
+
+    testWidgets('asks before unsaved changes are lost', (tester) async {
+      final app = await TestApp.start(tester);
+      await app.tapText(app.l10n.connectionsNew);
+      await tester.enterText(field(app.l10n.formHost), 'home');
+      app.sendBack();
+      await app.settle();
+      expect(find.text(app.l10n.formUnsavedTitle), findsOneWidget);
+      await app.tapText(app.l10n.formUnsavedKeep);
+      expect(find.text(app.l10n.formNewTitle), findsOneWidget);
+    });
+
+    testWidgets('tests a connection without saving it', (tester) async {
+      final connector = FakeConnector([
+        const ConnectionFailure(FailureKind.refused),
+      ]);
+      final app = await TestApp.start(tester, connector: connector);
+      await app.tapText(app.l10n.connectionsNew);
+      await tester.enterText(field(app.l10n.formHost), 'home.example.org');
+      await tester.enterText(field(app.l10n.formUsername), 'alex');
+      await app.tapText(app.l10n.formTest);
+      expect(
+        find.text(app.l10n.failureRefused('home.example.org', 22)),
+        findsOneWidget,
+      );
+      await app.tapText(app.l10n.formTest);
+      expect(connector.last.isClosed, isTrue);
+      expect(find.byType(ConnectionCard), findsNothing);
+    });
+  });
+
+  testWidgets('quick connect opens a terminal without saving', (tester) async {
+    final connector = FakeConnector();
+    final app = await TestApp.start(tester, connector: connector);
+    await app.tapText(app.l10n.connectionsQuick);
+    await tester.enterText(find.byType(EditableText), 'alex@10.0.0.4:2222');
+    await app.tapText(app.l10n.connectionActionConnect);
+    expect(connector.requests.single.profile.address, 'alex@10.0.0.4:2222');
+    final saved = await app.container
+        .read(connectionRepositoryProvider)
+        .watchAll()
+        .first;
+    expect(saved, isEmpty);
+  });
+}
