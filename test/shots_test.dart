@@ -2,13 +2,19 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/app/router.dart';
 import 'package:shelltakt/core/navigation/routes.dart';
 
+import 'package:shelltakt/features/keyboard/presentation/terminal_key.dart';
+import 'package:shelltakt/features/sessions/application/session_manager.dart';
+import 'package:shelltakt/features/ssh/domain/host_key.dart';
+
 import 'support/app.dart';
 import 'support/builders.dart';
+import 'support/fakes.dart';
 
 const out = '/tmp/claude-1000/s/192054955625/scratchpad/shots';
 
@@ -87,5 +93,112 @@ void main() {
     router.go(Routes.snippets);
     await app.settle();
     await shot(tester, '18_snippets');
+  });
+
+  Future<TestApp> openShell(
+    WidgetTester tester, {
+    Size size = mediumPhone,
+    double textScale = 1,
+  }) async {
+    final connector = FakeConnector();
+    final app = await TestApp.start(
+      tester,
+      size: size,
+      textScale: textScale,
+      connector: connector,
+      connections: connections,
+    );
+    await app.tapText('Hemservern');
+    connector.last.emit(
+      'Linux hemservern 6.12 x86_64\r\n\r\n'
+      '\x1b[32merik@hemservern\x1b[0m:\x1b[34m~\x1b[0m\$ systemctl status nginx\r\n'
+      '\x1b[32m●\x1b[0m nginx.service - A high performance web server\r\n'
+      '     Active: \x1b[32mactive (running)\x1b[0m since Mon 09:12\r\n'
+      '\x1b[32merik@hemservern\x1b[0m:\x1b[34m~\x1b[0m\$ ',
+    );
+    await app.settle();
+    return app;
+  }
+
+  for (final (name, size, scale) in [
+    ('land', landscapePhone, 1.0),
+    ('large', smallPhone, 2.0),
+    ('small', smallPhone, 1.0),
+  ]) {
+    testWidgets('terminal $name', (tester) async {
+      final app = await openShell(tester, size: size, textScale: scale);
+      await shot(tester, '20_${name}_terminal');
+      await app.showKeyboard(height: size == landscapePhone ? 200 : 300);
+      app.session.editor.replaceAll('sudo apt update\nsudo apt upgrade -y');
+      await app.settle();
+      await shot(tester, '21_${name}_keyboard');
+      app.container
+          .read(routerProvider)
+          .push(Routes.terminalEditor(app.session.id));
+      await app.settle();
+      await shot(tester, '22_${name}_editor');
+    });
+  }
+
+  testWidgets('sessions', (tester) async {
+    final app = await openShell(tester);
+    app.session.editor.replaceAll('uptime');
+    await app.settle();
+    await app.tapText(app.l10n.editorRun);
+    await app.tap(find.byIcon(Icons.layers_rounded));
+    await shot(tester, '30_switcher');
+    app.sendBack();
+    await app.settle();
+    await app.tap(find.byIcon(Icons.more_vert_rounded));
+    await shot(tester, '31_menu');
+    app.sendBack();
+    await app.settle();
+    final router = app.container.read(routerProvider);
+    router.push(Routes.terminalHistory(app.session.id));
+    await app.settle();
+    await shot(tester, '32_history');
+    router.pop();
+    await app.settle();
+    await app.tap(find.byIcon(Icons.bolt_rounded));
+    await app.showKeyboard();
+    await app.tap(find.widgetWithText(TerminalKey, 'Ctrl'));
+    await shot(tester, '33_direct_ctrl');
+    router.go(Routes.sessions);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await app.settle();
+    await shot(tester, '34_sessions');
+  });
+
+  testWidgets('dialogs', (tester) async {
+    final app = await TestApp.start(tester, connections: connections);
+    final interactor = app.container.read(connectionInteractorProvider);
+    interactor.confirmHostKey(
+      UnknownHostKey(
+        buildHostKey(
+          fingerprint: 'SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM',
+        ),
+      ),
+    );
+    await app.settle();
+    await shot(tester, '40_hostkey');
+    app.sendBack();
+    await app.settle();
+    interactor.confirmHostKey(
+      ChangedHostKey(
+        buildHostKey(
+          fingerprint: 'SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM',
+        ),
+        previous: buildHostKey(
+          fingerprint: 'SHA256:uNiVztksCsDhcc0u9e8BrTM7ZLmXnkKVuQd3ftZhd8c',
+        ),
+      ),
+    );
+    await app.settle();
+    await shot(tester, '41_changed');
+    app.sendBack();
+    await app.settle();
+    interactor.requestPassword(connections.first, isRetry: true);
+    await app.settle();
+    await shot(tester, '42_password');
   });
 }

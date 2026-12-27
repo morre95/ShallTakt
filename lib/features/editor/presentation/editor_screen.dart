@@ -17,10 +17,10 @@ import '../../sessions/application/session_manager.dart';
 import '../../sessions/application/terminal_session.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../terminal/presentation/terminal_actions.dart';
-import 'command_editor.dart';
 import 'edit_bar.dart';
 import 'editor_field.dart';
 import 'line_numbers.dart';
+import 'run_button.dart';
 
 /// The draft of a session in full height, with line numbers. Edits the same
 /// text as the small editor. Figma: 27 Fullscreen editor.

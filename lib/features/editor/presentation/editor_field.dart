@@ -71,6 +71,7 @@ class EditorField extends StatelessWidget {
         onTapOutside: (_) {},
         decoration: InputDecoration(
           hintText: l10n.editorHint,
+          hintMaxLines: 1,
           hintStyle: AppTypography.commandEditor.copyWith(
             color: context.colors.textDisabled,
           ),

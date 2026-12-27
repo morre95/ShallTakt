@@ -58,7 +58,7 @@ class _TerminalView extends ConsumerStatefulWidget {
 class _TerminalViewState extends ConsumerState<_TerminalView> {
   /// Below this height the header and the edit bar give way to the text.
   static const double _crampedHeight = 300;
-  static const double _minTerminalHeight = 72;
+  static const double _minTerminalHeight = 64;
 
   final _editorFocus = FocusNode(debugLabel: 'command editor');
   final _directFocus = FocusNode(debugLabel: 'direct input');
@@ -258,6 +258,7 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
           canRun: _session.isConnected,
           enterRuns: settings.keyboard.enterRuns,
           maxHeight: height * 0.45,
+          isCramped: isCramped,
           onRun: () => _actions.run(context),
           onCharacter: _actions.interceptCharacter,
           onPaste: () => _actions.paste(context),

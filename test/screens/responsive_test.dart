@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/app/router.dart';
 import 'package:shelltakt/core/navigation/routes.dart';
+import 'package:shelltakt/features/editor/presentation/editor_field.dart';
 
 import '../support/app.dart';
 import '../support/builders.dart';
@@ -14,6 +15,19 @@ void expectFits(WidgetTester tester, [String? screen]) {
     isNull,
     reason: screen,
   );
+}
+
+/// Fails when scrolling or another widget hides any part of [finder].
+void expectVisible(WidgetTester tester, Finder finder) {
+  final area = tester.getRect(finder).deflate(1);
+  for (final corner in [area.topLeft, area.bottomRight]) {
+    final hit = tester.hitTestOnBinding(corner);
+    expect(
+      hit.path.map((entry) => entry.target),
+      contains(tester.renderObject(finder)),
+      reason: 'covered at $corner',
+    );
+  }
 }
 
 /// Every screen at every size in the design. A layout that does not fit fails
@@ -80,9 +94,11 @@ void main() {
         app.session.editor.replaceAll(List.filled(8, 'echo rad').join('\n'));
         await app.settle();
         expectFits(tester);
+        expectVisible(tester, find.byType(EditorField));
         app.session.editor.toggleSize();
         await app.settle();
         expectFits(tester);
+        expectVisible(tester, find.byType(EditorField));
 
         for (final route in [
           Routes.terminalEditor(app.session.id),

@@ -72,19 +72,19 @@ class TerminalMenu extends StatelessWidget {
       TerminalMenuItem.disconnect => l10n.terminalMenuDisconnect,
       TerminalMenuItem.close => l10n.terminalMenuCloseSession,
     };
-    if (item == TerminalMenuItem.privateSession) {
-      return CheckedPopupMenuItem(
-        value: item,
-        checked: session.isPrivate,
-        child: Text(label),
-      );
-    }
+    final isOn = item == TerminalMenuItem.privateSession
+        ? session.isPrivate
+        : null;
     return PopupMenuItem(
       value: item,
-      child: ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(item.icon),
-        title: Text(label),
+      child: Semantics(
+        checked: isOn,
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(item.icon),
+          title: Text(label),
+          trailing: isOn ?? false ? const Icon(Icons.check_rounded) : null,
+        ),
       ),
     );
   }

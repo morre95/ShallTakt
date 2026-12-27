@@ -7,6 +7,7 @@ import '../../../design_system/tokens/app_typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/command_editor_controller.dart';
 import 'editor_field.dart';
+import 'run_button.dart';
 
 /// Writes and edits a command before it runs. Starts as a single line, grows
 /// to five and then scrolls. Can be made taller by hand. Figma: Command
@@ -18,6 +19,7 @@ class CommandEditor extends StatelessWidget {
     required this.canRun,
     required this.enterRuns,
     required this.maxHeight,
+    required this.isCramped,
     required this.onRun,
     required this.onCharacter,
     required this.onPaste,
@@ -27,7 +29,7 @@ class CommandEditor extends StatelessWidget {
     super.key,
   });
 
-  static const _maxCompactLines = 5;
+  static const _maxLines = 5;
 
   final CommandEditorController controller;
   final FocusNode focusNode;
@@ -36,6 +38,9 @@ class CommandEditor extends StatelessWidget {
 
   /// Limit for resizing by hand.
   final double maxHeight;
+
+  /// Stays on one row of controls, for landscape with an open keyboard.
+  final bool isCramped;
   final VoidCallback onRun;
   final bool Function(String character) onCharacter;
   final VoidCallback onPaste;
@@ -48,9 +53,10 @@ class CommandEditor extends StatelessWidget {
     builder: (context, constraints) => ListenableBuilder(
       listenable: Listenable.merge([controller, focusNode]),
       builder: (context, _) {
-        final isExpanded = controller.size == EditorSize.expanded;
+        final width = constraints.maxWidth;
+        final isExpanded = !isCramped && controller.size == EditorSize.expanded;
         final isTall =
-            isExpanded || !_fitsOnOneLine(context, constraints.maxWidth);
+            isExpanded || !isCramped && !_fitsOnOneLine(context, width);
         return ColoredBox(
           color: context.colors.backgroundSurface,
           child: Column(
@@ -77,13 +83,17 @@ class CommandEditor extends StatelessWidget {
                   ],
                 ),
               ),
-              if (isTall) _buildActions(context, isExpanded),
+              if (isTall) _buildActions(context, width, isExpanded: isExpanded),
             ],
           ),
         );
       },
     ),
   );
+
+  /// Two lines of large text would push the terminal keys out of view.
+  int _crampedLines(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 1 : 2;
 
   /// Whether the text fits next to the icons and the compact run button.
   bool _fitsOnOneLine(BuildContext context, double width) {
@@ -131,7 +141,9 @@ class CommandEditor extends StatelessWidget {
               onPaste: onPaste,
               enterRuns: enterRuns,
               minLines: isExpanded ? null : 1,
-              maxLines: isExpanded ? null : _maxCompactLines,
+              maxLines: isExpanded
+                  ? null
+                  : (isCramped ? _crampedLines(context) : _maxLines),
               expands: isExpanded,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: isTall ? AppSpacing.s12 : 0,
@@ -143,7 +155,8 @@ class CommandEditor extends StatelessWidget {
             _FieldIcon(
               icon: Icons.open_in_full_rounded,
               label: l10n.editorExpand,
-              onPressed: controller.toggleSize,
+              // There is no room to grow in here.
+              onPressed: isCramped ? onFullscreen : controller.toggleSize,
               onLongPress: onFullscreen,
             ),
         ],
@@ -181,7 +194,19 @@ class CommandEditor extends StatelessWidget {
     );
   }
 
-  Widget _buildActions(BuildContext context, bool isExpanded) {
+  /// Whether the long label fits next to the five tools.
+  bool _fitsFullRunLabel(BuildContext context, double width) {
+    const tools = 5 * AppSpacing.s40 + 2 * AppSpacing.s8;
+    const buttonFrame = 50;
+    final label = MediaQuery.textScalerOf(context).scale(115);
+    return width >= tools + buttonFrame + label;
+  }
+
+  Widget _buildActions(
+    BuildContext context,
+    double width, {
+    required bool isExpanded,
+  }) {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -233,40 +258,12 @@ class CommandEditor extends StatelessWidget {
               ),
             ),
           ),
-          RunButton(isEnabled: canRun && !controller.isEmpty, onPressed: onRun),
+          RunButton(
+            isEnabled: canRun && !controller.isEmpty,
+            isCompact: !_fitsFullRunLabel(context, width),
+            onPressed: onRun,
+          ),
         ],
-      ),
-    );
-  }
-}
-
-/// Sends the draft to the shell. Figma: Run Button.
-class RunButton extends StatelessWidget {
-  const RunButton({
-    required this.isEnabled,
-    required this.onPressed,
-    this.isCompact = false,
-    super.key,
-  });
-
-  final bool isEnabled;
-  final VoidCallback onPressed;
-  final bool isCompact;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Tooltip(
-      message: l10n.editorRunFull,
-      excludeFromSemantics: true,
-      child: FilledButton.icon(
-        onPressed: isEnabled ? onPressed : null,
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, AppSizes.editorControl),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
-        ),
-        icon: const Icon(Icons.play_arrow_rounded, size: AppSizes.iconSmall),
-        label: Text(isCompact ? l10n.editorRun : l10n.editorRunFull),
       ),
     );
   }

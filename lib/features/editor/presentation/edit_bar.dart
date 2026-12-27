@@ -49,7 +49,7 @@ class EditBar extends StatelessWidget {
             children: [
               InputModeSwitch(
                 mode: session.mode,
-                isCompact: hasSelection,
+                isCompact: hasSelection || !_fitsModeName(context),
                 onChanged: onModeChanged,
               ),
               Expanded(
@@ -100,6 +100,14 @@ class EditBar extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Large text would push undo out of view.
+  bool _fitsModeName(BuildContext context) {
+    const tools = 4 * AppSpacing.s40 + 2 * AppSpacing.s8;
+    const switchFrame = 80;
+    final name = MediaQuery.textScalerOf(context).scale(104);
+    return MediaQuery.sizeOf(context).width >= tools + switchFrame + name;
   }
 
   List<Widget> _selectionTools(AppLocalizations l10n) => [

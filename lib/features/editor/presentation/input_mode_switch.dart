@@ -89,7 +89,7 @@ class _Segment extends StatelessWidget {
               height: 32,
               margin: const EdgeInsets.all(2),
               constraints: const BoxConstraints(minWidth: AppSpacing.s40),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
               decoration: BoxDecoration(
                 color: isSelected ? colors.accentPrimarySubtle : null,
                 borderRadius: AppRadius.pill,
@@ -97,7 +97,7 @@ class _Segment extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
-                spacing: AppSpacing.s8,
+                spacing: AppSpacing.s4,
                 children: [
                   Icon(
                     mode == InputMode.direct
