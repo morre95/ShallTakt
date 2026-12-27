@@ -5,15 +5,11 @@
   "actionCancel": "Cancel",
   "actionSave": "Save",
   "actionDelete": "Delete",
-  "actionKeep": "Keep",
   "actionEdit": "Edit",
   "actionDuplicate": "Duplicate",
-  "actionClose": "Close",
-  "actionDone": "Done",
   "actionReset": "Reset",
   "actionClear": "Clear",
   "actionBack": "Back",
-  "actionSearch": "Search",
   "actionChange": "Change",
   "actionRetry": "Try again",
   "actionCopy": "Copy",
@@ -26,7 +22,6 @@
   "actionShowPassword": "Show password",
   "actionHidePassword": "Hide password",
   "errorGeneric": "Something went wrong. Try again.",
-  "errorStorage": "The change could not be saved on this device.",
   "errorSecureStorage": "The secure storage could not be opened. Clear saved passwords under Security and enter them again.",
   "pageNotFound": "This page does not exist.",
   "navConnections": "Connections",
@@ -493,7 +488,6 @@
   },
   "customizeEmptyRow": "No keys on this row.",
   "sessionsTitle": "Sessions",
-  "sessionsActive": "Active sessions",
   "sessionsSummary": "{count} connected, {disconnected} disconnected",
   "@sessionsSummary": {
     "placeholders": {
@@ -536,17 +530,6 @@
   "sessionCloseDontAsk": "Don’t ask again",
   "sessionCloseConfirm": "Close session",
   "sessionNoOutput": "No output yet",
-  "sessionNumbered": "{name}, {index}",
-  "@sessionNumbered": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "historyTitle": "History",
   "historySearch": "Search the history of {name}",
   "@historySearch": {
@@ -558,7 +541,6 @@
   },
   "historyVolatile": "The history disappears when the session is closed.",
   "historyPrivate": "This is a private session. Commands are not remembered.",
-  "historyHint": "Tap to put the command in the editor",
   "historyEmptyTitle": "No commands yet",
   "historyEmptyBody": "Commands you run from the editor show up here.",
   "historyClearTitle": "Clear the history?",

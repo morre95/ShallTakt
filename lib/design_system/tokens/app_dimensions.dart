@@ -36,7 +36,3 @@ abstract final class AppSizes {
   static const double maxDialogWidth = 400;
 }
 
-abstract final class AppDurations {
-  static const fast = Duration(milliseconds: 120);
-  static const standard = Duration(milliseconds: 200);
-}

@@ -24,19 +24,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get actionDelete => 'Ta bort';
 
   @override
-  String get actionKeep => 'Behåll';
-
-  @override
   String get actionEdit => 'Redigera';
 
   @override
   String get actionDuplicate => 'Duplicera';
-
-  @override
-  String get actionClose => 'Stäng';
-
-  @override
-  String get actionDone => 'Klar';
 
   @override
   String get actionReset => 'Återställ';
@@ -46,9 +37,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get actionBack => 'Tillbaka';
-
-  @override
-  String get actionSearch => 'Sök';
 
   @override
   String get actionChange => 'Ändra';
@@ -85,9 +73,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Något gick fel. Försök igen.';
-
-  @override
-  String get errorStorage => 'Ändringen kunde inte sparas på enheten.';
 
   @override
   String get errorSecureStorage =>
@@ -942,9 +927,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sessionsTitle => 'Sessioner';
 
   @override
-  String get sessionsActive => 'Aktiva sessioner';
-
-  @override
   String sessionsSummary(int count, int disconnected) {
     return '$count anslutna, $disconnected frånkopplade';
   }
@@ -988,11 +970,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sessionNoOutput => 'Ingen utdata än';
 
   @override
-  String sessionNumbered(String name, int index) {
-    return '$name, $index';
-  }
-
-  @override
   String get historyTitle => 'Historik';
 
   @override
@@ -1006,9 +983,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get historyPrivate =>
       'Det här är en privat session. Kommandon sparas inte.';
-
-  @override
-  String get historyHint => 'Tryck för att lägga kommandot i editorn';
 
   @override
   String get historyEmptyTitle => 'Inga kommandon än';

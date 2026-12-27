@@ -128,12 +128,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get actionDelete;
 
-  /// No description provided for @actionKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep'**
-  String get actionKeep;
-
   /// No description provided for @actionEdit.
   ///
   /// In en, this message translates to:
@@ -145,18 +139,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duplicate'**
   String get actionDuplicate;
-
-  /// No description provided for @actionClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get actionClose;
-
-  /// No description provided for @actionDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get actionDone;
 
   /// No description provided for @actionReset.
   ///
@@ -175,12 +157,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get actionBack;
-
-  /// No description provided for @actionSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get actionSearch;
 
   /// No description provided for @actionChange.
   ///
@@ -253,12 +229,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Try again.'**
   String get errorGeneric;
-
-  /// No description provided for @errorStorage.
-  ///
-  /// In en, this message translates to:
-  /// **'The change could not be saved on this device.'**
-  String get errorStorage;
 
   /// No description provided for @errorSecureStorage.
   ///
@@ -1706,12 +1676,6 @@ abstract class AppLocalizations {
   /// **'Sessions'**
   String get sessionsTitle;
 
-  /// No description provided for @sessionsActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Active sessions'**
-  String get sessionsActive;
-
   /// No description provided for @sessionsSummary.
   ///
   /// In en, this message translates to:
@@ -1778,12 +1742,6 @@ abstract class AppLocalizations {
   /// **'No output yet'**
   String get sessionNoOutput;
 
-  /// No description provided for @sessionNumbered.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}, {index}'**
-  String sessionNumbered(String name, int index);
-
   /// No description provided for @historyTitle.
   ///
   /// In en, this message translates to:
@@ -1807,12 +1765,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is a private session. Commands are not remembered.'**
   String get historyPrivate;
-
-  /// No description provided for @historyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to put the command in the editor'**
-  String get historyHint;
 
   /// No description provided for @historyEmptyTitle.
   ///

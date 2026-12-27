@@ -4,7 +4,16 @@
 # Starts a temporary sshd that only listens on 127.0.0.1, only accepts keys
 # made for this run, and runs a small fixed script instead of a login shell.
 # Everything is removed afterwards. Needs OpenSSH, but no root.
+#
+#   tool/ssh_check.sh                           from this computer
+#   tool/ssh_check.sh --emulator emulator-5554  from the app on an emulator
 set -euo pipefail
+
+emulator=
+if [[ ${1:-} == --emulator ]]; then
+  emulator=${2:?which emulator? See: flutter devices}
+  shift 2
+fi
 
 project=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
@@ -70,5 +79,15 @@ for _ in {1..50}; do
 done
 
 cd "$project"
+if [[ -n $emulator ]]; then
+  # The key ends up in the test build. It opens nothing once sshd has stopped.
+  flutter test integration_test/ssh_test.dart -d "$emulator" --timeout 90s \
+    --dart-define=SSH_CHECK_PORT="$port" \
+    --dart-define=SSH_CHECK_USER="$(id -un)" \
+    --dart-define=SSH_CHECK_KEY="$(base64 -w0 "$work/ed25519")" \
+    --dart-define=SSH_CHECK_FINGERPRINT="$(ssh-keygen -lf "$work/host.pub" | cut -d' ' -f2)" \
+    "$@"
+  exit
+fi
 SSH_CHECK_DIR=$work SSH_CHECK_PORT=$port SSH_CHECK_USER=$(id -un) \
   flutter test --timeout 30s test_ssh "$@"

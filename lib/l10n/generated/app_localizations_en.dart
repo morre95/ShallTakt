@@ -24,19 +24,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionDelete => 'Delete';
 
   @override
-  String get actionKeep => 'Keep';
-
-  @override
   String get actionEdit => 'Edit';
 
   @override
   String get actionDuplicate => 'Duplicate';
-
-  @override
-  String get actionClose => 'Close';
-
-  @override
-  String get actionDone => 'Done';
 
   @override
   String get actionReset => 'Reset';
@@ -46,9 +37,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionBack => 'Back';
-
-  @override
-  String get actionSearch => 'Search';
 
   @override
   String get actionChange => 'Change';
@@ -85,9 +73,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Something went wrong. Try again.';
-
-  @override
-  String get errorStorage => 'The change could not be saved on this device.';
 
   @override
   String get errorSecureStorage =>
@@ -938,9 +923,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionsTitle => 'Sessions';
 
   @override
-  String get sessionsActive => 'Active sessions';
-
-  @override
   String sessionsSummary(int count, int disconnected) {
     return '$count connected, $disconnected disconnected';
   }
@@ -984,11 +966,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionNoOutput => 'No output yet';
 
   @override
-  String sessionNumbered(String name, int index) {
-    return '$name, $index';
-  }
-
-  @override
   String get historyTitle => 'History';
 
   @override
@@ -1003,9 +980,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get historyPrivate =>
       'This is a private session. Commands are not remembered.';
-
-  @override
-  String get historyHint => 'Tap to put the command in the editor';
 
   @override
   String get historyEmptyTitle => 'No commands yet';
