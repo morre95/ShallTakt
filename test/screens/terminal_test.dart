@@ -350,7 +350,7 @@ void main() {
       await app.openDemo();
       expect(app.session.profile.isDemo, isTrue);
       expect(find.text(app.l10n.demoName), findsOneWidget);
-      expect(find.text(app.l10n.demoSubtitle), findsOneWidget);
+      expect(find.text(app.l10n.demoHost), findsOneWidget);
     });
   });
 }

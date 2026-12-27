@@ -145,9 +145,11 @@ class StatusBadge extends StatelessWidget {
         spacing: AppSpacing.s4,
         children: [
           PulseIndicator(state: status.pulse),
-          Text(
-            status.label(AppLocalizations.of(context)),
-            style: AppTypography.caption,
+          Flexible(
+            child: Text(
+              status.label(AppLocalizations.of(context)),
+              style: AppTypography.caption,
+            ),
           ),
         ],
       ),

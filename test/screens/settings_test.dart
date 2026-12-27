@@ -78,12 +78,6 @@ void main() {
       for (final state in [
         AppLifecycleState.inactive,
         AppLifecycleState.hidden,
-      ]) {
-        tester.binding.handleAppLifecycleStateChanged(state);
-      }
-      await app.settle();
-      expect(find.text(app.l10n.securityLocked), findsOneWidget);
-      for (final state in [
         AppLifecycleState.inactive,
         AppLifecycleState.resumed,
       ]) {

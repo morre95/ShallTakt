@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/design_system/components/form_fields.dart';
 import 'package:shelltakt/features/connections/data/connection_repository.dart';
+import 'package:shelltakt/features/connections/domain/connection_profile_x.dart';
 import 'package:shelltakt/features/connections/presentation/connection_card.dart';
 import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
 

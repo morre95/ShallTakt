@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,6 +48,9 @@ class _EditorView extends ConsumerStatefulWidget {
 }
 
 class _EditorViewState extends ConsumerState<_EditorView> {
+  /// Below this height the text gets the room of the run row and the edit bar.
+  static const double _crampedHeight = 420;
+
   final _focus = FocusNode(debugLabel: 'fullscreen editor');
   late final _actions = TerminalActions(ref, widget.session);
 
@@ -94,36 +99,35 @@ class _EditorViewState extends ConsumerState<_EditorView> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider).keyboard;
-    final isKeyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+    final isKeyboardVisible = keyboardHeight > 0;
+    final isCramped =
+        MediaQuery.sizeOf(context).height - keyboardHeight < _crampedHeight;
     return Scaffold(
-      appBar: _buildAppBar(context),
+      appBar: _buildAppBar(context, showsRunButton: isCramped),
       body: SafeArea(
         child: Column(
           children: [
             Expanded(child: _buildText(settings.enterRuns)),
-            ListenableBuilder(
-              listenable: Listenable.merge([_session, _session.editor]),
-              builder: (context, _) => Padding(
+            if (!isCramped) ...[
+              Padding(
                 padding: const EdgeInsets.all(AppSpacing.s8),
                 child: SizedBox(
                   width: double.infinity,
-                  child: RunButton(
-                    isEnabled: _session.isConnected && !_session.editor.isEmpty,
-                    onPressed: _run,
-                  ),
+                  child: _buildRunButton(isCompact: false),
                 ),
               ),
-            ),
-            EditBar(
-              session: _session,
-              isKeyboardVisible: isKeyboardVisible,
-              onModeChanged: _onModeChanged,
-              onCopyText: (text) =>
-                  Clipboard.setData(ClipboardData(text: text)),
-              onPaste: () => _actions.paste(context),
-              onSelectOutput: null,
-              onToggleKeyboard: () => _toggleKeyboard(isKeyboardVisible),
-            ),
+              EditBar(
+                session: _session,
+                isKeyboardVisible: isKeyboardVisible,
+                onModeChanged: _onModeChanged,
+                onCopyText: (text) =>
+                    Clipboard.setData(ClipboardData(text: text)),
+                onPaste: () => _actions.paste(context),
+                onSelectOutput: null,
+                onToggleKeyboard: () => _toggleKeyboard(isKeyboardVisible),
+              ),
+            ],
             KeyboardToolbar(
               controller: _session.keyboard,
               settings: settings,
@@ -138,7 +142,19 @@ class _EditorViewState extends ConsumerState<_EditorView> {
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
+  Widget _buildRunButton({required bool isCompact}) => ListenableBuilder(
+    listenable: Listenable.merge([_session, _session.editor]),
+    builder: (context, _) => RunButton(
+      isEnabled: _session.isConnected && !_session.editor.isEmpty,
+      isCompact: isCompact,
+      onPressed: _run,
+    ),
+  );
+
+  PreferredSizeWidget _buildAppBar(
+    BuildContext context, {
+    required bool showsRunButton,
+  }) {
     final l10n = AppLocalizations.of(context);
     final editor = _session.editor;
     return AppBar(
@@ -190,6 +206,11 @@ class _EditorViewState extends ConsumerState<_EditorView> {
             ],
           ),
         ),
+        if (showsRunButton)
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.s8),
+            child: _buildRunButton(isCompact: true),
+          ),
       ],
     );
   }
@@ -204,7 +225,7 @@ class _EditorViewState extends ConsumerState<_EditorView> {
           style: AppTypography.commandEditor,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: constraints.maxHeight - 2 * AppSpacing.s8,
+              minHeight: max(0, constraints.maxHeight - 2 * AppSpacing.s8),
             ),
             child: EditorField(
               controller: _session.editor,
