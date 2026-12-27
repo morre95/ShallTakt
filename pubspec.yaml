@@ -29,6 +29,7 @@ dependencies:
   # Terminal emulation and painting only. Input, gestures and selection are
   # implemented in lib/features/terminal. See docs/ARCHITECTURE.md.
   xterm: ^4.0.0
+  path: ^1.9.1
 
 dev_dependencies:
   build_runner: ^2.15.1

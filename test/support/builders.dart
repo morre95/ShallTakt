@@ -1,3 +1,4 @@
+import 'package:dartssh2/dartssh2.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:shelltakt/core/storage/app_database.dart';
@@ -56,3 +57,11 @@ HostKey buildHostKey({
   type: 'ssh-ed25519',
   fingerprint: fingerprint,
 );
+
+/// A private key with the right format and no value: its bytes are counted, not
+/// random.
+String buildPrivateKey({int seed = 1}) => OpenSSHEd25519KeyPair(
+  Uint8List.fromList(List.generate(32, (i) => i + seed)),
+  Uint8List.fromList(List.generate(64, (i) => i + seed)),
+  'test',
+).toPem();

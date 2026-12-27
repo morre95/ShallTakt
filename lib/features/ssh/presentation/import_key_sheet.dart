@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
@@ -15,6 +14,7 @@ import '../../../design_system/components/surfaces.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../design_system/tokens/app_typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../data/key_file.dart';
 import '../data/key_parser.dart';
 import '../data/key_repository.dart';
 
@@ -54,21 +54,15 @@ class _ImportKeyFormState extends ConsumerState<_ImportKeyForm> {
     final file = await openFile();
     if (file == null) return;
     try {
-      // Checked before reading, because any file can be chosen.
-      if (await file.length() > maxPrivateKeyLength) {
-        throw const KeyImportException(KeyImportError.tooLarge);
-      }
-      final text = utf8.decode(await file.readAsBytes());
+      final (:name, :text) = await readKeyFile(file);
       if (!mounted) return;
       setState(() {
         _error = null;
         _text.text = text;
-        if (_name.text.isEmpty) _name.text = file.name;
+        if (_name.text.isEmpty) _name.text = name;
       });
     } on KeyImportException catch (error) {
       _showError(_describe(l10n, error.error));
-    } on FormatException {
-      _showError(l10n.keysErrorInvalid);
     } on FileSystemException {
       _showError(l10n.errorGeneric);
     }

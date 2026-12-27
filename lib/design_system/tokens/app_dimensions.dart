@@ -35,4 +35,3 @@ abstract final class AppSizes {
   static const double maxContentWidth = 640;
   static const double maxDialogWidth = 400;
 }
-
