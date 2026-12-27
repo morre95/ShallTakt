@@ -4,6 +4,10 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Tests that sign in with a password and with a one-time code.
+
 ### Fixed
 
 - Tab on a hardware keyboard writes a tab in the editor. It used to move to the

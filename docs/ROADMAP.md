@@ -21,8 +21,9 @@ connection, both input modes, terminal keys, debug APK.
 | Host key: first contact, unchanged, changed | Completed |
 | Terminal type and size, resize, UTF-8, long output | Completed |
 | Keepalive, timeout, cancel, lost connection, reconnect | Completed |
-| Password login | Requires manual verification |
-| Keyboard-interactive login, such as one-time codes | Requires manual verification |
+| Password login | Completed |
+| A one-time code after the key | Completed |
+| Password on servers that only allow keyboard-interactive. The right password is refused the first time, and a saved one never works | In progress |
 | IPv6 and DNS names | Requires manual verification |
 | tmux when it is installed on the server | Requires manual verification |
 

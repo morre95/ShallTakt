@@ -79,12 +79,22 @@ class FakeConnector implements ShellConnector {
 }
 
 class FakeInteractor implements ConnectionInteractor {
-  FakeInteractor({this.trustsHost = false, this.passwords = const []});
+  FakeInteractor({
+    this.trustsHost = false,
+    this.passwords = const [],
+    this.codes = const [],
+    this.remembersPassword = false,
+  });
 
   bool trustsHost;
-  List<String?> passwords;
+  bool remembersPassword;
+
+  /// One answer for each question. No more answers means backing out.
+  List<String> passwords;
+  List<String> codes;
   final checks = <HostKeyCheck>[];
   final passwordRetries = <bool>[];
+  final challenges = <AuthChallenge>[];
 
   @override
   Future<bool> confirmHostKey(HostKeyCheck check) async {
@@ -97,10 +107,11 @@ class FakeInteractor implements ConnectionInteractor {
     ConnectionProfile profile, {
     required bool isRetry,
   }) async {
-    final index = passwordRetries.length;
+    final value = passwords.elementAtOrNull(passwordRetries.length);
     passwordRetries.add(isRetry);
-    final value = index < passwords.length ? passwords[index] : null;
-    return value == null ? null : SecretAnswer(value);
+    return value == null
+        ? null
+        : SecretAnswer(value, remember: remembersPassword);
   }
 
   @override
@@ -113,7 +124,11 @@ class FakeInteractor implements ConnectionInteractor {
   Future<List<String>?> answerChallenge(
     ConnectionProfile profile,
     AuthChallenge challenge,
-  ) async => null;
+  ) async {
+    final code = codes.elementAtOrNull(challenges.length);
+    challenges.add(challenge);
+    return code == null ? null : [code];
+  }
 }
 
 class MemorySecureStore implements SecureStore {

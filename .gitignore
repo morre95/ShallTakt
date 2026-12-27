@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Python packages for the scripts in tool/
+/.venv/
+
 # Symbolication related
 app.*.symbols
 

@@ -5,27 +5,18 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartssh2/dartssh2.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shelltakt/core/storage/app_database.dart';
-import 'package:shelltakt/core/storage/tables.dart';
-import 'package:shelltakt/features/ssh/data/credential_store.dart';
 import 'package:shelltakt/features/ssh/data/key_parser.dart';
-import 'package:shelltakt/features/ssh/data/key_repository.dart';
 import 'package:shelltakt/features/ssh/data/ssh_connector.dart';
-import 'package:shelltakt/features/ssh/data/trusted_host_repository.dart';
 import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
 import 'package:shelltakt/features/ssh/domain/host_key.dart';
 import 'package:shelltakt/features/ssh/domain/shell_transport.dart';
 
-import '../test/support/builders.dart';
-import '../test/support/fakes.dart';
+import 'support.dart';
 
-final directory = Platform.environment['SSH_CHECK_DIR']!;
-final serverPort = int.parse(Platform.environment['SSH_CHECK_PORT']!);
-final user = Platform.environment['SSH_CHECK_USER']!;
-
-String readKey(String name) => File('$directory/$name').readAsStringSync();
+final directory = fromScript('SSH_CHECK_DIR');
+final serverPort = int.parse(fromScript('SSH_CHECK_PORT'));
+final user = fromScript('SSH_CHECK_USER');
 
 /// The fingerprint according to OpenSSH.
 String fingerprintOfFile(String name) =>
@@ -63,102 +54,30 @@ class FreezingProxy {
   Future<void> stop() => _server.close();
 }
 
-/// Collects output and waits for text in it.
-class Reader {
-  Reader(this.transport) {
-    transport.output
-        .cast<List<int>>()
-        .transform(const Utf8Decoder(allowMalformed: true))
-        .listen((text) {
-          _text.write(text);
-          _changes.add(null);
-        });
-  }
-
-  final ShellTransport transport;
-  final _text = StringBuffer();
-  final _changes = StreamController<void>.broadcast();
-
-  Future<String> until(String expected) async {
-    while (!_text.toString().contains(expected)) {
-      await _changes.stream.first.timeout(const Duration(seconds: 10));
-    }
-    final text = _text.toString();
-    _text.clear();
-    return text;
-  }
-
-  Future<String> run(String command, String expected) {
-    transport.write(utf8.encode('$command\r'));
-    return until(expected);
-  }
-}
-
 void main() {
-  late AppDatabase database;
-  late CredentialStore credentials;
-  late KeyRepository keys;
-  late TrustedHostRepository hosts;
-  late FakeInteractor interactor;
+  late SshHarness ssh;
 
-  setUp(() {
-    database = memoryDatabase();
-    credentials = CredentialStore(MemorySecureStore());
-    keys = KeyRepository(database, credentials);
-    hosts = TrustedHostRepository(database);
-    interactor = FakeInteractor(trustsHost: true);
-  });
-  tearDown(() => database.close());
+  setUp(() => ssh = SshHarness());
+  tearDown(() => ssh.close());
 
   Future<ShellTransport> connect(
     String keyName, {
     String? passphrase,
     int? toPort,
-    String? username,
     int keepAliveSeconds = 0,
     CancelSignal? cancel,
     void Function(ConnectionStage stage)? onStage,
     SocketOpener openSocket = SSHSocket.connect,
-  }) async {
-    final key = await keys.import(
-      name: keyName,
-      text: readKey(keyName),
-      passphrase: passphrase,
-      savePassphrase: passphrase != null,
-    );
-    final transport =
-        await SshConnector(
-          verifier: HostKeyVerifier(hosts),
-          keys: keys,
-          credentials: credentials,
-          openSocket: openSocket,
-        ).connect(
-          ShellRequest(
-            profile:
-                buildProfile(
-                  host: '127.0.0.1',
-                  port: toPort ?? serverPort,
-                  username: username ?? user,
-                ).copyWith(
-                  authMethod: AuthMethod.privateKey,
-                  keyId: Value(key.id),
-                  keepAliveSeconds: keepAliveSeconds,
-                  timeoutSeconds: 5,
-                ),
-            columns: 71,
-            rows: 19,
-            secrets: SessionSecrets(),
-            interactor: interactor,
-            onStage: onStage ?? (_) {},
-            cancel: cancel ?? CancelSignal(),
-          ),
-        );
-    addTearDown(transport.close);
-    return transport;
-  }
-
-  Matcher failsWith(FailureKind kind) =>
-      throwsA(isA<ConnectionFailure>().having((f) => f.kind, 'kind', kind));
+  }) => ssh.connect(
+    port: toPort ?? serverPort,
+    username: user,
+    keyName: keyName,
+    passphrase: passphrase,
+    keepAliveSeconds: keepAliveSeconds,
+    cancel: cancel,
+    onStage: onStage,
+    openSocket: openSocket,
+  );
 
   group('signing in', () {
     for (final name in ['ed25519', 'rsa', 'rsa_pem', 'ecdsa']) {
@@ -186,13 +105,13 @@ void main() {
   group('the host key', () {
     test('has the fingerprint OpenSSH shows', () async {
       await connect('ed25519');
-      final check = interactor.checks.single as UnknownHostKey;
+      final check = ssh.interactor.checks.single as UnknownHostKey;
       expect(check.current.fingerprint, fingerprintOfFile('host'));
       expect(check.current.type, 'ssh-ed25519');
     });
 
     test('stops the connection when the user says no', () async {
-      interactor.trustsHost = false;
+      ssh.interactor.trustsHost = false;
       final stages = <ConnectionStage>[];
       await expectLater(
         connect('ed25519', onStage: stages.add),
@@ -202,8 +121,8 @@ void main() {
     });
 
     test('that has changed is stopped and shown as changed', () async {
-      interactor.trustsHost = false;
-      await hosts.trust(
+      ssh.interactor.trustsHost = false;
+      await ssh.hosts.trust(
         HostKey(
           host: '127.0.0.1',
           port: serverPort,
@@ -215,7 +134,7 @@ void main() {
         connect('ed25519'),
         failsWith(FailureKind.hostKeyRejected),
       );
-      expect(interactor.checks.single, isA<ChangedHostKey>());
+      expect(ssh.interactor.checks.single, isA<ChangedHostKey>());
     });
   });
 

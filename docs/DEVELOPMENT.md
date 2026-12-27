@@ -4,11 +4,18 @@
 
 - Flutter 3.44 or later with Dart 3.12
 - Android SDK 36. The app runs on Android 7 (API 24) and later
-- OpenSSH on the computer, only for `tool/ssh_check.sh`
+- OpenSSH and Python 3.10 or later, only for the scripts in `tool`
 
 ```bash
 flutter pub get
 flutter run
+```
+
+The scripts need two Python packages. Git ignores the folder they end up in:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r tool/requirements.txt
 ```
 
 ## Daily commands
@@ -18,13 +25,14 @@ flutter run
 | `dart format .` | Formats |
 | `flutter analyze` | Must report no issues |
 | `flutter test` | Unit and widget tests, without a device |
-| `tool/ssh_check.sh` | The SSH layer against a real, temporary OpenSSH server |
+| `tool/ssh_check.sh` | The SSH layer against real, temporary servers |
 | `flutter build apk --debug` | `build/app/outputs/flutter-apk/app-debug.apk` |
 | `dart tool/ai/check.dart health` | Formatting, analysis, tests, skills and links, without changing anything |
 
 The last one also takes one part at a time, such as `docs` or `release`. Run it
-without a name to see them all. It needs Python 3 with PyYAML, and a new test
-file has to be added to the list in `tool/ai/check.dart`.
+without a name to see them all. It needs a `python3` with PyYAML, or the path to
+one in `AI_PYTHON`, such as `.venv/bin/python`. A new test file has to be added
+to the list in `tool/ai/check.dart`.
 
 ## Generated code
 

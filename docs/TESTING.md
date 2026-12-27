@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | Unit | `test/<feature>` | Nothing | `flutter test` |
 | Whole app with a fake server | `test/screens` | Nothing | `flutter test` |
-| SSH against a real OpenSSH server | `test_ssh` | OpenSSH on the computer | `tool/ssh_check.sh` |
+| SSH against real servers | `test_ssh` | OpenSSH and Python, see [DEVELOPMENT](DEVELOPMENT.md) | `tool/ssh_check.sh` |
 | On a device | `integration_test` | An emulator | See below |
 
 ```bash
@@ -17,10 +17,14 @@ tool/ssh_check.sh --emulator emulator-5554
 Use an emulator for the last two. They work in the app's real storage, and
 Flutter may remove the app from the device afterwards.
 
-`tool/ssh_check.sh` starts a server that only listens on 127.0.0.1, accepts only
-keys made for that run, and runs a small fixed script instead of a login shell.
-It needs no root and removes everything when it is done. No test ever connects to
-another computer.
+`tool/ssh_check.sh` starts two servers that only listen on 127.0.0.1. It needs no
+root and removes everything when it is done. No test ever connects to another
+computer.
+
+- **OpenSSH** accepts only keys made for that run, and runs a small fixed script
+  instead of a login shell.
+- **`tool/ssh_login_server.py`**, built on AsyncSSH, takes a password, or a key
+  and then a one-time code. OpenSSH cannot check those without root.
 
 ## How the tests are built
 
@@ -45,6 +49,9 @@ Version 0.1.0, 27 December 2026, on Linux with Flutter 3.44.1:
 | Integration tests on an Android 16 emulator, demo and storage | 2 passed |
 | Integration test on the same emulator against the local server | 1 passed |
 
+Since then, 28 December 2026: `flutter test` 263 passed, and `tool/ssh_check.sh`
+36 passed, now also with passwords and one-time codes.
+
 By hand on the same emulator, against the local server: importing a key with a
 passphrase through the file picker, Test connection, both input modes with Gboard,
 rotation, the back button, the background service with its notification, a dropped
@@ -52,8 +59,8 @@ connection with automatic reconnect, and the app lock with a PIN.
 
 ## What has not been tested
 
-Physical phones, Android versions other than 16, password login against a real
-server, tmux, IPv6, fingerprint and face, TalkBack, sessions that last for hours,
+Physical phones, Android versions other than 16, password login against OpenSSH,
+tmux, IPv6, fingerprint and face, TalkBack, sessions that last for hours,
 and iOS. [ROADMAP](ROADMAP.md) keeps track of them.
 
 ## To check by hand before a release

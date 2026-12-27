@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Checks the SSH layer against a real OpenSSH server.
+# Checks the SSH layer against real servers.
 #
 # Starts a temporary sshd that only listens on 127.0.0.1, only accepts keys
 # made for this run, and runs a small fixed script instead of a login shell.
-# Everything is removed afterwards. Needs OpenSSH, but no root.
+# A second server, tool/ssh_login_server.py, takes passwords and one-time codes.
+# Everything is removed afterwards. Needs OpenSSH and the Python packages in
+# tool/requirements.txt, but no root. An emulator only uses OpenSSH.
 #
 #   tool/ssh_check.sh                           from this computer
 #   tool/ssh_check.sh --emulator emulator-5554  from the app on an emulator
@@ -18,13 +20,29 @@ fi
 project=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 port=${SSH_CHECK_PORT:-$((20000 + RANDOM % 20000))}
-server=
+servers=()
 
 cleanup() {
-  [[ -n $server ]] && kill "$server" 2>/dev/null || true
+  ((${#servers[@]})) && kill "${servers[@]}" 2>/dev/null || true
   rm -rf "$work"
 }
 trap cleanup EXIT
+
+wait_for_port() {
+  for _ in {1..50}; do
+    (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null && return
+    sleep 0.1
+  done
+  echo "Nothing answers on port $1. The server did not start." >&2
+  return 1
+}
+
+python=$project/.venv/bin/python
+[[ -x $python ]] || python=python3
+if [[ -z $emulator ]] && ! "$python" -c 'import asyncssh' 2>/dev/null; then
+  echo "asyncssh is missing. See Setup in docs/DEVELOPMENT.md." >&2
+  exit 69
+fi
 
 make_key() { ssh-keygen -q -C "shelltakt check" -f "$work/$1" -N "$2" "${@:3}"; }
 make_key host '' -t ed25519
@@ -72,11 +90,8 @@ LogLevel ERROR
 CONFIG
 
 "$(command -v sshd)" -D -e -f "$work/sshd_config" &
-server=$!
-for _ in {1..50}; do
-  (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null && break
-  sleep 0.1
-done
+servers+=($!)
+wait_for_port "$port"
 
 cd "$project"
 if [[ -n $emulator ]]; then
@@ -89,5 +104,11 @@ if [[ -n $emulator ]]; then
     "$@"
   exit
 fi
+
+export SSH_LOGIN_PORT=$((port + 1)) SSH_LOGIN_PASSWORD='made up' SSH_LOGIN_CODE=123456
+"$python" -B tool/ssh_login_server.py "$work/host" "$work/ed25519.pub" &
+servers+=($!)
+wait_for_port "$SSH_LOGIN_PORT"
+
 SSH_CHECK_DIR=$work SSH_CHECK_PORT=$port SSH_CHECK_USER=$(id -un) \
   flutter test --timeout 30s test_ssh "$@"
