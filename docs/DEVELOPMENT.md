@@ -34,6 +34,18 @@ without a name to see them all. It needs a `python3` with PyYAML, or the path to
 one in `AI_PYTHON`, such as `.venv/bin/python`. A new test file has to be added
 to the list in `tool/ai/check.dart`.
 
+## Checks on GitHub
+
+`.github/workflows/checks.yml` runs the same checks for every pull request and
+for `main`: formatting, analysis, tests, SSH, skills and links in one job, and a
+debug APK in another. It has no secrets, publishes nothing and can only read the
+repository.
+
+- The Flutter version is written in `.github/actions/flutter/action.yml`. Raise
+  it there when you raise it on your computer.
+- Actions are pinned to a commit. To upgrade one, read what has changed, and
+  replace both the commit and the version in the comment.
+
 ## Generated code
 
 Generated files are committed, so the project builds right after a checkout.

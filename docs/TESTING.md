@@ -26,6 +26,9 @@ computer.
 - **`tool/ssh_login_server.py`**, built on AsyncSSH, takes a password, or a key
   and then a one-time code. OpenSSH cannot check those without root.
 
+Everything except the tests on a device also runs on GitHub, for every pull
+request.
+
 ## How the tests are built
 
 - `test/support/app.dart` starts the whole app with everything outside it

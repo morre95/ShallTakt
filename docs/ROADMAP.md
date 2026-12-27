@@ -72,4 +72,4 @@ connection, both input modes, terminal keys, debug APK.
 | Store listing and privacy policy | Planned |
 | Independent security review | Planned |
 | iOS. The project exists but has never been built, and `Info.plist` lacks the text that Face ID requires | Blocked: needs a Mac |
-| Automatic checks of every change on GitHub | Planned |
+| Automatic checks of every change on GitHub | Requires manual verification |

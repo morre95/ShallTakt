@@ -7,6 +7,7 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
 ### Added
 
 - Tests that sign in with a password and with a one-time code.
+- Checks on GitHub for every pull request.
 
 ### Fixed
 

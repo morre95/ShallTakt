@@ -1,0 +1,13 @@
+name: Set up Flutter
+description: Installs the Flutter version of the project and its locked packages.
+
+runs:
+  using: composite
+  steps:
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        flutter-version: 3.44.1
+        cache: true
+    # Fails when pubspec.lock does not match pubspec.yaml.
+    - run: flutter pub get --enforce-lockfile
+      shell: bash
