@@ -109,6 +109,10 @@ class _Segment extends StatelessWidget {
                   if (showLabel)
                     Text(
                       name,
+                      // The bar has a fixed height, so large text stops growing.
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.3),
                       style: AppTypography.label.copyWith(color: color),
                     ),
                 ],

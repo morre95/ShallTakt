@@ -1,10 +1,8 @@
 // Temporary: renders screens to files for a visual check.
-import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/app/router.dart';
 import 'package:shelltakt/core/navigation/routes.dart';
@@ -13,18 +11,6 @@ import 'support/app.dart';
 import 'support/builders.dart';
 
 const out = '/tmp/claude-1000/s/192054955625/scratchpad/shots';
-
-Future<void> loadFonts() async {
-  final manifest =
-      jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
-  for (final entry in manifest.cast<Map<String, dynamic>>()) {
-    final loader = FontLoader(entry['family'] as String);
-    for (final font in entry['fonts'] as List) {
-      loader.addFont(rootBundle.load((font as Map)['asset'] as String));
-    }
-    await loader.load();
-  }
-}
 
 Future<void> shot(WidgetTester tester, String name) async {
   final view = tester.binding.renderViews.first;
@@ -37,8 +23,6 @@ Future<void> shot(WidgetTester tester, String name) async {
 }
 
 void main() {
-  setUpAll(loadFonts);
-
   final connections = [
     buildProfile().copyWith(isFavorite: true),
     buildProfile(
