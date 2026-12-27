@@ -1,0 +1,443 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:xterm/xterm.dart';
+
+import '../../../core/storage/app_database.dart';
+import '../../../core/storage/tables.dart';
+import '../../editor/application/command_editor_controller.dart';
+import '../../keyboard/application/keyboard_controller.dart';
+import '../../keyboard/domain/toolbar_key.dart';
+import '../../ssh/domain/connection_failure.dart';
+import '../../ssh/domain/connection_interactor.dart';
+import '../../ssh/domain/shell_transport.dart';
+import '../../terminal/domain/key_encoder.dart';
+import '../../terminal/domain/mouse_encoder.dart';
+import '../../terminal/domain/terminal_text.dart';
+import '../../terminal/domain/word_separators.dart';
+
+enum SessionStatus {
+  disconnected,
+  connecting,
+  verifyingHost,
+  authenticating,
+  connected,
+  reconnecting,
+  disconnecting,
+  failed;
+
+  bool get isBusy => switch (this) {
+    connecting ||
+    verifyingHost ||
+    authenticating ||
+    reconnecting ||
+    disconnecting => true,
+    _ => false,
+  };
+}
+
+/// Settings a session follows. Read when they are needed, so a change applies
+/// to sessions that are already open.
+typedef ReconnectPolicy = ({bool isEnabled, int attempts});
+
+/// One shell and everything that belongs to it: terminal contents, draft,
+/// input mode and modifier keys. Exists independently of any screen.
+class TerminalSession extends ChangeNotifier {
+  TerminalSession({
+    required this.id,
+    required this.profile,
+    required this.label,
+    required this._connector,
+    required this._interactor,
+    required this._reconnectPolicy,
+    required int scrollbackLines,
+    required InputMode defaultMode,
+    this._isPrivate = false,
+    this.onConnected,
+    this.onCommand,
+  }) : _mode = profile.inputMode ?? defaultMode {
+    terminal = Terminal(
+      maxLines: scrollbackLines,
+      platform: TerminalTargetPlatform.linux,
+      wordSeparators: terminalWordSeparators,
+      onOutput: _send,
+      onResize: _onResize,
+      // Titles, icons and private sequences come from the server and are
+      // ignored on purpose. See docs/SECURITY.md.
+    );
+  }
+
+  /// Leaves alternate screen, mouse, paste and cursor modes that a program
+  /// left behind when the connection went away.
+  static const _resetModes =
+      '\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l'
+      '\x1b[?2004l\x1b[?1l\x1b>\x1b[?25h\x1b[0m\r\n';
+  static const _resizeDelay = Duration(milliseconds: 80);
+  static const _maxReconnectDelay = Duration(seconds: 15);
+
+  final String id;
+  final ConnectionProfile profile;
+
+  /// Name shown to the user, numbered when a server has several sessions.
+  final String label;
+  final ShellConnector _connector;
+  final ConnectionInteractor _interactor;
+  final ReconnectPolicy Function() _reconnectPolicy;
+  final void Function(TerminalSession session)? onConnected;
+
+  /// Called for commands that may be added to the history.
+  final void Function(TerminalSession session, String command)? onCommand;
+
+  late final Terminal terminal;
+  final selection = TerminalController();
+  final editor = CommandEditorController();
+  final keyboard = KeyboardController();
+  final _secrets = SessionSecrets();
+
+  SessionStatus _status = SessionStatus.disconnected;
+  ConnectionFailure? _failure;
+  InputMode _mode;
+  bool _isPrivate;
+  bool _hasConnected = false;
+  bool _isDisposed = false;
+  bool _wasFullScreen = false;
+  bool _wasAtPasswordPrompt = false;
+  int _reconnectAttempt = 0;
+  DateTime? _disconnectedAt;
+  ShellTransport? _transport;
+  CancelSignal? _cancel;
+  Timer? _resizeTimer;
+
+  SessionStatus get status => _status;
+  ConnectionFailure? get failure => _failure;
+  InputMode get mode => _mode;
+  bool get isPrivate => _isPrivate;
+  bool get isConnected => _status == SessionStatus.connected;
+
+  /// Whether a shell has been open, so there is output worth showing.
+  bool get hasConnected => _hasConnected;
+  int get reconnectAttempt => _reconnectAttempt;
+  DateTime? get disconnectedAt => _disconnectedAt;
+
+  /// True while a program such as vim owns the whole screen.
+  bool get isFullScreenProgram => terminal.isUsingAltBuffer;
+
+  /// A guess based on the text before the cursor.
+  bool get isAtPasswordPrompt {
+    final buffer = terminal.buffer;
+    return looksLikePasswordPrompt(
+      buffer.currentLine.getText(0, buffer.cursorX),
+    );
+  }
+
+  /// The last line with content, for the session list.
+  String get lastLine {
+    final buffer = terminal.buffer;
+    for (var y = buffer.absoluteCursorY; y >= 0; y--) {
+      final text = buffer.lines[y].getText().trimRight();
+      if (text.isNotEmpty) return text;
+    }
+    return '';
+  }
+
+  set mode(InputMode value) {
+    if (_mode == value) return;
+    _mode = value;
+    notifyListeners();
+  }
+
+  set isPrivate(bool value) {
+    if (_isPrivate == value) return;
+    _isPrivate = value;
+    notifyListeners();
+  }
+
+  // Connection
+
+  Future<void> connect() async {
+    if (_status.isBusy || isConnected) return;
+    _reconnectAttempt = 0;
+    _setStatus(SessionStatus.connecting);
+    final failure = await _attempt();
+    if (failure != null) {
+      _setStatus(
+        _hasConnected ? SessionStatus.disconnected : SessionStatus.failed,
+        failure: failure,
+      );
+    }
+  }
+
+  Future<void> disconnect() async {
+    _cancel?.cancel();
+    final transport = _transport;
+    if (transport == null) {
+      if (_status.isBusy) _setStatus(SessionStatus.disconnected);
+      return;
+    }
+    _setStatus(SessionStatus.disconnecting);
+    await transport.close();
+  }
+
+  /// Returns null on success.
+  Future<ConnectionFailure?> _attempt() async {
+    final cancel = _cancel = CancelSignal();
+    try {
+      final transport = await _connector.connect(
+        ShellRequest(
+          profile: profile,
+          columns: terminal.viewWidth,
+          rows: terminal.viewHeight,
+          secrets: _secrets,
+          interactor: _interactor,
+          onStage: _onStage,
+          cancel: cancel,
+        ),
+      );
+      if (_isDisposed || cancel.isCancelled) {
+        await transport.close();
+        return const ConnectionFailure(FailureKind.cancelled);
+      }
+      _attach(transport);
+      return null;
+    } on ConnectionFailure catch (failure) {
+      // A password that stopped working must not be tried again.
+      if (failure.kind == FailureKind.authentication) _secrets.clear();
+      return failure;
+    }
+  }
+
+  void _onStage(ConnectionStage stage) {
+    if (_isDisposed || _status == SessionStatus.reconnecting) return;
+    _setStatus(switch (stage) {
+      ConnectionStage.connecting => SessionStatus.connecting,
+      ConnectionStage.verifyingHost => SessionStatus.verifyingHost,
+      ConnectionStage.authenticating => SessionStatus.authenticating,
+    });
+  }
+
+  void _attach(ShellTransport transport) {
+    _transport = transport;
+    _hasConnected = true;
+    // The decoder keeps the start of a character that was split between
+    // packets, and replaces bytes that are not UTF-8.
+    final decoder = const Utf8Decoder(
+      allowMalformed: true,
+    ).startChunkedConversion(_OutputSink(_onOutput));
+    transport.output.listen(decoder.add, onDone: decoder.close);
+    transport.done.then((end) => _onEnd(transport, end));
+    transport.resize(terminal.viewWidth, terminal.viewHeight, 0, 0);
+    _setStatus(SessionStatus.connected);
+    onConnected?.call(this);
+  }
+
+  void _onOutput(String text) {
+    if (_isDisposed) return;
+    terminal.write(text);
+    final isAtPasswordPrompt = this.isAtPasswordPrompt;
+    if (isFullScreenProgram == _wasFullScreen &&
+        isAtPasswordPrompt == _wasAtPasswordPrompt) {
+      return;
+    }
+    _wasFullScreen = isFullScreenProgram;
+    _wasAtPasswordPrompt = isAtPasswordPrompt;
+    notifyListeners();
+  }
+
+  void _onEnd(ShellTransport transport, ShellEnd end) {
+    if (_isDisposed || !identical(_transport, transport)) return;
+    _transport = null;
+    _disconnectedAt = DateTime.now();
+    terminal.write(_resetModes);
+    final wasRequested = _status == SessionStatus.disconnecting;
+    if (end == ShellEnd.lost && !wasRequested) {
+      unawaited(_reconnect());
+    } else {
+      _setStatus(SessionStatus.disconnected);
+    }
+  }
+
+  /// Opens a new shell after a network drop. Never sends anything to it:
+  /// earlier commands are not run again.
+  Future<void> _reconnect() async {
+    ConnectionFailure failure = const ConnectionFailure(FailureKind.lost);
+    final policy = _reconnectPolicy();
+    if (policy.isEnabled) {
+      for (var attempt = 1; attempt <= policy.attempts; attempt++) {
+        _reconnectAttempt = attempt;
+        _setStatus(SessionStatus.reconnecting);
+        final cancel = _cancel = CancelSignal();
+        await Future.any([
+          Future<void>.delayed(_delayBefore(attempt)),
+          cancel.whenCancelled,
+        ]);
+        if (_isDisposed || cancel.isCancelled) return;
+        final result = await _attempt();
+        if (result == null || _isDisposed) return;
+        failure = result;
+        if (!result.isTransient) break;
+      }
+    }
+    if (_status == SessionStatus.disconnected) return;
+    _setStatus(SessionStatus.disconnected, failure: failure);
+  }
+
+  static Duration _delayBefore(int attempt) {
+    final delay = Duration(seconds: 1 << (attempt - 1).clamp(0, 4));
+    return delay < _maxReconnectDelay ? delay : _maxReconnectDelay;
+  }
+
+  // Input
+
+  /// Text typed in direct mode. Armed modifiers apply to a single character,
+  /// never to a whole word from a suggestion.
+  void typeText(String text) {
+    if (text.isEmpty) return;
+    final modifiers = keyboard.consume();
+    final isSingle = text.runes.length == 1;
+    _send(
+      isSingle
+          ? KeyEncoder.text(text, ctrl: modifiers.ctrl, alt: modifiers.alt)
+          : text,
+    );
+  }
+
+  /// A key held together with real modifier keys on a hardware keyboard.
+  void typeCombination(String key, {required bool ctrl, required bool alt}) =>
+      _send(KeyEncoder.text(key, ctrl: ctrl, alt: alt));
+
+  void pressSpecial(
+    SpecialKey key, {
+    bool ctrl = false,
+    bool alt = false,
+    bool shift = false,
+  }) {
+    final modifiers = keyboard.consume();
+    _send(
+      KeyEncoder.special(
+        key,
+        ctrl: ctrl || modifiers.ctrl,
+        alt: alt || modifiers.alt,
+        shift: shift,
+        applicationCursor: terminal.cursorKeysMode,
+      ),
+    );
+  }
+
+  /// Sends Ctrl plus [letter], for example the interrupt from Ctrl+C.
+  void pressControl(String letter) {
+    keyboard.consume();
+    final code = KeyEncoder.controlCode(letter);
+    if (code != null) _send(code);
+  }
+
+  /// Whether the running program scrolls its own contents, so a swipe belongs
+  /// to it instead of to the scrollback.
+  bool get wantsScrollEvents =>
+      terminal.mouseMode.reportScroll || isFullScreenProgram;
+
+  /// One step of scrolling in the running program.
+  void scrollProgram({required bool up, required CellOffset cell}) {
+    if (terminal.mouseMode.reportScroll) {
+      _sendMouse(up ? MouseAction.wheelUp : MouseAction.wheelDown, cell);
+    } else {
+      // Programs without mouse support, such as less and man.
+      _send(
+        KeyEncoder.special(
+          up ? SpecialKey.arrowUp : SpecialKey.arrowDown,
+          applicationCursor: terminal.cursorKeysMode,
+        ),
+      );
+    }
+  }
+
+  /// Forwards a tap to programs that asked for mouse events.
+  void clickMouse(CellOffset cell) {
+    if (terminal.mouseMode == MouseMode.none) return;
+    _sendMouse(MouseAction.press, cell);
+    if (terminal.mouseMode != MouseMode.clickOnly) {
+      _sendMouse(MouseAction.release, cell);
+    }
+  }
+
+  void _sendMouse(MouseAction action, CellOffset cell) => _send(
+    encodeMouse(
+      action,
+      column: cell.x,
+      row: cell.y - terminal.buffer.scrollBack,
+      mode: terminal.mouseReportMode,
+    ),
+  );
+
+  void paste(String text) => _send(
+    encodePaste(text, bracketed: terminal.bracketedPasteMode),
+  );
+
+  /// Sends the draft to the shell. Only the Run button and the shortcut the
+  /// user has configured call this. Returns false and keeps the draft when
+  /// nothing could be sent.
+  bool runDraft() {
+    final command = editor.text.text;
+    if (!isConnected || editor.isEmpty) return false;
+    final mayBeSecret = isAtPasswordPrompt || looksLikeSecret(command);
+    _send(encodeCommand(command, bracketed: terminal.bracketedPasteMode));
+    if (!_isPrivate && !mayBeSecret) onCommand?.call(this, command);
+    editor.clear();
+    return true;
+  }
+
+  void clearBuffer() {
+    terminal.buffer.clearScrollback();
+    // Lets the program redraw its own prompt.
+    pressControl('L');
+  }
+
+  void _send(String data) =>
+      _transport?.write(Uint8List.fromList(utf8.encode(data)));
+
+  /// The keyboard animation changes the height many times. The server only
+  /// needs to know the final size.
+  void _onResize(int columns, int rows, int pixelWidth, int pixelHeight) {
+    _resizeTimer?.cancel();
+    _resizeTimer = Timer(
+      _resizeDelay,
+      () => _transport?.resize(columns, rows, pixelWidth, pixelHeight),
+    );
+  }
+
+  void _setStatus(SessionStatus status, {ConnectionFailure? failure}) {
+    if (_isDisposed) return;
+    _status = status;
+    _failure = failure;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    _cancel?.cancel();
+    _resizeTimer?.cancel();
+    unawaited(_transport?.close());
+    _transport = null;
+    _secrets.clear();
+    terminal.onOutput = null;
+    terminal.onResize = null;
+    selection.dispose();
+    editor.dispose();
+    keyboard.dispose();
+    super.dispose();
+  }
+}
+
+/// Receives decoded text.
+class _OutputSink implements Sink<String> {
+  const _OutputSink(this._onText);
+
+  final void Function(String text) _onText;
+
+  @override
+  void add(String data) => _onText(data);
+
+  @override
+  void close() {}
+}

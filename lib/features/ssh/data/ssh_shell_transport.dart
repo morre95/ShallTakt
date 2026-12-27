@@ -1,0 +1,96 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:dartssh2/dartssh2.dart';
+
+import '../domain/shell_transport.dart';
+
+/// [ShellTransport] over an authenticated SSH connection.
+class SshShellTransport implements ShellTransport {
+  SshShellTransport({
+    required this._client,
+    required this._socket,
+    required this._session,
+    required Duration keepAlive,
+  }) {
+    _listen();
+    if (keepAlive > Duration.zero) _startKeepAlive(keepAlive);
+  }
+
+  final SSHClient _client;
+  final SSHSocket _socket;
+  final SSHSession _session;
+  final _output = StreamController<Uint8List>();
+  final _done = Completer<ShellEnd>();
+  Timer? _keepAliveTimer;
+
+  @override
+  Stream<Uint8List> get output => _output.stream;
+
+  @override
+  Future<ShellEnd> get done => _done.future;
+
+  @override
+  void write(Uint8List data) {
+    if (!_done.isCompleted) _session.write(data);
+  }
+
+  @override
+  void resize(int columns, int rows, int pixelWidth, int pixelHeight) {
+    if (!_done.isCompleted) {
+      _session.resizeTerminal(columns, rows, pixelWidth, pixelHeight);
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    _finish(ShellEnd.exited);
+    _session.close();
+    try {
+      await _client.close().timeout(const Duration(seconds: 2));
+    } on TimeoutException {
+      _socket.destroy();
+    }
+  }
+
+  void _listen() {
+    // With a PTY the server merges stderr into stdout, but the protocol
+    // allows both.
+    final drained = Future.wait([
+      for (final stream in [_session.stdout, _session.stderr])
+        stream.forEach((data) {
+          if (!_output.isClosed) _output.add(data);
+        }),
+    ]);
+    // The channel can close before its last output has been read.
+    Future<void> settle() => drained.timeout(const Duration(seconds: 1));
+    _session.done.then((_) => settle()).whenComplete(_finishByStatus).ignore();
+    _client.done.then((_) => settle()).whenComplete(_finishByStatus).ignore();
+  }
+
+  void _finishByStatus() {
+    final hasExitStatus =
+        _session.exitCode != null || _session.exitSignal != null;
+    _finish(hasExitStatus ? ShellEnd.exited : ShellEnd.lost);
+  }
+
+  /// A connection that a phone lost by changing network looks open until
+  /// something is sent. An unanswered ping ends it.
+  void _startKeepAlive(Duration interval) {
+    _keepAliveTimer = Timer.periodic(interval, (_) async {
+      try {
+        await _client.ping().timeout(interval);
+      } catch (_) {
+        _finish(ShellEnd.lost);
+      }
+    });
+  }
+
+  void _finish(ShellEnd end) {
+    if (_done.isCompleted) return;
+    _keepAliveTimer?.cancel();
+    _done.complete(end);
+    _output.close();
+    if (end == ShellEnd.lost) _socket.destroy();
+  }
+}

@@ -1,0 +1,311 @@
+import 'package:flutter/material.dart';
+
+import '../../../design_system/app_theme.dart';
+import '../../../design_system/components/buttons.dart';
+import '../../../design_system/tokens/app_dimensions.dart';
+import '../../../design_system/tokens/app_typography.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../application/command_editor_controller.dart';
+import 'editor_field.dart';
+
+/// Writes and edits a command before it runs. Starts as a single line, grows
+/// to five and then scrolls. Can be made taller by hand. Figma: Command
+/// Editor.
+class CommandEditor extends StatelessWidget {
+  const CommandEditor({
+    required this.controller,
+    required this.focusNode,
+    required this.canRun,
+    required this.enterRuns,
+    required this.maxHeight,
+    required this.onRun,
+    required this.onCharacter,
+    required this.onPaste,
+    required this.onHistory,
+    required this.onSaveSnippet,
+    required this.onFullscreen,
+    super.key,
+  });
+
+  static const _maxCompactLines = 5;
+
+  final CommandEditorController controller;
+  final FocusNode focusNode;
+  final bool canRun;
+  final bool enterRuns;
+
+  /// Limit for resizing by hand.
+  final double maxHeight;
+  final VoidCallback onRun;
+  final bool Function(String character) onCharacter;
+  final VoidCallback onPaste;
+  final VoidCallback onHistory;
+  final VoidCallback onSaveSnippet;
+  final VoidCallback onFullscreen;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => ListenableBuilder(
+      listenable: Listenable.merge([controller, focusNode]),
+      builder: (context, _) {
+        final isExpanded = controller.size == EditorSize.expanded;
+        final isTall =
+            isExpanded || !_fitsOnOneLine(context, constraints.maxWidth);
+        return ColoredBox(
+          color: context.colors.backgroundSurface,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isExpanded) _buildResizeHandle(context),
+              Padding(
+                // Keeps the text field and its focus when the layout changes.
+                key: const ValueKey('field'),
+                padding: const EdgeInsets.all(AppSpacing.s8),
+                child: Row(
+                  spacing: AppSpacing.s8,
+                  children: [
+                    Expanded(
+                      key: const ValueKey('field'),
+                      child: _buildField(context, isTall, isExpanded),
+                    ),
+                    if (!isTall)
+                      RunButton(
+                        isEnabled: canRun && !controller.isEmpty,
+                        isCompact: true,
+                        onPressed: onRun,
+                      ),
+                  ],
+                ),
+              ),
+              if (isTall) _buildActions(context, isExpanded),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+
+  /// Whether the text fits next to the icons and the compact run button.
+  bool _fitsOnOneLine(BuildContext context, double width) {
+    if (controller.isMultiline) return false;
+    const reserved = 190;
+    final characterWidth = MediaQuery.textScalerOf(
+      context,
+    ).scale(AppTypography.commandEditor.fontSize! * 0.6);
+    final columns = (width - reserved) / characterWidth;
+    return controller.text.text.length <= columns;
+  }
+
+  Widget _buildField(BuildContext context, bool isTall, bool isExpanded) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    return Container(
+      constraints: const BoxConstraints(minHeight: AppSizes.editorControl),
+      height: isExpanded
+          ? controller.expandedHeight.clamp(0, maxHeight).toDouble()
+          : null,
+      decoration: BoxDecoration(
+        color: colors.backgroundTerminal,
+        borderRadius: AppRadius.medium,
+        border: Border.all(
+          color: focusNode.hasFocus
+              ? colors.borderFocused
+              : colors.borderDefault,
+        ),
+      ),
+      child: Row(
+        children: [
+          if (!isTall)
+            _FieldIcon(
+              icon: Icons.history_rounded,
+              label: l10n.editorHistory,
+              onPressed: onHistory,
+            ),
+          Expanded(
+            key: const ValueKey('text'),
+            child: EditorField(
+              controller: controller,
+              focusNode: focusNode,
+              onCharacter: onCharacter,
+              onRun: onRun,
+              onPaste: onPaste,
+              enterRuns: enterRuns,
+              minLines: isExpanded ? null : 1,
+              maxLines: isExpanded ? null : _maxCompactLines,
+              expands: isExpanded,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: isTall ? AppSpacing.s12 : 0,
+                vertical: AppSpacing.s8,
+              ),
+            ),
+          ),
+          if (!isTall)
+            _FieldIcon(
+              icon: Icons.open_in_full_rounded,
+              label: l10n.editorExpand,
+              onPressed: controller.toggleSize,
+              onLongPress: onFullscreen,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResizeHandle(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    void resize(double delta) =>
+        controller.resizeBy(delta, maxHeight: maxHeight);
+    return Semantics(
+      label: l10n.editorResize,
+      slider: true,
+      onIncrease: () => resize(AppSpacing.s40),
+      onDecrease: () => resize(-AppSpacing.s40),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragUpdate: (details) => resize(-details.delta.dy),
+        child: SizedBox(
+          height: AppSpacing.s20,
+          width: double.infinity,
+          child: Center(
+            child: Container(
+              width: AppSpacing.s32,
+              height: AppSpacing.s4,
+              decoration: BoxDecoration(
+                color: context.colors.textDisabled,
+                borderRadius: AppRadius.pill,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActions(BuildContext context, bool isExpanded) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s8,
+        0,
+        AppSpacing.s8,
+        AppSpacing.s8,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ShellTaktIconButton(
+                    icon: Icons.history_rounded,
+                    label: l10n.editorHistory,
+                    isCompact: true,
+                    onPressed: onHistory,
+                  ),
+                  ShellTaktIconButton(
+                    icon: Icons.star_outline_rounded,
+                    label: l10n.editorSaveSnippet,
+                    isCompact: true,
+                    onPressed: controller.isEmpty ? null : onSaveSnippet,
+                  ),
+                  ShellTaktIconButton(
+                    icon: Icons.backspace_outlined,
+                    label: l10n.editorClear,
+                    isCompact: true,
+                    onPressed: controller.isEmpty ? null : controller.clear,
+                  ),
+                  ShellTaktIconButton(
+                    icon: isExpanded
+                        ? Icons.close_fullscreen_rounded
+                        : Icons.open_in_full_rounded,
+                    label: isExpanded ? l10n.editorCollapse : l10n.editorExpand,
+                    isCompact: true,
+                    onPressed: controller.toggleSize,
+                  ),
+                  ShellTaktIconButton(
+                    icon: Icons.fullscreen_rounded,
+                    label: l10n.editorFullscreen,
+                    isCompact: true,
+                    onPressed: onFullscreen,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          RunButton(
+            isEnabled: canRun && !controller.isEmpty,
+            onPressed: onRun,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sends the draft to the shell. Figma: Run Button.
+class RunButton extends StatelessWidget {
+  const RunButton({
+    required this.isEnabled,
+    required this.onPressed,
+    this.isCompact = false,
+    super.key,
+  });
+
+  final bool isEnabled;
+  final VoidCallback onPressed;
+  final bool isCompact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Tooltip(
+      message: l10n.editorRunFull,
+      excludeFromSemantics: true,
+      child: FilledButton.icon(
+        onPressed: isEnabled ? onPressed : null,
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, AppSizes.editorControl),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
+        ),
+        icon: const Icon(Icons.play_arrow_rounded, size: AppSizes.iconSmall),
+        label: Text(isCompact ? l10n.editorRun : l10n.editorRunFull),
+      ),
+    );
+  }
+}
+
+class _FieldIcon extends StatelessWidget {
+  const _FieldIcon({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.onLongPress,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: InkWell(
+      canRequestFocus: false,
+      borderRadius: AppRadius.medium,
+      onTap: onPressed,
+      onLongPress: onLongPress,
+      child: SizedBox(
+        width: AppSpacing.s40,
+        height: AppSizes.editorControl,
+        child: Icon(
+          icon,
+          size: AppSizes.iconSmall,
+          color: context.colors.textSecondary,
+        ),
+      ),
+    ),
+  );
+}

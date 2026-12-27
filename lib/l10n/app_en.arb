@@ -1,0 +1,881 @@
+{
+  "@@locale": "en",
+  "appTitle": "ShellTakt",
+  "appTagline": "Your terminal. Your rhythm.",
+  "actionCancel": "Cancel",
+  "actionSave": "Save",
+  "actionDelete": "Delete",
+  "actionKeep": "Keep",
+  "actionEdit": "Edit",
+  "actionDuplicate": "Duplicate",
+  "actionClose": "Close",
+  "actionDone": "Done",
+  "actionReset": "Reset",
+  "actionClear": "Clear",
+  "actionBack": "Back",
+  "actionSearch": "Search",
+  "actionChange": "Change",
+  "actionRetry": "Try again",
+  "actionCopy": "Copy",
+  "actionCut": "Cut",
+  "actionPaste": "Paste",
+  "actionUndo": "Undo",
+  "actionRedo": "Redo",
+  "actionSelectAll": "Select all",
+  "actionMore": "More options",
+  "actionShowPassword": "Show password",
+  "actionHidePassword": "Hide password",
+  "errorGeneric": "Something went wrong. Try again.",
+  "errorStorage": "The change could not be saved on this device.",
+  "errorSecureStorage": "The secure storage could not be opened. Clear saved passwords under Security and enter them again.",
+  "pageNotFound": "This page does not exist.",
+  "navConnections": "Connections",
+  "navSessions": "Sessions",
+  "navSnippets": "Snippets",
+  "navSettings": "Settings",
+  "statusDisconnected": "Disconnected",
+  "statusConnecting": "Connecting",
+  "statusVerifyingHost": "Checking host key",
+  "statusAuthenticating": "Signing in",
+  "statusConnected": "Connected",
+  "statusReconnecting": "Reconnecting",
+  "statusDisconnecting": "Disconnecting",
+  "statusFailed": "Failed",
+  "connectionsEmptyTitle": "Add your first server",
+  "connectionsEmptyBody": "Save an SSH connection and you are one tap away next time. No account needed.",
+  "connectionsNew": "New connection",
+  "connectionsQuick": "Quick connect",
+  "connectionsDemo": "Try the demo connection",
+  "connectionsSearchHint": "Search name, host or user",
+  "connectionsFilterAll": "All",
+  "connectionsFilterFavorites": "Favorites",
+  "connectionsFilterRecent": "Recent",
+  "connectionsMatches": "{count, plural, =1{1 match} other{{count} matches}}",
+  "@connectionsMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionsNoMatchTitle": "No matches",
+  "connectionsNoMatchBody": "No connection matches your search.",
+  "connectionsNoFavoritesTitle": "No favorites yet",
+  "connectionsNoFavoritesBody": "Mark a connection as a favorite from its menu.",
+  "connectionsNoRecentTitle": "Nothing recent",
+  "connectionsNoRecentBody": "Connections you have used show up here.",
+  "connectionLast": "Last {when}",
+  "@connectionLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionNeverUsed": "Not used yet",
+  "connectionActionConnect": "Connect",
+  "connectionActionOpen": "Open terminal",
+  "connectionActionDisconnect": "Disconnect",
+  "connectionActionNewSession": "Additional session",
+  "connectionActionFavorite": "Add to favorites",
+  "connectionActionUnfavorite": "Remove from favorites",
+  "connectionCopyName": "{name} (copy)",
+  "@connectionCopyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionFavorite": "Favorite",
+  "connectionDeleteTitle": "Delete {name}?",
+  "@connectionDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionDeleteBody": "Saved passwords for the connection are erased too. The server is not affected.",
+  "connectionDeleted": "{name} was deleted",
+  "@connectionDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeToday": "today {time}",
+  "@timeToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeYesterday": "yesterday {time}",
+  "@timeYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "demoName": "Demo connection",
+  "demoHost": "local demo, no server",
+  "formNewTitle": "New connection",
+  "formEditTitle": "Edit connection",
+  "formName": "Display name",
+  "formNameHint": "Home server",
+  "formHost": "Host name or IP",
+  "formPort": "Port",
+  "formUsername": "User name",
+  "formPassword": "Password",
+  "formPasswordAsk": "Ask when connecting",
+  "formPasswordHelper": "Leave empty to type it each time.",
+  "formPasswordSaved": "A password is saved. Type to replace it.",
+  "formSavePassword": "Save the password encrypted",
+  "formKey": "SSH key",
+  "formKeyNone": "Choose a key",
+  "formKeyMissing": "No keys yet. Import one to use it here.",
+  "formColor": "Color",
+  "formColorValue": "Color {index}",
+  "@formColorValue": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "formAdvanced": "Advanced",
+  "formAdvancedHint": "Keepalive, timeout, input mode, tmux",
+  "formKeepAlive": "Keepalive",
+  "formTimeout": "Timeout",
+  "formInputMode": "Default input mode",
+  "formTmux": "Use tmux",
+  "formTmuxHint": "Attaches to the session “shelltakt” if tmux is already on the server. Nothing is installed.",
+  "formTest": "Test connection",
+  "formTesting": "Testing…",
+  "formTestOk": "The test succeeded. The server answered in {milliseconds} ms.",
+  "@formTestOk": {
+    "placeholders": {
+      "milliseconds": {
+        "type": "int"
+      }
+    }
+  },
+  "validationRequired": "Required",
+  "validationHost": "Enter a host name, IPv4 or IPv6 address",
+  "validationPort": "1 to 65535",
+  "validationUsername": "The user name cannot contain spaces",
+  "validationQuick": "Write it as user@host or user@host:port",
+  "quickTitle": "Quick connect",
+  "quickField": "User, host and port",
+  "quickSave": "Save as connection",
+  "authTitle": "Sign in to {name}",
+  "@authTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authBody": "{address} asks for a password.",
+  "@authBody": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "authRetry": "The password was not accepted. Try again.",
+  "authRemember": "Save encrypted on this device",
+  "authChallengeBody": "{address} asks for more details to sign you in.",
+  "@authChallengeBody": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "passphraseTitle": "Unlock {name}",
+  "@passphraseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passphraseBody": "The key is protected with a passphrase.",
+  "passphraseRetry": "The passphrase did not unlock the key. Try again.",
+  "passphraseLabel": "Passphrase",
+  "passphraseUnlock": "Unlock",
+  "hostKeyTitle": "Is this your server?",
+  "hostKeyBody": "First connection. Compare the fingerprint with what the server shows locally before you trust it.",
+  "hostKeyHost": "Host",
+  "hostKeyTrust": "Trust the server",
+  "hostKeyChangedTitle": "The server’s key has changed",
+  "hostKeyChangedBody": "The connection to {host} was stopped. The server may have been reinstalled, or someone may be intercepting the traffic.",
+  "@hostKeyChangedBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "hostKeyPrevious": "Previous",
+  "hostKeyCurrent": "Now",
+  "hostKeyReplace": "Replace key…",
+  "hostKeyReplaceTitle": "Replace the trusted key?",
+  "hostKeyReplaceBody": "Only do this if you know why the key changed. Confirm that you have compared the new fingerprint with the server.",
+  "hostKeyReplaceCheck": "I have compared the fingerprint with the server",
+  "hostKeyReplaceConfirm": "Replace key",
+  "failureTitle": "Could not connect",
+  "failureTimeout": "{host} did not answer on port {port} within {seconds} seconds. Check that the server is on and that you are on the right network.",
+  "@failureTimeout": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "port": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "failureHostNotFound": "{host} could not be found. Check the spelling and your network.",
+  "@failureHostNotFound": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "failureRefused": "{host} is up but nothing answers on port {port}. Check the port and that SSH is running.",
+  "@failureRefused": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "failureUnreachable": "{host} cannot be reached from this network.",
+  "@failureUnreachable": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "failureAuth": "The server did not accept the sign-in. Check the user name and the password or key.",
+  "failureHostKeyRejected": "The host key was not trusted, so the connection was stopped.",
+  "failureHandshake": "The server and the app could not agree on a secure connection. The server may be old or not an SSH server.",
+  "failureKeyMissing": "The SSH key for this connection is missing. Choose another key.",
+  "failureKeyInvalid": "The SSH key could not be read.",
+  "failureShell": "The server signed you in but did not open a shell.",
+  "failureLost": "The connection was lost.",
+  "failureCancelled": "The connection was cancelled.",
+  "failureEditConnection": "Edit connection",
+  "terminalLabel": "Terminal for {name}",
+  "@terminalLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalSessions": "{count, plural, =1{1 open session} other{{count} open sessions}}",
+  "@terminalSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "terminalToBottom": "To the end",
+  "terminalNewOutput": "New output below",
+  "terminalDisconnected": "The connection was lost. The shell state on the server may be gone.",
+  "terminalEnded": "The session has ended.",
+  "terminalReconnect": "Reconnect",
+  "terminalReconnecting": "Reconnecting, attempt {attempt} of {max}. Earlier commands are not run again.",
+  "@terminalReconnecting": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "terminalMenuSnippets": "Snippets",
+  "terminalMenuHistory": "Command history",
+  "terminalMenuPrivate": "Private session",
+  "terminalMenuFullscreen": "Fullscreen",
+  "terminalMenuClear": "Clear the screen buffer",
+  "terminalMenuFont": "Text size",
+  "terminalMenuDisconnect": "Disconnect",
+  "terminalMenuCloseSession": "Close session",
+  "terminalExitFullscreen": "Leave fullscreen",
+  "terminalPrivateBadge": "Private session, commands are not saved",
+  "selectionCopyLine": "Whole line",
+  "selectionToEditor": "To editor",
+  "selectionCopied": "{count, plural, =1{Copied, 1 character} other{Copied, {count} characters}}",
+  "@selectionCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectionHandleStart": "Start of selection",
+  "selectionHandleEnd": "End of selection",
+  "clipboardEmpty": "The clipboard has no text.",
+  "modeDirect": "Direct mode",
+  "modeEditor": "Edit mode",
+  "modeDirectHint": "Every key goes straight to the server",
+  "modeEditorHint": "Write and edit first, then run",
+  "modeSwitch": "Input mode",
+  "keyboardShow": "Show keyboard",
+  "keyboardHide": "Hide keyboard",
+  "editorHint": "Write a command",
+  "editorRun": "Run",
+  "editorRunFull": "Run command",
+  "editorRunDisconnected": "Not connected. The draft is kept.",
+  "editorHistory": "Command history",
+  "editorSaveSnippet": "Save as snippet",
+  "editorClear": "Clear the editor",
+  "editorExpand": "Larger editor",
+  "editorCollapse": "Smaller editor",
+  "editorFullscreen": "Fullscreen editor",
+  "editorResize": "Change the editor height",
+  "editorFullscreenTitle": "Command",
+  "editorLines": "{name}, {count, plural, =1{1 line} other{{count} lines}}",
+  "@editorLines": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorAppRunning": "A program is using the whole screen. The command goes to that program, not to the shell.",
+  "editorPasswordPrompt": "This looks like a password prompt. The text is not saved in the history.",
+  "editorDraftReplaceTitle": "Replace the draft?",
+  "editorDraftReplaceBody": "The editor already contains text.",
+  "editorDraftReplace": "Replace",
+  "editorDraftAppend": "Add at the cursor",
+  "pasteReviewTitle": "Review paste",
+  "pasteReviewLines": "{count, plural, =1{1 line.} other{{count} lines. Each line break may run a command on the server.}}",
+  "@pasteReviewLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteReviewTrailing": "1 line with a trailing line break. The line break would run the command right away.",
+  "pasteReviewBracketed": "The program on the server marks pasted text, so line breaks should not run on their own.",
+  "pasteReviewControl": "{count, plural, =1{1 hidden control character is removed.} other{{count} hidden control characters are removed.}}",
+  "@pasteReviewControl": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteReviewStrip": "Remove the trailing line break",
+  "pasteReviewEdit": "Edit in the editor",
+  "pasteReviewAnyway": "Paste anyway",
+  "pasteReviewMore": "{count, plural, =1{1 more line} other{{count} more lines}}",
+  "@pasteReviewMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keyModifierOff": "{name}, off",
+  "@keyModifierOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keyModifierOnce": "{name}, on for the next key",
+  "@keyModifierOnce": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keyModifierLocked": "{name}, locked",
+  "@keyModifierLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keyMore": "More symbols",
+  "keyLess": "Fewer symbols",
+  "keySlash": "Slash",
+  "keyHyphen": "Hyphen",
+  "keyUnderscore": "Underscore",
+  "keyPipe": "Pipe",
+  "keyTilde": "Tilde",
+  "keyPeriod": "Period",
+  "keyColon": "Colon",
+  "keyDollar": "Dollar",
+  "keyBackslash": "Backslash",
+  "keyAmpersand": "Ampersand",
+  "keyAsterisk": "Asterisk",
+  "keyExclamation": "Exclamation mark",
+  "keyEquals": "Equals",
+  "keyPlus": "Plus",
+  "keyDoubleQuote": "Double quote",
+  "keySingleQuote": "Single quote",
+  "keyBacktick": "Backtick",
+  "keySemicolon": "Semicolon",
+  "keyGreater": "Greater than",
+  "keyLess2": "Less than",
+  "keyParenOpen": "Opening parenthesis",
+  "keyParenClose": "Closing parenthesis",
+  "keyBraceOpen": "Opening brace",
+  "keyBraceClose": "Closing brace",
+  "keyBracketOpen": "Opening bracket",
+  "keyBracketClose": "Closing bracket",
+  "keyHash": "Hash",
+  "keyPercent": "Percent",
+  "keyAt": "At sign",
+  "keyComma": "Comma",
+  "keyQuestion": "Question mark",
+  "keyCaret": "Caret",
+  "keyEscape": "Escape",
+  "keyControl": "Control",
+  "keyAlt": "Alt",
+  "keyTab": "Tab",
+  "keyLeft": "Left arrow",
+  "keyUp": "Up arrow",
+  "keyDown": "Down arrow",
+  "keyRight": "Right arrow",
+  "keyHome": "Home",
+  "keyEnd": "End",
+  "keyPageUp": "Page up",
+  "keyPageDown": "Page down",
+  "keyInsert": "Insert",
+  "keyDeleteForward": "Delete",
+  "customizeTitle": "Customize keys",
+  "customizeBody": "Choose which rows appear above your keyboard. Tap a row to replace or move keys.",
+  "customizeRow1": "Row 1",
+  "customizeRow2": "Row 2",
+  "customizeExtra": "Extra row",
+  "customizeCtrl": "Ctrl shortcuts on row 2",
+  "customizeCtrlHint": "Shows C, D, Z, L and more while Ctrl is active",
+  "customizeOrderHint": "Hold and drag to change the order. Swipe sideways to remove.",
+  "customizeAdd": "Add a key",
+  "customizeRemove": "Remove {name}",
+  "@customizeRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customizeEmptyRow": "No keys on this row.",
+  "sessionsTitle": "Sessions",
+  "sessionsActive": "Active sessions",
+  "sessionsSummary": "{count} connected, {disconnected} disconnected",
+  "@sessionsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "disconnected": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsEmptyTitle": "No open sessions",
+  "sessionsEmptyBody": "Open a connection and it stays here while you do other things in the app.",
+  "sessionsShowConnections": "Show connections",
+  "sessionsNewOn": "New session on {name}",
+  "@sessionsNewOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionLostAt": "The connection was lost {time}",
+  "@sessionLostAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCloseTitle": "Close the session {name}?",
+  "@sessionCloseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCloseBody": "Programs running in the terminal are ended. Your other sessions are not affected.",
+  "sessionCloseDontAsk": "Don’t ask again",
+  "sessionCloseConfirm": "Close session",
+  "sessionNoOutput": "No output yet",
+  "sessionNumbered": "{name}, {index}",
+  "@sessionNumbered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTitle": "History",
+  "historySearch": "Search the history of {name}",
+  "@historySearch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyVolatile": "The history disappears when the session is closed.",
+  "historyPrivate": "This is a private session. Commands are not remembered.",
+  "historyHint": "Tap to put the command in the editor",
+  "historyEmptyTitle": "No commands yet",
+  "historyEmptyBody": "Commands you run from the editor show up here.",
+  "historyClearTitle": "Clear the history?",
+  "historyClearBody": "{count, plural, =1{1 command} other{{count} commands}} for {name} will be removed. Favorites and snippets are kept.",
+  "@historyClearBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDeleted": "The command was removed",
+  "snippetsTitle": "Snippets",
+  "snippetsNew": "New snippet",
+  "snippetsSearch": "Search snippets",
+  "snippetsEmptyTitle": "No snippets yet",
+  "snippetsEmptyBody": "Save commands you use often. They are placed in the editor and never run on their own.",
+  "snippetsAllServers": "All servers",
+  "snippetsAllCategories": "All",
+  "snippetFormNew": "Save snippet",
+  "snippetFormEdit": "Edit snippet",
+  "snippetName": "Name",
+  "snippetDescription": "Description",
+  "snippetCommand": "Command",
+  "snippetCategory": "Category",
+  "snippetServer": "Applies to server",
+  "snippetFavorite": "Favorite",
+  "snippetSecretWarning": "The command seems to contain a password or a key. Snippets are not encrypted.",
+  "snippetDeleteTitle": "Delete {name}?",
+  "@snippetDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "snippetDeleteBody": "The snippet is removed from this device.",
+  "snippetInsertNoSession": "Open a session first, then choose the snippet from the terminal menu.",
+  "settingsTitle": "Settings",
+  "settingsGroupTerminal": "Terminal",
+  "settingsGroupConnection": "Connection and security",
+  "settingsGroupGeneral": "General",
+  "settingsAppearance": "Appearance",
+  "settingsAppearanceValue": "{theme}, {font} {size}",
+  "@settingsAppearanceValue": {
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      },
+      "font": {
+        "type": "String"
+      },
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsThemeDark": "Dark",
+  "settingsThemeAmoled": "AMOLED",
+  "settingsTerminal": "Terminal",
+  "settingsScrollbackValue": "{lines} lines of history",
+  "@settingsScrollbackValue": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsKeyboard": "Keyboard",
+  "settingsKeyboardValue": "{mode} by default",
+  "@settingsKeyboardValue": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsConnections": "Connections",
+  "settingsConnectionsHint": "Timeout, keepalive, reconnecting",
+  "settingsSecurity": "Security",
+  "settingsSecurityHint": "Keys, trusted hosts, app lock",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "Same as the device",
+  "settingsLanguageSwedish": "Svenska",
+  "settingsLanguageEnglish": "English",
+  "settingsAbout": "About ShellTakt",
+  "aboutBody": "A mobile SSH terminal with a real command editor. No account, no analytics, no cloud service.",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutLicenses": "Open source licenses",
+  "appearanceTheme": "Theme",
+  "appearanceAmoled": "AMOLED black",
+  "appearanceAmoledHint": "Pure black background that saves battery",
+  "appearanceScheme": "Terminal colors",
+  "schemeShellTakt": "ShellTakt",
+  "schemeContrast": "High contrast",
+  "schemeMuted": "Muted",
+  "appearanceText": "Text",
+  "appearanceFont": "Font",
+  "fontSystem": "System monospace",
+  "appearanceSize": "Size",
+  "appearanceSizeValue": "{size} sp",
+  "@appearanceSizeValue": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "appearanceLineHeight": "Line spacing",
+  "appearanceCursor": "Cursor",
+  "appearanceCursorShape": "Shape",
+  "cursorBlock": "Block",
+  "cursorUnderline": "Underline",
+  "cursorBar": "Bar",
+  "appearanceCursorBlink": "Blinking cursor",
+  "appearanceHeader": "Show header",
+  "terminalDisplay": "Display",
+  "terminalScrollback": "Lines of history",
+  "terminalScrollbackHint": "Applies to new sessions",
+  "terminalKeepAwake": "Keep the screen on",
+  "terminalKeepAwakeHint": "While a terminal is shown",
+  "terminalPinch": "Pinch to zoom",
+  "terminalClipboard": "Copy and paste",
+  "terminalCopyOnSelect": "Copy on selection",
+  "terminalPasteReview": "Review paste",
+  "pasteReviewMultiline": "For multiple lines",
+  "pasteReviewAlways": "Always",
+  "terminalHistory": "Command history",
+  "terminalHistoryPersist": "Save between sessions",
+  "terminalHistoryPersistHint": "Off by default. Passwords are never meant to be saved.",
+  "terminalHistoryLimit": "Number of commands",
+  "keyboardInput": "Input",
+  "keyboardDefaultMode": "Default mode",
+  "keyboardEnter": "Enter in the editor",
+  "keyboardEnterNewline": "New line",
+  "keyboardEnterRun": "Runs the command",
+  "keyboardRows": "Key rows",
+  "keyboardRow1": "Row 1: Esc, Ctrl, Alt, arrows",
+  "keyboardRow2": "Row 2: symbols",
+  "keyboardCustomize": "Customize keys",
+  "keyboardCustomizeHint": "Reorder, add and remove",
+  "keyboardFeel": "Feel",
+  "keyboardHaptics": "Vibration",
+  "keyboardRepeat": "Repeat while holding",
+  "repeatOff": "Off",
+  "repeatSlow": "Slow",
+  "repeatNormal": "Normal",
+  "repeatFast": "Fast",
+  "keyboardLock": "Hold Ctrl or Alt to lock",
+  "connectionsDefaults": "Defaults",
+  "connectionsNetwork": "When the network drops",
+  "connectionsAutoReconnect": "Reconnect automatically",
+  "connectionsAutoReconnectHint": "Commands are never run again",
+  "connectionsAttempts": "Number of attempts",
+  "connectionsBackground": "In the background",
+  "connectionsKeepAlive": "Keep sessions alive",
+  "connectionsKeepAliveHint": "Shows a notification while sessions are open",
+  "connectionsKeepAliveDenied": "Notifications are off for ShellTakt, so Android may close sessions in the background.",
+  "connectionsTmux": "Use tmux for new connections",
+  "connectionsTmuxHint": "If tmux is already on the server",
+  "secondsValue": "{seconds} s",
+  "@secondsValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "valueOff": "Off",
+  "securityAccess": "Access",
+  "securityLock": "Lock the app",
+  "securityLockHint": "Fingerprint, face or screen lock",
+  "securityLockUnavailable": "Set a screen lock on the device first.",
+  "securityLockReason": "Unlock ShellTakt",
+  "securityLocked": "ShellTakt is locked",
+  "securityUnlock": "Unlock",
+  "securityHide": "Hide in screenshots",
+  "securityPrivate": "Private sessions",
+  "securityPrivateHint": "No command history",
+  "securityConfirmClose": "Ask before closing a session",
+  "securityKeysAndHosts": "Keys and hosts",
+  "securityKeys": "SSH keys",
+  "securityHosts": "Trusted hosts",
+  "securityErase": "Clear",
+  "securityErasePasswords": "Saved passwords",
+  "securityEraseHistory": "Command history",
+  "securityErasePasswordsTitle": "Clear saved passwords?",
+  "securityErasePasswordsBody": "Saved passwords and passphrases are erased. SSH keys are kept.",
+  "securityEraseHistoryTitle": "Clear all command history?",
+  "securityEraseHistoryBody": "The history for every server is removed, favorites included.",
+  "securityErased": "Cleared",
+  "keysEmptyTitle": "No SSH keys",
+  "keysEmptyBody": "Import a private key to sign in without a password.",
+  "keysImport": "Import key",
+  "keysImportFile": "Choose a file",
+  "keysImportPaste": "Paste the key",
+  "keysImportName": "Name",
+  "keysImportBody": "The key is stored encrypted on this device.",
+  "keysImportPassphrase": "Passphrase",
+  "keysImportSavePassphrase": "Save the passphrase encrypted",
+  "keysImportText": "Private key",
+  "keysNotice": "Keys are encrypted on this device and are not part of backups.",
+  "keysUsedBy": "{type}, {count, plural, =0{not used} =1{used by 1 connection} other{used by {count} connections}}",
+  "@keysUsedBy": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keysProtected": "{details}, passphrase",
+  "@keysProtected": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "keysCopyPublic": "Copy public key",
+  "keysPublicCopied": "The public key was copied",
+  "keysDeleteTitle": "Delete the key {name}?",
+  "@keysDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keysDeleteBody": "The key is erased from this device. Connections that use it need another key.",
+  "keysErrorInvalid": "This is not a private key the app can read.",
+  "keysErrorPublic": "This is a public key. Choose the private key, usually the file without .pub.",
+  "keysErrorTooLarge": "The file is too large to be a key.",
+  "keysErrorDuplicate": "The key has already been imported.",
+  "hostsEmptyTitle": "No trusted hosts",
+  "hostsEmptyBody": "A host shows up here when you approve its key on the first connection.",
+  "hostsAdded": "{type}, added {date}",
+  "@hostsAdded": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hostsRemoveTitle": "Remove trust in {host}?",
+  "@hostsRemoveTitle": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "hostsRemoveBody": "You will be asked to approve the key next time you connect.",
+  "notificationTitle": "{count, plural, =1{1 open SSH session} other{{count} open SSH sessions}}",
+  "@notificationTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationBody": "Tap to return to the terminal",
+  "notificationChannel": "Open sessions",
+  "selectionStart": "Select output",
+  "keyWithControl": "Control {letter}",
+  "@keyWithControl": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "terminalConnectingTo": "Connecting to {address}",
+  "@terminalConnectingTo": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsSwitcher": "Switch session",
+  "snippetsChoose": "Choose a snippet",
+  "snippetsNoMatch": "Nothing matches your search",
+  "connectionDisconnectTitle": "Disconnect from {name}?",
+  "@connectionDisconnectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionDisconnectConfirm": "Disconnect",
+  "customizeEditRow": "{count, plural, =0{No keys} =1{1 key} other{{count} keys}}",
+  "@customizeEditRow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formUnsavedTitle": "Discard the changes?",
+  "formUnsavedBody": "What you have changed is not saved.",
+  "formUnsavedDiscard": "Discard",
+  "formUnsavedKeep": "Keep editing"
+}
