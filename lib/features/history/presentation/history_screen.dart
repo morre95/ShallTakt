@@ -100,38 +100,42 @@ class _HistoryViewState extends ConsumerState<_HistoryView> {
             ),
           ],
         ),
+        // One scroll view, so the search field makes room in landscape.
         body: ContentWidth(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.s16),
-                child: Column(
-                  spacing: AppSpacing.s12,
-                  children: [
-                    ShellTaktSearchField(
-                      hint: l10n.historySearch(widget.session.profile.name),
-                      controller: _search,
-                      clearLabel: l10n.actionClear,
-                      onChanged: (_) => setState(() {}),
-                    ),
-                    ?_buildNotice(l10n),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: items.isEmpty
-                    ? StateMessage(
-                        icon: Icons.history_rounded,
-                        title: l10n.historyEmptyTitle,
-                        body: l10n.historyEmptyBody,
-                      )
-                    : _buildList(visible),
-              ),
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: _buildTools(l10n)),
+              if (items.isEmpty)
+                SliverToBoxAdapter(
+                  child: StateMessage(
+                    icon: Icons.history_rounded,
+                    title: l10n.historyEmptyTitle,
+                    body: l10n.historyEmptyBody,
+                  ),
+                )
+              else
+                _buildList(visible),
             ],
           ),
         ),
       );
     },
+  );
+
+  Widget _buildTools(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.s16),
+    child: Column(
+      spacing: AppSpacing.s12,
+      children: [
+        ShellTaktSearchField(
+          hint: l10n.historySearch(widget.session.profile.name),
+          controller: _search,
+          clearLabel: l10n.actionClear,
+          onChanged: (_) => setState(() {}),
+        ),
+        ?_buildNotice(l10n),
+      ],
+    ),
   );
 
   Widget? _buildNotice(AppLocalizations l10n) {
@@ -150,28 +154,30 @@ class _HistoryViewState extends ConsumerState<_HistoryView> {
           );
   }
 
-  Widget _buildList(List<HistoryItem> items) => ListView.separated(
+  Widget _buildList(List<HistoryItem> items) => SliverPadding(
     padding: const EdgeInsets.fromLTRB(
       AppSpacing.s16,
       0,
       AppSpacing.s16,
       AppSpacing.s16,
     ),
-    itemCount: items.length,
-    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.s8),
-    itemBuilder: (context, index) => _HistoryRow(
-      key: ValueKey(items[index].command),
-      item: items[index],
-      onTap: () => Navigator.pop(context, items[index].command),
-      onToggleFavorite: () => _history.setFavorite(
-        _connectionId,
-        items[index].command,
-        isFavorite: !items[index].isFavorite,
+    sliver: SliverList.separated(
+      itemCount: items.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.s8),
+      itemBuilder: (context, index) => _HistoryRow(
+        key: ValueKey(items[index].command),
+        item: items[index],
+        onTap: () => Navigator.pop(context, items[index].command),
+        onToggleFavorite: () => _history.setFavorite(
+          _connectionId,
+          items[index].command,
+          isFavorite: !items[index].isFavorite,
+        ),
+        onRemove: () {
+          _history.remove(_connectionId, items[index].command);
+          showMessage(context, AppLocalizations.of(context).historyDeleted);
+        },
       ),
-      onRemove: () {
-        _history.remove(_connectionId, items[index].command);
-        showMessage(context, AppLocalizations.of(context).historyDeleted);
-      },
     ),
   );
 }

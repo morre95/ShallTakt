@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/design_system/components/form_fields.dart';
-import 'package:shelltakt/features/connections/data/connection_repository.dart';
 import 'package:shelltakt/features/connections/domain/connection_profile_x.dart';
 import 'package:shelltakt/features/connections/presentation/connection_card.dart';
 import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
@@ -128,10 +127,7 @@ void main() {
       await app.tapText(app.l10n.formSavePassword);
       await app.tapText(app.l10n.actionSave);
 
-      final saved = await app.container
-          .read(connectionRepositoryProvider)
-          .watchAll()
-          .first;
+      final saved = await app.savedConnections();
       expect(saved.single.name, 'home.example.org');
       expect(saved.single.toJson().values, isNot(contains('hunter2')));
       expect(store.values.values, ['hunter2']);
@@ -185,10 +181,7 @@ void main() {
     await tester.enterText(find.byType(EditableText), 'alex@10.0.0.4:2222');
     await app.tapText(app.l10n.connectionActionConnect);
     expect(connector.requests.single.profile.address, 'alex@10.0.0.4:2222');
-    final saved = await app.container
-        .read(connectionRepositoryProvider)
-        .watchAll()
-        .first;
+    final saved = await app.savedConnections();
     expect(saved, isEmpty);
   });
 }

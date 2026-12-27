@@ -113,6 +113,14 @@ class TestApp {
 
   AppSettings get settings => container.read(settingsProvider);
 
+  /// What is on disk. Read directly, because a stream would wait for a timer
+  /// that only runs when the test pumps.
+  Future<List<ConnectionProfile>> savedConnections() =>
+      database.select(database.connections).get();
+
+  Future<List<HistoryRow>> savedHistory() =>
+      database.select(database.historyEntries).get();
+
   /// Lets animations and streams finish. Not `pumpAndSettle`, because the
   /// cursor blinks for ever.
   Future<void> settle() async {

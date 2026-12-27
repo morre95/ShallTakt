@@ -1,9 +1,20 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/app/router.dart';
 import 'package:shelltakt/core/navigation/routes.dart';
 
 import '../support/app.dart';
 import '../support/builders.dart';
+
+/// Fails with the full layout report, which names the widget.
+void expectFits(WidgetTester tester, [String? screen]) {
+  final Object? error = tester.takeException();
+  expect(
+    error is FlutterError ? error.toStringDeep() : error,
+    isNull,
+    reason: screen,
+  );
+}
 
 /// Every screen at every size in the design. A layout that does not fit fails
 /// the test by itself, because Flutter reports it as an error.
@@ -55,7 +66,7 @@ void main() {
         ]) {
           app.container.read(routerProvider).go(route);
           await app.settle();
-          expect(tester.takeException(), isNull, reason: route);
+          expectFits(tester, route);
         }
       });
 
@@ -64,14 +75,14 @@ void main() {
       ) async {
         final app = await start(tester);
         await app.tapText(connections.last.name);
-        expect(tester.takeException(), isNull);
+        expectFits(tester);
         await app.showKeyboard(height: size == landscapePhone ? 200 : 300);
         app.session.editor.replaceAll(List.filled(8, 'echo rad').join('\n'));
         await app.settle();
-        expect(tester.takeException(), isNull);
+        expectFits(tester);
         app.session.editor.toggleSize();
         await app.settle();
-        expect(tester.takeException(), isNull);
+        expectFits(tester);
 
         for (final route in [
           Routes.terminalEditor(app.session.id),
@@ -79,7 +90,7 @@ void main() {
         ]) {
           app.container.read(routerProvider).push(route);
           await app.settle();
-          expect(tester.takeException(), isNull, reason: route);
+          expectFits(tester, route);
         }
       });
     });

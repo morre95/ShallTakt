@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/core/storage/tables.dart';
 import 'package:shelltakt/features/connections/domain/connection_profile_x.dart';
 import 'package:shelltakt/features/editor/presentation/editor_field.dart';
-import 'package:shelltakt/features/history/data/command_history.dart';
 import 'package:shelltakt/features/keyboard/presentation/terminal_key.dart';
 import 'package:shelltakt/features/settings/domain/app_settings.dart';
 import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
@@ -245,10 +244,10 @@ void main() {
   testWidgets('switching mode keeps the draft and the shell', (tester) async {
     final app = await openTerminal(tester);
     await tester.enterText(editor(), 'halvfärdig');
-    await app.tapTooltip(app.l10n.modeDirect);
+    await app.tap(find.byIcon(Icons.bolt_rounded));
     expect(app.session.mode, InputMode.direct);
     expect(editor(), findsNothing);
-    await app.tapTooltip(app.l10n.modeEditor);
+    await app.tap(find.byIcon(Icons.edit_rounded));
     expect(app.session.editor.text.text, 'halvfärdig');
     expect(connector.requests, hasLength(1));
   });
@@ -277,7 +276,7 @@ void main() {
       await app.tapText(app.l10n.editorRun);
       connector.last.clearSent();
 
-      await app.tapTooltip(app.l10n.editorHistory);
+      await app.tap(find.byIcon(Icons.history_rounded));
       await app.tapText('uptime');
       expect(app.session.editor.text.text, 'uptime');
       expect(connector.last.sent, isEmpty);
@@ -288,11 +287,7 @@ void main() {
       await tester.enterText(editor(), 'uptime');
       await app.settle();
       await app.tapText(app.l10n.editorRun);
-      final stored = await app.container
-          .read(databaseHistoryProvider)
-          .watch('home')
-          .first;
-      expect(stored, isEmpty);
+      expect(await app.savedHistory(), isEmpty);
     });
   });
 
