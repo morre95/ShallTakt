@@ -4,6 +4,11 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
 
 ## [Unreleased]
 
+### Security
+
+- Answers to password prompts that wrap to several rows, or that hold an address
+  with a colon, are no longer recorded in the history.
+
 ## [0.1.0]
 
 First version that can be installed.

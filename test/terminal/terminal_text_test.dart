@@ -92,6 +92,7 @@ void main() {
       "Enter passphrase for key '/home/alex/.ssh/id': ",
       '[sudo] lösenord för alex: ',
       'Verification code: ',
+      "Password for 'https://alex@example.org:8443': ",
     ]) {
       test('recognizes "$prompt"', () {
         expect(looksLikePasswordPrompt(prompt), isTrue);
@@ -100,6 +101,7 @@ void main() {
 
     test('does not react to an ordinary prompt', () {
       expect(looksLikePasswordPrompt(r'alex@home:~$ '), isFalse);
+      expect(looksLikePasswordPrompt('alex@pinguin:~> '), isFalse);
     });
   });
 

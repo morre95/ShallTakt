@@ -36,6 +36,30 @@ void main() {
     });
   });
 
+  group('textBeforeCursor', () {
+    test('joins the rows the terminal wrapped', () {
+      final buffer = terminalWith('done\r\npassword for alex: ').buffer;
+      expect(buffer.textBeforeCursor.trimRight(), 'password for alex:');
+    });
+
+    test('leaves out what is after the cursor', () {
+      final buffer = terminalWith('abcdef\x1b[3D').buffer;
+      expect(buffer.textBeforeCursor, 'abc');
+    });
+
+    test('includes a character in the last column', () {
+      final buffer = terminalWith('Password::').buffer;
+      expect(buffer.textBeforeCursor, 'Password::');
+    });
+
+    test('reads only the end of a very long line', () {
+      final terminal = terminalWith('${'x' * 5000}Password: ');
+      final text = terminal.buffer.textBeforeCursor;
+      expect(text.trimRight(), endsWith('xPassword:'));
+      expect(text.length, lessThan(600));
+    });
+  });
+
   group('wordAt', () {
     test('selects a path as one word', () {
       final buffer = terminalWith('cat /etc/hosts x', columns: 40).buffer;

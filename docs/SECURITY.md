@@ -39,9 +39,10 @@ service for keeping sessions alive.
   the screen, not the stored data, which has its own encryption.
 - **The app switcher** shows a picture of the last screen, unless Hide from
   screenshots is on.
-- **Secrets in the history** are found by pattern. A password written in an
-  unusual way inside a command can be missed. Use a private session, or do not
-  write passwords in commands.
+- **Secrets in the history** are found by pattern. Password prompts are known in
+  English, Swedish and German. A prompt in another language, or a password
+  written in an unusual way inside a command, can be missed. Use a private
+  session, or do not write passwords in commands.
 - **A rooted phone** or a harmful keyboard app can read what you type.
 - **The first connection** is only as safe as your check of the fingerprint. On
   the server, this shows it:

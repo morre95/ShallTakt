@@ -12,6 +12,7 @@ import '../../keyboard/domain/toolbar_key.dart';
 import '../../ssh/domain/connection_failure.dart';
 import '../../ssh/domain/connection_interactor.dart';
 import '../../ssh/domain/shell_transport.dart';
+import '../../terminal/domain/buffer_text.dart';
 import '../../terminal/domain/key_encoder.dart';
 import '../../terminal/domain/mouse_encoder.dart';
 import '../../terminal/domain/terminal_text.dart';
@@ -102,7 +103,7 @@ class TerminalSession extends ChangeNotifier {
   bool _hasConnected = false;
   bool _isDisposed = false;
   bool _wasFullScreen = false;
-  bool _wasAtPasswordPrompt = false;
+  bool _isAtPasswordPrompt = false;
   int _reconnectAttempt = 0;
   DateTime? _disconnectedAt;
   ShellTransport? _transport;
@@ -123,13 +124,9 @@ class TerminalSession extends ChangeNotifier {
   /// True while a program such as vim owns the whole screen.
   bool get isFullScreenProgram => terminal.isUsingAltBuffer;
 
-  /// A guess based on the text before the cursor.
-  bool get isAtPasswordPrompt {
-    final buffer = terminal.buffer;
-    return looksLikePasswordPrompt(
-      buffer.currentLine.getText(0, buffer.cursorX),
-    );
-  }
+  /// A guess based on the text before the cursor when the last output came. A
+  /// program still waits for its answer after the terminal has changed size.
+  bool get isAtPasswordPrompt => _isAtPasswordPrompt;
 
   /// The last line with content, for the session list.
   String get lastLine {
@@ -234,13 +231,15 @@ class TerminalSession extends ChangeNotifier {
   void _onOutput(String text) {
     if (_isDisposed) return;
     terminal.write(text);
-    final isAtPasswordPrompt = this.isAtPasswordPrompt;
+    final wasAtPasswordPrompt = _isAtPasswordPrompt;
+    _isAtPasswordPrompt = looksLikePasswordPrompt(
+      terminal.buffer.textBeforeCursor,
+    );
     if (isFullScreenProgram == _wasFullScreen &&
-        isAtPasswordPrompt == _wasAtPasswordPrompt) {
+        _isAtPasswordPrompt == wasAtPasswordPrompt) {
       return;
     }
     _wasFullScreen = isFullScreenProgram;
-    _wasAtPasswordPrompt = isAtPasswordPrompt;
     notifyListeners();
   }
 

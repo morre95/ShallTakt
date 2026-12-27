@@ -158,6 +158,52 @@ void main() {
       expect(commands, isEmpty);
     });
 
+    for (final columns in [40, 200]) {
+      for (final prompt in [
+        "Enter passphrase for key '/home/alex/.ssh/id_ed25519': ",
+        "Password for 'https://alex@example.org': ",
+        '[sudo] password for administrator@corp.example.org: ',
+      ]) {
+        test(
+          'never records an answer to "$prompt" at $columns columns',
+          () async {
+            final commands = <String>[];
+            final session = await connected(
+              onCommand: (_, c) => commands.add(c),
+            );
+            session.terminal.resize(columns, 24);
+            await receive('Welcome\r\n$prompt');
+            session.editor.replaceAll('hunter2');
+            expect(session.runDraft(), isTrue);
+            expect(commands, isEmpty);
+          },
+        );
+      }
+    }
+
+    test('still knows the prompt after the terminal became wider', () async {
+      final commands = <String>[];
+      final session = await connected(onCommand: (_, c) => commands.add(c));
+      session.terminal.resize(40, 24);
+      await receive('[sudo] password for administrator@example.org: ');
+      session.terminal.resize(100, 24);
+      session.editor.replaceAll('hunter2');
+      session.runDraft();
+      expect(commands, isEmpty);
+    });
+
+    test(
+      'records commands after a password prompt has been answered',
+      () async {
+        final commands = <String>[];
+        final session = await connected(onCommand: (_, c) => commands.add(c));
+        await receive('Password: \r\nalex@home:~\$ ');
+        session.editor.replaceAll('uptime');
+        session.runDraft();
+        expect(commands, ['uptime']);
+      },
+    );
+
     test('never records anything in a private session', () async {
       final commands = <String>[];
       final session = await connected(

@@ -82,9 +82,11 @@ String encodeCommand(String command, {required bool bracketed}) {
 /// harmless. It is a guess and never a promise.
 bool looksLikePasswordPrompt(String line) => _passwordPrompt.hasMatch(line);
 
+/// A question that ends with a colon may have more of them, as in an address.
+/// One that ends with `>` may not, because many shell prompts look like that.
 final _passwordPrompt = RegExp(
   r'(password|passphrase|passcode|passwort|lösenord|lösenfras|pin|token|'
-  r'secret|verification code|otp)[^:?>]*[:?>]\s*$',
+  r'secret|verification code|otp)(.*:|[^:?>]*[?>])\s*$',
   caseSensitive: false,
   unicode: true,
 );

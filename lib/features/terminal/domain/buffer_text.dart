@@ -4,6 +4,9 @@ import 'package:xterm/xterm.dart';
 
 import 'word_separators.dart';
 
+/// Enough for a question that holds a long path or address.
+const _maxCharactersBeforeCursor = 512;
+
 /// Reading and measuring text in a terminal buffer. Rows that the terminal
 /// wrapped belong to the same logical line, so a long command or path can be
 /// selected and copied in one piece.
@@ -62,6 +65,21 @@ extension BufferText on Buffer {
       last++;
     }
     return BufferRangeLine(CellOffset(0, first), CellOffset(viewWidth, last));
+  }
+
+  /// The end of the logical line up to the cursor, such as the question of a
+  /// program that waits for an answer. Output without line breaks can be one
+  /// line of thousands of rows, so only its last rows are read.
+  String get textBeforeCursor {
+    final y = absoluteCursorY;
+    final maxRows = (_maxCharactersBeforeCursor / viewWidth).ceil();
+    var first = y;
+    while (first > 0 && lines[first].isWrapped && y - first + 1 < maxRows) {
+      first--;
+    }
+    // On a full row the cursor stays on the last character instead of after it.
+    final end = cursorX == viewWidth - 1 ? viewWidth : cursorX;
+    return textIn(BufferRangeLine(CellOffset(0, first), CellOffset(end, y)));
   }
 
   /// From the first row to the last one with content.
