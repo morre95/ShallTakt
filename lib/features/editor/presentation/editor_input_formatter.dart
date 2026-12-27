@@ -33,7 +33,10 @@ class EditorInputFormatter extends TextInputFormatter {
   }
 
   /// The text that replaced the old selection, or null for other changes.
-  static String? _insertedText(TextEditingValue before, TextEditingValue after) {
+  static String? _insertedText(
+    TextEditingValue before,
+    TextEditingValue after,
+  ) {
     final selection = before.selection;
     if (!selection.isValid) return null;
     final prefix = selection.textBefore(before.text);

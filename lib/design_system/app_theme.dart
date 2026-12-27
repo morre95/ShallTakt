@@ -37,10 +37,7 @@ abstract final class AppTheme {
       dividerColor: colors.borderDefault,
       splashFactory: InkSparkle.splashFactory,
       textTheme: _textTheme(colors),
-      iconTheme: IconThemeData(
-        color: colors.textPrimary,
-        size: AppSizes.icon,
-      ),
+      iconTheme: IconThemeData(color: colors.textPrimary, size: AppSizes.icon),
       appBarTheme: _appBar(colors),
       navigationBarTheme: _navigationBar(colors),
       filledButtonTheme: FilledButtonThemeData(style: _filledButton(colors)),

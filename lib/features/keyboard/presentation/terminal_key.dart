@@ -95,10 +95,7 @@ class _TerminalKeyState extends State<TerminalKey> {
               height: AppSizes.terminalKey,
               alignment: Alignment.center,
               decoration: _decoration(context, isActive, isLocked),
-              child: _KeyFace(
-                label: widget.label,
-                latch: widget.latch,
-              ),
+              child: _KeyFace(label: widget.label, latch: widget.latch),
             ),
           ),
         ),

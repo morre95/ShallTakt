@@ -233,10 +233,7 @@ class CommandEditor extends StatelessWidget {
               ),
             ),
           ),
-          RunButton(
-            isEnabled: canRun && !controller.isEmpty,
-            onPressed: onRun,
-          ),
+          RunButton(isEnabled: canRun && !controller.isEmpty, onPressed: onRun),
         ],
       ),
     );

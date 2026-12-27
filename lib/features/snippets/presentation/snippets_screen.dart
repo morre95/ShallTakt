@@ -37,10 +37,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
   Future<void> _insert(Snippet snippet) async {
     final session = ref.read(sessionManagerProvider).active;
     if (session == null) {
-      showMessage(
-        context,
-        AppLocalizations.of(context).snippetInsertNoSession,
-      );
+      showMessage(context, AppLocalizations.of(context).snippetInsertNoSession);
       return;
     }
     await insertIntoEditor(context, session, snippet.command);

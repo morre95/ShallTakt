@@ -65,9 +65,7 @@ class _ChangedHostKeyDialogState extends State<ChangedHostKeyDialog> {
     return ShellTaktDialog(
       icon: Icons.gpp_bad_rounded,
       tone: Tone.danger,
-      title: _isReplacing
-          ? l10n.hostKeyReplaceTitle
-          : l10n.hostKeyChangedTitle,
+      title: _isReplacing ? l10n.hostKeyReplaceTitle : l10n.hostKeyChangedTitle,
       body: _isReplacing
           ? l10n.hostKeyReplaceBody
           : l10n.hostKeyChangedBody(check.current.host),
@@ -86,10 +84,7 @@ class _ChangedHostKeyDialogState extends State<ChangedHostKeyDialog> {
               value: _hasCompared,
               onChanged: (value) =>
                   setState(() => _hasCompared = value ?? false),
-              title: Text(
-                l10n.hostKeyReplaceCheck,
-                style: AppTypography.label,
-              ),
+              title: Text(l10n.hostKeyReplaceCheck, style: AppTypography.label),
             ),
         ],
       ),
@@ -99,9 +94,7 @@ class _ChangedHostKeyDialogState extends State<ChangedHostKeyDialog> {
         onPressed: () => Navigator.pop(context, false),
       ),
       primary: ShellTaktButton(
-        label: _isReplacing
-            ? l10n.hostKeyReplaceConfirm
-            : l10n.hostKeyReplace,
+        label: _isReplacing ? l10n.hostKeyReplaceConfirm : l10n.hostKeyReplace,
         variant: ButtonVariant.danger,
         onPressed: switch ((_isReplacing, _hasCompared)) {
           (false, _) => () => setState(() => _isReplacing = true),

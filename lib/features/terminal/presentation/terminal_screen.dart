@@ -263,8 +263,7 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
           onPaste: () => _actions.paste(context),
           onHistory: _openHistory,
           onSaveSnippet: _saveSnippet,
-          onFullscreen: () =>
-              context.push(Routes.terminalEditor(_session.id)),
+          onFullscreen: () => context.push(Routes.terminalEditor(_session.id)),
         ),
       if (!isCramped)
         EditBar(

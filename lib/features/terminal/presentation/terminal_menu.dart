@@ -50,8 +50,7 @@ class TerminalMenu extends StatelessWidget {
   bool _isAvailable(TerminalMenuItem item) => switch (item) {
     TerminalMenuItem.reconnect =>
       !session.isConnected && !session.status.isBusy,
-    TerminalMenuItem.disconnect =>
-      session.isConnected || session.status.isBusy,
+    TerminalMenuItem.disconnect => session.isConnected || session.status.isBusy,
     _ => true,
   };
 
@@ -64,7 +63,9 @@ class TerminalMenu extends StatelessWidget {
       TerminalMenuItem.history => l10n.terminalMenuHistory,
       TerminalMenuItem.privateSession => l10n.terminalMenuPrivate,
       TerminalMenuItem.fullscreen =>
-        isFullscreen ? l10n.terminalExitFullscreen : l10n.terminalMenuFullscreen,
+        isFullscreen
+            ? l10n.terminalExitFullscreen
+            : l10n.terminalMenuFullscreen,
       TerminalMenuItem.fontSize => l10n.terminalMenuFont,
       TerminalMenuItem.clear => l10n.terminalMenuClear,
       TerminalMenuItem.reconnect => l10n.terminalReconnect,

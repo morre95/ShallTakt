@@ -59,8 +59,7 @@ class _KeyboardToolbarState extends State<KeyboardToolbar> {
 
   List<Widget> _rows() {
     final showsCtrlRow =
-        _settings.ctrlShortcuts &&
-        widget.controller.isActive(KeyModifier.ctrl);
+        _settings.ctrlShortcuts && widget.controller.isActive(KeyModifier.ctrl);
     if (widget.isSingleRow) {
       return [
         if (showsCtrlRow) _ctrlRow(),
@@ -74,8 +73,7 @@ class _KeyboardToolbarState extends State<KeyboardToolbar> {
     return [
       if (_settings.showExtra && _settings.extra.isNotEmpty)
         _row(_settings.extra),
-      if (_settings.showRow1 && _settings.row1.isNotEmpty)
-        _row(_settings.row1),
+      if (_settings.showRow1 && _settings.row1.isNotEmpty) _row(_settings.row1),
       if (showsCtrlRow)
         _ctrlRow()
       else if (_settings.showRow2)
@@ -84,10 +82,7 @@ class _KeyboardToolbarState extends State<KeyboardToolbar> {
   }
 
   Widget _row(List<ToolbarKey> keys, {bool hasPanelKey = false}) => _KeyRow(
-    children: [
-      for (final key in keys) _key(key),
-      if (hasPanelKey) _panelKey(),
-    ],
+    children: [for (final key in keys) _key(key), if (hasPanelKey) _panelKey()],
   );
 
   /// Replaces row 2 while Ctrl is active, where the thumb already is.
@@ -177,8 +172,7 @@ class _KeyRow extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final gaps = _gap * max(0, children.length - 1);
-      final fits =
-          constraints.maxWidth >= children.length * _minWidth + gaps;
+      final fits = constraints.maxWidth >= children.length * _minWidth + gaps;
       if (fits) {
         return Row(
           spacing: _gap,

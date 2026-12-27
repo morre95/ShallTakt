@@ -165,7 +165,9 @@ class _SnippetFormState extends ConsumerState<_SnippetForm> {
                 textInputAction: TextInputAction.done,
               ),
               const SizedBox(height: AppSpacing.s16),
-              SettingsGroup(children: [_buildServerRow(l10n), _buildFavorite()]),
+              SettingsGroup(
+                children: [_buildServerRow(l10n), _buildFavorite()],
+              ),
             ],
           ),
         ),

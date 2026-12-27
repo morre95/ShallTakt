@@ -61,10 +61,7 @@ extension BufferText on Buffer {
     while (_continues(last)) {
       last++;
     }
-    return BufferRangeLine(
-      CellOffset(0, first),
-      CellOffset(viewWidth, last),
-    );
+    return BufferRangeLine(CellOffset(0, first), CellOffset(viewWidth, last));
   }
 
   /// From the first row to the last one with content.
@@ -73,10 +70,7 @@ extension BufferText on Buffer {
     while (last > 0 && lines[last].getText().trim().isEmpty) {
       last--;
     }
-    return BufferRangeLine(
-      const CellOffset(0, 0),
-      CellOffset(viewWidth, last),
-    );
+    return BufferRangeLine(const CellOffset(0, 0), CellOffset(viewWidth, last));
   }
 
   bool _continues(int y) => y + 1 < height && lines[y + 1].isWrapped;

@@ -95,9 +95,8 @@ class TerminalInteraction {
   void selectAll() => select(_buffer.everything);
 
   /// Starts a selection without a gesture, on the last line with content.
-  void selectLastLine() => select(
-    _buffer.logicalLineAt(_buffer.everything.end.y),
-  );
+  void selectLastLine() =>
+      select(_buffer.logicalLineAt(_buffer.everything.end.y));
 
   void dispose() => scroll.dispose();
 }

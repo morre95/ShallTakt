@@ -10,12 +10,13 @@ class DemoShell {
     required this.onDrop,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
-    _bytes = const Utf8Decoder(allowMalformed: true).startChunkedConversion(
-      StringConversionSink.fromStringSink(_pending),
-    );
+    _bytes = const Utf8Decoder(
+      allowMalformed: true,
+    ).startChunkedConversion(StringConversionSink.fromStringSink(_pending));
   }
 
-  static const _prompt = '\x1b[1;32mdemo@shelltakt\x1b[0m:\x1b[1;34m~\x1b[0m\$ ';
+  static const _prompt =
+      '\x1b[1;32mdemo@shelltakt\x1b[0m:\x1b[1;34m~\x1b[0m\$ ';
   static const _greeting =
       '\x1b[1;35mShellTakt demo\x1b[0m\r\n'
       'Nothing you type here runs on a real computer.\r\n'
@@ -137,7 +138,9 @@ class DemoShell {
 
   void _redraw() {
     final back = _line.length - _cursor;
-    emit('\r\x1b[K$_prompt${_visible(_line)}${back > 0 ? '\x1b[${back}D' : ''}');
+    emit(
+      '\r\x1b[K$_prompt${_visible(_line)}${back > 0 ? '\x1b[${back}D' : ''}',
+    );
   }
 
   static String _visible(String text) => text.replaceAll('\n', '\r\n> ');
@@ -244,9 +247,7 @@ class DemoShell {
 
   static String _colors() => [
     for (final base in [30, 90])
-      [
-        for (var i = 0; i < 8; i++) '\x1b[${base + i}m ████ \x1b[0m',
-      ].join(),
+      [for (var i = 0; i < 8; i++) '\x1b[${base + i}m ████ \x1b[0m'].join(),
     [
       for (var i = 0; i < 32; i++)
         '\x1b[48;2;${100 - i * 3};${245 - i * 6};${188 + i * 2}m \x1b[0m',

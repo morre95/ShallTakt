@@ -171,10 +171,7 @@ class _ConnectionMenu extends ConsumerWidget {
       if (sessions.isEmpty)
         (l10n.connectionActionConnect, connect)
       else ...[
-        (
-          l10n.connectionActionOpen,
-          () => _show(context, ref, sessions.last),
-        ),
+        (l10n.connectionActionOpen, () => _show(context, ref, sessions.last)),
         (l10n.connectionActionNewSession, connect),
       ],
       if (isActive)
@@ -191,10 +188,8 @@ class _ConnectionMenu extends ConsumerWidget {
         profile.isFavorite
             ? l10n.connectionActionUnfavorite
             : l10n.connectionActionFavorite,
-        () => repository.setFavorite(
-          profile.id,
-          isFavorite: !profile.isFavorite,
-        ),
+        () =>
+            repository.setFavorite(profile.id, isFavorite: !profile.isFavorite),
       ),
       (l10n.actionEdit, () => context.push(Routes.connection(profile.id))),
       (

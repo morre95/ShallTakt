@@ -16,8 +16,6 @@ android {
 
     defaultConfig {
         applicationId = "app.shelltakt.mobile"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -26,8 +24,9 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Debug keys, so `flutter run --release` works on a developer's phone.
+            // A build for distribution needs the owner's own key. See
+            // docs/DEVELOPMENT.md.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

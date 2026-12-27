@@ -177,10 +177,7 @@ class _ConnectionFormState extends ConsumerState<_ConnectionForm> {
             cancel: cancel,
             password: _password.text.isEmpty ? null : _password.text,
           );
-      result = (
-        message: l10n.formTestOk(time.inMilliseconds),
-        tone: Tone.info,
-      );
+      result = (message: l10n.formTestOk(time.inMilliseconds), tone: Tone.info);
     } on ConnectionFailure catch (failure) {
       result = (
         message: describeFailure(l10n, failure, profile),
@@ -256,16 +253,14 @@ class _ConnectionFormState extends ConsumerState<_ConnectionForm> {
                 onMethodChanged: (method) => setState(
                   () => _draft = _draft.copyWith(authMethod: method),
                 ),
-                onKeyChanged: (id) => setState(
-                  () => _draft = _draft.copyWith(keyId: Value(id)),
-                ),
+                onKeyChanged: (id) =>
+                    setState(() => _draft = _draft.copyWith(keyId: Value(id))),
               ),
               const SizedBox(height: AppSpacing.s16),
               ColorPickerRow(
                 selected: _draft.colorIndex,
-                onChanged: (index) => setState(
-                  () => _draft = _draft.copyWith(colorIndex: index),
-                ),
+                onChanged: (index) =>
+                    setState(() => _draft = _draft.copyWith(colorIndex: index)),
               ),
               const SizedBox(height: AppSpacing.s16),
               AdvancedSection(
@@ -309,9 +304,8 @@ class _ConnectionFormState extends ConsumerState<_ConnectionForm> {
               controller: _port,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: (value) => parsePort(value ?? '') == null
-                  ? l10n.validationPort
-                  : null,
+              validator: (value) =>
+                  parsePort(value ?? '') == null ? l10n.validationPort : null,
             ),
           ),
         ],

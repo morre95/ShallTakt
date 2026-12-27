@@ -57,10 +57,10 @@ class ConnectionRepository {
   Future<void> markConnected(String id) =>
       _write(id, ConnectionsCompanion(lastConnectedAt: Value(DateTime.now())));
 
-  Future<void> _write(String id, ConnectionsCompanion values) => (_database
-          .update(_database.connections)
-        ..where((t) => t.id.equals(id)))
-      .write(values);
+  Future<void> _write(String id, ConnectionsCompanion values) =>
+      (_database.update(
+        _database.connections,
+      )..where((t) => t.id.equals(id))).write(values);
 }
 
 final connectionRepositoryProvider = Provider<ConnectionRepository>(

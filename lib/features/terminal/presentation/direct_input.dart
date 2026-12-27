@@ -83,24 +83,25 @@ class _DirectInputState extends State<DirectInput> with TextInputClient {
   void _openConnection() {
     if (_connection?.attached ?? false) return;
     _value = _emptyLine;
-    _connection = TextInput.attach(
-      this,
-      TextInputConfiguration(
-        viewId: View.of(context).viewId,
-        inputType: TextInputType.multiline,
-        inputAction: TextInputAction.newline,
-        // Together these ask Android for a keyboard without a dictionary, so
-        // every key arrives at once and nothing is learned from it.
-        autocorrect: false,
-        enableSuggestions: false,
-        enableIMEPersonalizedLearning: false,
-        smartDashesType: SmartDashesType.disabled,
-        smartQuotesType: SmartQuotesType.disabled,
-        keyboardAppearance: Brightness.dark,
-      ),
-    )
-      ..setEditingState(_emptyLine)
-      ..show();
+    _connection =
+        TextInput.attach(
+            this,
+            TextInputConfiguration(
+              viewId: View.of(context).viewId,
+              inputType: TextInputType.multiline,
+              inputAction: TextInputAction.newline,
+              // Together these ask Android for a keyboard without a dictionary, so
+              // every key arrives at once and nothing is learned from it.
+              autocorrect: false,
+              enableSuggestions: false,
+              enableIMEPersonalizedLearning: false,
+              smartDashesType: SmartDashesType.disabled,
+              smartQuotesType: SmartQuotesType.disabled,
+              keyboardAppearance: Brightness.dark,
+            ),
+          )
+          ..setEditingState(_emptyLine)
+          ..show();
   }
 
   // System keyboard

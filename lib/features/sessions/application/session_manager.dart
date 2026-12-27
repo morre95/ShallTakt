@@ -37,6 +37,10 @@ class SessionsState {
       sessions.where((s) => s.profile.id == connectionId);
 
   int get connectedCount => sessions.where((s) => s.isConnected).length;
+
+  /// Connected sessions that use the network, which the demo does not.
+  int get remoteConnectedCount =>
+      sessions.where((s) => s.isConnected && !s.profile.isDemo).length;
 }
 
 /// Chooses how to reach a connection. Overridden in tests.
@@ -94,7 +98,9 @@ class SessionManager extends Notifier<SessionsState> {
     ];
     state = SessionsState(
       sessions: remaining,
-      activeId: state.activeId == id ? remaining.lastOrNull?.id : state.activeId,
+      activeId: state.activeId == id
+          ? remaining.lastOrNull?.id
+          : state.activeId,
     );
     session
       ..removeListener(_publish)
@@ -107,9 +113,7 @@ class SessionManager extends Notifier<SessionsState> {
   /// The first session keeps the plain name; the next ones get the lowest free
   /// number.
   String _labelFor(ConnectionProfile profile) {
-    final taken = {
-      for (final s in state.forConnection(profile.id)) s.label,
-    };
+    final taken = {for (final s in state.forConnection(profile.id)) s.label};
     if (!taken.contains(profile.name)) return profile.name;
     var number = 2;
     while (taken.contains('${profile.name}, $number')) {
@@ -126,10 +130,8 @@ class SessionManager extends Notifier<SessionsState> {
     );
   }
 
-  void _publish() => state = SessionsState(
-    sessions: state.sessions,
-    activeId: state.activeId,
-  );
+  void _publish() =>
+      state = SessionsState(sessions: state.sessions, activeId: state.activeId);
 
   void _onConnected(TerminalSession session) {
     if (!session.profile.isSaved) return;

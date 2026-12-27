@@ -349,10 +349,7 @@ class _ScrollToBottomButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
         shape: StadiumBorder(side: BorderSide(color: colors.borderDefault)),
       ),
-      icon: const Icon(
-        Icons.arrow_downward_rounded,
-        size: AppSizes.iconSmall,
-      ),
+      icon: const Icon(Icons.arrow_downward_rounded, size: AppSizes.iconSmall),
       label: Text(
         hasNewOutput ? l10n.terminalNewOutput : l10n.terminalToBottom,
       ),

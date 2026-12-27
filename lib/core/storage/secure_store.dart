@@ -47,10 +47,8 @@ class PlatformSecureStore implements SecureStore {
       _guard('delete', () => _storage.delete(key: key));
 
   @override
-  Future<Set<String>> keys() => _guard(
-    'list',
-    () async => (await _storage.readAll()).keys.toSet(),
-  );
+  Future<Set<String>> keys() =>
+      _guard('list', () async => (await _storage.readAll()).keys.toSet());
 
   Future<T> _guard<T>(String operation, Future<T> Function() action) async {
     try {

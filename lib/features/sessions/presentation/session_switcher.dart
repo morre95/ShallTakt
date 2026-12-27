@@ -49,7 +49,10 @@ class _SessionList extends ConsumerWidget {
             title: Text(l10n.sessionsNewOn(current.profile.name)),
             onTap: () => Navigator.pop(
               context,
-              ref.read(sessionManagerProvider.notifier).open(current.profile).id,
+              ref
+                  .read(sessionManagerProvider.notifier)
+                  .open(current.profile)
+                  .id,
             ),
           ),
       ],

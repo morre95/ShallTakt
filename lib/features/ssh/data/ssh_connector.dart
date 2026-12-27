@@ -45,9 +45,7 @@ class SshConnector implements ShellConnector {
 /// has been approved.
 class _SshAttempt {
   _SshAttempt(this._connector, this._request)
-    : _timer = AttemptTimer(
-        Duration(seconds: _request.profile.timeoutSeconds),
-      );
+    : _timer = AttemptTimer(Duration(seconds: _request.profile.timeoutSeconds));
 
   /// Shared by password and keyboard-interactive, so one wrong password never
   /// leads to more than three questions.
@@ -197,8 +195,7 @@ class _SshAttempt {
       if (_failure != null) return null;
     }
     final answer = await _askUser(
-      () =>
-          _request.interactor.requestPassword(profile, isRetry: !isFirst),
+      () => _request.interactor.requestPassword(profile, isRetry: !isFirst),
     );
     if (answer == null) {
       _failure ??= const ConnectionFailure(FailureKind.cancelled);
@@ -300,10 +297,7 @@ class _SshAttempt {
   }
 
   Future<SSHSession> _openShell(SSHClient client) {
-    final pty = SSHPtyConfig(
-      width: _request.columns,
-      height: _request.rows,
-    );
+    final pty = SSHPtyConfig(width: _request.columns, height: _request.rows);
     return _request.profile.useTmux
         ? client.execute(tmuxCommand, pty: pty)
         : client.shell(pty: pty);

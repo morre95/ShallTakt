@@ -30,7 +30,8 @@ class CommandEditorController extends ChangeNotifier {
   bool get isEmpty => text.text.trim().isEmpty;
   bool get isMultiline => text.text.contains('\n');
   int get lineCount => '\n'.allMatches(text.text).length + 1;
-  bool get hasSelection => text.selection.isValid && !text.selection.isCollapsed;
+  bool get hasSelection =>
+      text.selection.isValid && !text.selection.isCollapsed;
 
   void toggleSize() {
     _size = _size == EditorSize.compact

@@ -108,10 +108,7 @@ class TerminalNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final notice = _notice(AppLocalizations.of(context));
     if (notice == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.s8),
-      child: notice,
-    );
+    return Padding(padding: const EdgeInsets.all(AppSpacing.s8), child: notice);
   }
 
   Widget? _notice(AppLocalizations l10n) {

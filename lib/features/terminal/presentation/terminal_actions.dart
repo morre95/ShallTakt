@@ -185,7 +185,5 @@ Future<void> insertIntoEditor(
     ),
   );
   if (shouldReplace == null) return;
-  shouldReplace
-      ? session.editor.replaceAll(text)
-      : session.editor.insert(text);
+  shouldReplace ? session.editor.replaceAll(text) : session.editor.insert(text);
 }

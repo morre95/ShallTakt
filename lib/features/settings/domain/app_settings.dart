@@ -113,11 +113,7 @@ class TerminalSettings {
         keepScreenOn: json.flag('keepScreenOn', true),
         pinchZoom: json.flag('pinchZoom', true),
         copyOnSelect: json.flag('copyOnSelect', false),
-        pasteReview: json.choice(
-          'pasteReview',
-          PasteReview.values,
-          .multiline,
-        ),
+        pasteReview: json.choice('pasteReview', PasteReview.values, .multiline),
         persistHistory: json.flag('persistHistory', false),
         historyLimit: json.number('historyLimit', 500).toInt(),
       );

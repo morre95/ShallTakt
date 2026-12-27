@@ -74,7 +74,9 @@ class _Segment extends StatelessWidget {
       button: true,
       selected: isSelected,
       label: name,
-      hint: mode == InputMode.direct ? l10n.modeDirectHint : l10n.modeEditorHint,
+      hint: mode == InputMode.direct
+          ? l10n.modeDirectHint
+          : l10n.modeEditorHint,
       onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(

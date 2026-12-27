@@ -35,7 +35,10 @@ class _FontSizeSlider extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
       child: Column(
         children: [
-          Text(l10n.appearanceSizeValue(size.round()), style: AppTypography.body),
+          Text(
+            l10n.appearanceSizeValue(size.round()),
+            style: AppTypography.body,
+          ),
           Row(
             children: [
               ShellTaktIconButton(

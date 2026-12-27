@@ -97,10 +97,8 @@ class MemoryCommandHistory implements CommandHistory {
   );
 
   @override
-  Future<void> clear(String connectionId) async => _edit(
-    connectionId,
-    (items) => items.where((i) => i.isFavorite).toList(),
-  );
+  Future<void> clear(String connectionId) async =>
+      _edit(connectionId, (items) => items.where((i) => i.isFavorite).toList());
 
   @override
   Future<void> clearAll() async {
@@ -191,7 +189,8 @@ class DatabaseCommandHistory implements CommandHistory {
   Future<void> clear(String connectionId) =>
       (_database.delete(_table)..where(
             (t) =>
-                t.connectionId.equals(connectionId) & t.isFavorite.equals(false),
+                t.connectionId.equals(connectionId) &
+                t.isFavorite.equals(false),
           ))
           .go();
 

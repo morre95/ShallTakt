@@ -74,7 +74,8 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
           retryLabel: l10n.actionRetry,
           onRetry: () => ref.invalidate(connectionsProvider),
         ),
-        data: (all) => all.isEmpty ? _buildWelcome(l10n) : _buildList(l10n, all),
+        data: (all) =>
+            all.isEmpty ? _buildWelcome(l10n) : _buildList(l10n, all),
       ),
     );
   }
@@ -110,9 +111,8 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
       _Filter.all => matching.toList(),
       _Filter.favorites => matching.where((p) => p.isFavorite).toList(),
       _Filter.recent =>
-        matching.where((p) => p.lastConnectedAt != null).toList()..sort(
-          (a, b) => b.lastConnectedAt!.compareTo(a.lastConnectedAt!),
-        ),
+        matching.where((p) => p.lastConnectedAt != null).toList()
+          ..sort((a, b) => b.lastConnectedAt!.compareTo(a.lastConnectedAt!)),
     };
   }
 

@@ -11,10 +11,9 @@ class TrustedHostRepository {
 
   final AppDatabase _database;
 
-  Stream<List<TrustedHost>> watchAll() =>
-      (_database.select(_database.trustedHosts)
-            ..orderBy([(t) => OrderingTerm.asc(t.host)]))
-          .watch();
+  Stream<List<TrustedHost>> watchAll() => (_database.select(
+    _database.trustedHosts,
+  )..orderBy([(t) => OrderingTerm.asc(t.host)])).watch();
 
   Future<TrustedHost?> find(String host, int port) =>
       (_database.select(_database.trustedHosts)..where(

@@ -23,12 +23,10 @@ class DialogInteractor implements ConnectionInteractor {
 
   @override
   Future<bool> confirmHostKey(HostKeyCheck check) async =>
-      await _show<bool>(
-        switch (check) {
-          UnknownHostKey() => UnknownHostKeyDialog(hostKey: check.current),
-          ChangedHostKey() => ChangedHostKeyDialog(check: check),
-        },
-      ) ??
+      await _show<bool>(switch (check) {
+        UnknownHostKey() => UnknownHostKeyDialog(hostKey: check.current),
+        ChangedHostKey() => ChangedHostKeyDialog(check: check),
+      }) ??
       false;
 
   @override

@@ -369,9 +369,8 @@ class TerminalSession extends ChangeNotifier {
     ),
   );
 
-  void paste(String text) => _send(
-    encodePaste(text, bracketed: terminal.bracketedPasteMode),
-  );
+  void paste(String text) =>
+      _send(encodePaste(text, bracketed: terminal.bracketedPasteMode));
 
   /// Sends the draft to the shell. Only the Run button and the shortcut the
   /// user has configured call this. Returns false and keeps the draft when
