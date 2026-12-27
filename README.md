@@ -54,5 +54,8 @@ Press **Try the demo connection** on the first screen to look around without a s
 
 ## Licenses
 
+ShellTakt is released under the [MIT License](LICENSE).
+
 The app bundles Inter and JetBrains Mono, both under the SIL Open Font License.
+The skills in `skills-lock.json` come from others and keep their own licenses.
 Licenses for all packages are shown in the app under Settings, About.
