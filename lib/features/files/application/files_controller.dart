@@ -10,6 +10,7 @@ import '../../sessions/application/session_manager.dart';
 import '../../ssh/domain/remote_files.dart';
 import '../../ssh/domain/shell_transport.dart';
 import '../domain/file_names.dart';
+import 'files_link.dart';
 
 /// A file on its way to or from the server.
 @immutable
@@ -103,7 +104,7 @@ class FilesController extends Notifier<FilesState> {
 
   final String sessionId;
 
-  Future<RemoteFiles>? _files;
+  late final _link = FilesLink(_open);
   CancelSignal? _cancel;
   String? _home;
 
@@ -113,7 +114,7 @@ class FilesController extends Notifier<FilesState> {
 
   @override
   FilesState build() {
-    ref.onDispose(() => _files?.then((files) => files.close()).ignore());
+    ref.onDispose(_link.close);
     unawaited(Future.microtask(start));
     return const FilesState();
   }
@@ -301,22 +302,9 @@ class FilesController extends Notifier<FilesState> {
 
   // Shared
 
-  /// Opens the files when they are needed, also after the session has lost its
-  /// connection and got a new one.
   Future<T> _run<T>(Future<T> Function(RemoteFiles files) action) async {
-    final opening = _files ??= _open();
-    final RemoteFiles files;
     try {
-      files = await opening;
-    } on FilesFailure {
-      _forget(opening);
-      rethrow;
-    }
-    try {
-      return await action(files);
-    } on FilesFailure catch (failure) {
-      if (failure.error == FilesError.disconnected) _forget(opening);
-      rethrow;
+      return await _link.run(action);
     } on PlatformException {
       throw const FilesFailure(FilesError.phone);
     }
@@ -325,12 +313,6 @@ class FilesController extends Notifier<FilesState> {
   Future<RemoteFiles> _open() async =>
       await ref.read(sessionManagerProvider).find(sessionId)?.openFiles() ??
       (throw const FilesFailure(FilesError.disconnected));
-
-  void _forget(Future<RemoteFiles> opening) {
-    if (!identical(_files, opening)) return;
-    _files = null;
-    opening.then((files) => files.close()).ignore();
-  }
 }
 
 final filesControllerProvider = NotifierProvider.autoDispose
