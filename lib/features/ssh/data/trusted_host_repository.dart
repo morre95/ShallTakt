@@ -42,12 +42,26 @@ class TrustedHostRepository {
 
 /// Decides whether a presented host key is acceptable. Unknown and changed
 /// keys are only accepted by the user, never by the app.
+///
+/// One at a time for each host: an answer must be stored before the next key of
+/// the same host is compared with it. Otherwise two connections could both find
+/// a host unknown, and the second answer would replace the first key without
+/// the warning about a changed one.
 class HostKeyVerifier {
-  const HostKeyVerifier(this._hosts);
+  HostKeyVerifier(this._hosts);
 
   final TrustedHostRepository _hosts;
+  final _lastCheck = <(String host, int port), Future<void>>{};
 
-  Future<bool> verify(HostKey key, ConnectionInteractor interactor) async {
+  Future<bool> verify(HostKey key, ConnectionInteractor interactor) {
+    final address = (TrustedHostRepository._normalize(key.host), key.port);
+    final previous = _lastCheck[address] ?? Future.value();
+    final result = previous.then((_) => _verify(key, interactor));
+    _lastCheck[address] = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<bool> _verify(HostKey key, ConnectionInteractor interactor) async {
     final known = await _hosts.find(key.host, key.port);
     if (known != null && known.fingerprint == key.fingerprint) return true;
 

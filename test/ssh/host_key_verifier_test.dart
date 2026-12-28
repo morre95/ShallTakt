@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/core/storage/app_database.dart';
 import 'package:shelltakt/features/ssh/data/trusted_host_repository.dart';
@@ -52,6 +54,51 @@ void main() {
     final changed = buildHostKey(fingerprint: 'SHA256:second');
     await verifier.verify(changed, FakeInteractor(trustsHost: true));
     expect((await hosts.watchAll().first).single.fingerprint, 'SHA256:second');
+  });
+
+  group('two connections to the same new server', () {
+    final other = buildHostKey(fingerprint: 'SHA256:second');
+
+    Future<(FakeInteractor, FakeInteractor, List<bool>)> connectTwice(
+      HostKey second,
+    ) async {
+      final first = FakeInteractor(trustsHost: true)..hostKeyGate = Completer();
+      final next = FakeInteractor(trustsHost: true);
+      final results = Future.wait([
+        verifier.verify(buildHostKey(), first),
+        verifier.verify(second, next),
+      ]);
+      // Both are waiting by now, if they can.
+      await pumpEventQueue();
+      first.hostKeyGate!.complete();
+      return (first, next, await results);
+    }
+
+    test('warns when the second one shows another key', () async {
+      final (first, next, _) = await connectTwice(other);
+      expect(first.checks.single, isA<UnknownHostKey>());
+      final check = next.checks.single as ChangedHostKey;
+      expect(check.previous.fingerprint, 'SHA256:first');
+    });
+
+    test('asks once when both show the same key', () async {
+      final (_, next, results) = await connectTwice(buildHostKey());
+      expect(next.checks, isEmpty);
+      expect(results, [true, true]);
+    });
+
+    test('goes on after a check that failed', () async {
+      final failing = FakeInteractor()..hostKeyGate = Completer();
+      final failed = verifier.verify(buildHostKey(), failing);
+      final next = verifier.verify(
+        buildHostKey(),
+        FakeInteractor(trustsHost: true),
+      );
+      await pumpEventQueue();
+      failing.hostKeyGate!.completeError(StateError('made up'));
+      await expectLater(failed, throwsStateError);
+      expect(await next, isTrue);
+    });
   });
 
   test('does not care about the case of the host name', () async {

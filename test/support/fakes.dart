@@ -102,6 +102,9 @@ class FakeInteractor implements ConnectionInteractor {
   bool trustsHost;
   bool remembersPassword;
 
+  /// Holds the answer about a host key until it completes.
+  Completer<void>? hostKeyGate;
+
   /// One answer for each question. No more answers means backing out.
   List<String> passwords;
   List<String> codes;
@@ -116,6 +119,7 @@ class FakeInteractor implements ConnectionInteractor {
   @override
   Future<bool> confirmHostKey(HostKeyCheck check) async {
     checks.add(check);
+    await hostKeyGate?.future;
     return trustsHost;
   }
 
