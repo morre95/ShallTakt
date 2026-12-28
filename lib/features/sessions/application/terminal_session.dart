@@ -522,7 +522,7 @@ class TerminalSession extends ChangeNotifier {
       (throw const FilesFailure(FilesError.disconnected));
 
   void clearBuffer() {
-    terminal.buffer.clearScrollback();
+    _guard.clearScrollback();
     // Lets the program redraw its own prompt.
     pressControl('L');
   }
@@ -533,7 +533,7 @@ class TerminalSession extends ChangeNotifier {
   /// The keyboard animation changes the height many times. The server only
   /// needs to know the final size.
   void _onResize(int columns, int rows, int pixelWidth, int pixelHeight) {
-    _guard.onResize(columns);
+    _guard.onResize(columns, rows);
     _resizeTimer?.cancel();
     _resizeTimer = Timer(
       _resizeDelay,

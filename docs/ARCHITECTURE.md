@@ -114,7 +114,7 @@ not do what the app needs:
 | `encodeMouse` | The mouse wheel was reported as Shift and wheel |
 | `BufferText` | Empty cells disappeared from copied text, and words ended at the edge of the screen |
 | `DirectInput`, `encodeKey` | One-shot Ctrl and Alt, Swedish letters, text that is still being composed, and telling typed keys from a block of text |
-| `OutputGuard` | Some output made the package throw or hang, and rows were mixed up when the phone was turned after `clear` or a long output |
+| `OutputGuard` | Some output made the package throw or hang, rows were mixed up when the phone was turned after `clear` or a long output, and rows that had scrolled within the screen could not be selected |
 | `TerminalSemantics`, `RecentOutput` | A screen reader found nothing, because the package only paints its text |
 | `TerminalGestures`, `TerminalOverlay` | Handles, automatic scrolling, selection of a line that wraps |
 

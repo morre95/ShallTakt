@@ -58,7 +58,7 @@ Since then, 28 December 2026, not yet in a version:
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | No issues |
-| `flutter test` | 404 passed |
+| `flutter test` | 420 passed |
 | `tool/ssh_check.sh`, now also passwords, one-time codes and files | 67 passed |
 | Integration tests on an Android 16 emulator: demo, several sessions, storage | 3 passed |
 | Integration tests on the same emulator against the local server: commands, an interruption, files | 3 passed |
@@ -75,7 +75,11 @@ and that was saved, two taps on Save, and turning the phone after `clear` and 60
 lines. What a screen reader is given was read with `uiautomator`, not heard.
 
 `OutputGuard` was compared with the terminal package alone on what bash, less, tmux,
-Neovim, top and btop print. The screens were identical.
+Neovim, top and btop print. The screens were identical. After selection in
+full-screen programs was corrected, the same was done with recordings of less, tmux
+and Neovim, also on a screen that became lower. The screens were identical again, and
+every row could be selected. The SSH tests and the tests on an emulator have not been
+run since then.
 
 By hand for 0.1.0, against the local server: importing a key with a
 passphrase through the file picker, Test connection, both input modes with Gboard,
