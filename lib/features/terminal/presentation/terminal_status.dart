@@ -137,11 +137,8 @@ class TerminalNotice extends StatelessWidget {
           onAction: onReconnect,
         );
       case SessionStatus.connected when session.mode == InputMode.editor:
-        // The tmux that the app starts always has the screen, and what runs in
-        // it is the shell.
-        if (session.isFullScreenProgram && !session.profile.useTmux) {
-          return InlineBanner(message: l10n.editorAppRunning);
-        }
+        // The edit bar says so, without taking room from the program.
+        if (session.isProgramInFrontOfShell) return null;
         if (session.isAtPasswordPrompt) {
           return InlineBanner(message: l10n.editorPasswordPrompt);
         }

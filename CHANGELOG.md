@@ -21,6 +21,13 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
   commands that have been run before. When several fit, they are shown to tap on.
   At the start of a line Tab still indents. Nothing is sent to the shell. Tab in
   direct mode is unchanged.
+- Import key in the list where a connection chooses its key. The new key is chosen
+  at once, and the rest of the form is kept.
+
+### Changed
+
+- The note that a program has the screen is an icon next to the mode switch. A tap
+  shows the text. The note used to take two rows from the program.
 
 ### Fixed
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/storage/tables.dart';
+import '../../../design_system/app_theme.dart';
 import '../../../design_system/components/buttons.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -47,15 +48,19 @@ class EditBar extends StatelessWidget {
         final l10n = AppLocalizations.of(context);
         final isEditing = session.mode == InputMode.editor;
         final hasSelection = isEditing && editor.hasSelection;
+        final hasProgramHint = isEditing && session.isProgramInFrontOfShell;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
           child: Row(
             children: [
               InputModeSwitch(
                 mode: session.mode,
-                isCompact: hasSelection || !_fitsModeName(context),
+                isCompact:
+                    hasSelection ||
+                    !_fitsModeName(context, hasProgramHint: hasProgramHint),
                 onChanged: onModeChanged,
               ),
+              if (hasProgramHint) _ProgramHint(message: l10n.editorAppRunning),
               Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,
@@ -107,8 +112,8 @@ class EditBar extends StatelessWidget {
   }
 
   /// Large text would push undo out of view.
-  bool _fitsModeName(BuildContext context) {
-    const tools = 4 * AppSpacing.s40 + 2 * AppSpacing.s8;
+  bool _fitsModeName(BuildContext context, {required bool hasProgramHint}) {
+    final tools = (hasProgramHint ? 5 : 4) * AppSpacing.s40 + 2 * AppSpacing.s8;
     const switchFrame = 80;
     final name = MediaQuery.textScalerOf(context).scale(104);
     return MediaQuery.sizeOf(context).width >= tools + switchFrame + name;
@@ -147,4 +152,37 @@ class EditBar extends StatelessWidget {
         isCompact: true,
         onPressed: onPressed,
       );
+}
+
+/// Says on a tap that the command goes to the program that has the screen.
+class _ProgramHint extends StatelessWidget {
+  const _ProgramHint({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    liveRegion: true,
+    label: message,
+    child: Tooltip(
+      message: message,
+      excludeFromSemantics: true,
+      triggerMode: TooltipTriggerMode.tap,
+      // Two sentences take longer to read than the name of a button.
+      showDuration: const Duration(seconds: 6),
+      preferBelow: false,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
+      padding: const EdgeInsets.all(AppSpacing.s12),
+      child: SizedBox(
+        width: AppSizes.terminalKey,
+        height: AppSizes.terminalKeyRow,
+        child: Icon(
+          Icons.info_rounded,
+          size: AppSpacing.s20,
+          color: context.colors.statusInfo,
+        ),
+      ),
+    ),
+  );
 }

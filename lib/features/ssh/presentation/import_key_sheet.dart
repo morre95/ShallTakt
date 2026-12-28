@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/navigation/close_route.dart';
+import '../../../core/storage/app_database.dart';
 import '../../../core/storage/secure_store.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/components/buttons.dart';
@@ -19,8 +20,9 @@ import '../data/key_file.dart';
 import '../data/key_parser.dart';
 import '../data/key_repository.dart';
 
-/// Imports a private key from a file or from pasted text.
-Future<void> showImportKeySheet(BuildContext context) => showShellTaktSheet(
+/// Imports a private key from a file or from pasted text. Null when the user
+/// changed their mind.
+Future<SshKey?> showImportKeySheet(BuildContext context) => showShellTaktSheet(
   context,
   title: AppLocalizations.of(context).keysImport,
   builder: (_) => const _ImportKeyForm(),
@@ -80,7 +82,7 @@ class _ImportKeyFormState extends ConsumerState<_ImportKeyForm> {
       _error = null;
     });
     try {
-      await ref
+      final key = await ref
           .read(keyRepositoryProvider)
           .import(
             name: _name.text,
@@ -88,7 +90,7 @@ class _ImportKeyFormState extends ConsumerState<_ImportKeyForm> {
             passphrase: _passphrase.text,
             savePassphrase: _savesPassphrase,
           );
-      if (mounted) context.closeRoute();
+      if (mounted) context.closeRoute(key);
     } on KeyImportException catch (error) {
       final isFirstQuestion =
           error.error == KeyImportError.passphrase && !_needsPassphrase;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shelltakt/design_system/components/buttons.dart';
 import 'package:shelltakt/design_system/components/form_fields.dart';
 import 'package:shelltakt/features/connections/domain/connection_profile_x.dart';
 import 'package:shelltakt/app/router.dart';
@@ -320,5 +321,64 @@ void main() {
     await app.tap(find.textContaining('Laptop (').hitTestable());
     expect(find.byType(RadioListTile<SshKey>), findsNothing);
     expect(find.text('Laptop'), findsOneWidget);
+  });
+
+  group('importing a key from the form', () {
+    Future<TestApp> openForm(
+      WidgetTester tester, {
+      List<SshKey> keys = const [],
+    }) async {
+      final app = await TestApp.start(tester);
+      for (final key in keys) {
+        await app.database.into(app.database.sshKeys).insert(key);
+      }
+      app.container.read(routerProvider).push(Routes.newConnection);
+      await app.settle();
+      await tester.enterText(field(app.l10n.formHost), 'new.example.org');
+      await app.tapText(app.l10n.formKey);
+      await app.tapText(app.l10n.formKeyNone);
+      return app;
+    }
+
+    Future<void> import(TestApp app, WidgetTester tester) async {
+      await tester.enterText(field(app.l10n.keysImportText), buildPrivateKey());
+      await tester.enterText(field(app.l10n.keysImportName), 'Backup');
+      await app.settle();
+      await app.tap(find.widgetWithText(ShellTaktButton, app.l10n.keysImport));
+      // The key is read in an isolate, which needs the real event loop.
+      final sheet = find.text(app.l10n.keysImportBody);
+      for (var i = 0; i < 100 && sheet.evaluate().isNotEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await app.settle();
+      }
+    }
+
+    testWidgets('chooses the new key and keeps the rest', (tester) async {
+      final app = await openForm(tester, keys: [buildKey()]);
+      await app.tapText(app.l10n.keysImport);
+      await import(app, tester);
+
+      expect(find.text('Backup'), findsOneWidget);
+      expect(find.text(app.l10n.formKeyNone), findsNothing);
+      expect(find.text('new.example.org'), findsOneWidget);
+    });
+
+    testWidgets('starts at once when there is no key', (tester) async {
+      final app = await openForm(tester);
+      await import(app, tester);
+      expect(find.text('Backup'), findsOneWidget);
+    });
+
+    testWidgets('keeps the choice when it is cancelled', (tester) async {
+      final app = await openForm(tester, keys: [buildKey()]);
+      await app.tap(find.textContaining('Laptop ('));
+      await app.tapText('Laptop');
+      await app.tapText(app.l10n.keysImport);
+      await tester.binding.handlePopRoute();
+      await app.settle();
+      expect(find.text('Laptop'), findsOneWidget);
+    });
   });
 }

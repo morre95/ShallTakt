@@ -157,6 +157,11 @@ class TerminalSession extends ChangeNotifier {
   /// True while a program such as vim owns the whole screen.
   bool get isFullScreenProgram => terminal.isUsingAltBuffer;
 
+  /// Whether a command reaches that program instead of the shell. The tmux that
+  /// the app starts always has the screen, and what runs in it is the shell.
+  bool get isProgramInFrontOfShell =>
+      isConnected && isFullScreenProgram && !_profile.useTmux;
+
   /// A guess based on the text before the cursor when the last output came. A
   /// program still waits for its answer after the terminal has changed size.
   bool get isAtPasswordPrompt => _isAtPasswordPrompt;
