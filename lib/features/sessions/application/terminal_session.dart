@@ -378,6 +378,7 @@ class TerminalSession extends ChangeNotifier {
     _forgetPrompt();
     _disconnectedAt = DateTime.now();
     terminal.write(_resetModes);
+    _wasFullScreen = isFullScreenProgram;
     final wasRequested = _status == SessionStatus.disconnecting;
     if (end == ShellEnd.lost && !wasRequested) {
       unawaited(_reconnect());

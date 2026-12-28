@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/app/router.dart';
 import 'package:shelltakt/core/navigation/routes.dart';
+import 'package:shelltakt/core/storage/app_database.dart';
 import 'package:shelltakt/core/storage/tables.dart';
 import 'package:shelltakt/features/connections/domain/connection_profile_x.dart';
 import 'package:shelltakt/features/demo/demo_files.dart';
@@ -28,12 +29,13 @@ void main() {
   Future<TestApp> openTerminal(
     WidgetTester tester, {
     AppSettings settings = const AppSettings(),
+    ConnectionProfile? profile,
   }) async {
     final app = await TestApp.start(
       tester,
       connector: connector,
       settings: settings,
-      connections: [buildProfile()],
+      connections: [profile ?? buildProfile()],
     );
     await app.tapText('Hemservern');
     return app;
@@ -374,6 +376,22 @@ void main() {
       final app = await openTerminal(tester);
       await receive(app, '\x1b[?1049h');
       expect(find.text(app.l10n.editorAppRunning), findsOneWidget);
+    });
+
+    group('in the tmux that the app started', () {
+      final profile = buildProfile().copyWith(useTmux: true);
+
+      testWidgets('does not say that a program has the screen', (tester) async {
+        final app = await openTerminal(tester, profile: profile);
+        await receive(app, '\x1b[?1049h');
+        expect(find.text(app.l10n.editorAppRunning), findsNothing);
+      });
+
+      testWidgets('warns about a password prompt', (tester) async {
+        final app = await openTerminal(tester, profile: profile);
+        await receive(app, '\x1b[?1049h[sudo] password for alex: ');
+        expect(find.text(app.l10n.editorPasswordPrompt), findsOneWidget);
+      });
     });
 
     for (final (direction, offset) in [
