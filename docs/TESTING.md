@@ -58,7 +58,7 @@ Since then, 28 December 2026, not yet in a version:
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | No issues |
-| `flutter test` | 404 passed |
+| `flutter test` | 420 passed |
 | `tool/ssh_check.sh`, now also passwords, one-time codes and files | 67 passed |
 | Integration tests on an Android 16 emulator: demo, several sessions, storage | 3 passed |
 | Integration tests on the same emulator against the local server: commands, an interruption, files | 3 passed |
@@ -80,7 +80,7 @@ Flutter 3.50.3, not on a device:
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | Only that this newer Flutter wants another package for Material, in every file that uses it |
-| `flutter test` | 498 passed |
+| `flutter test`, together with the correction for selection | 514 passed |
 | `tool/ssh_check.sh`, now also completing with names from the server | 68 passed |
 | `flutter build apk --debug` | Fails before and after the change: Flutter 3.50 wants Gradle 9.3.1 and the project has 9.1.0. Built in a copy with `--android-skip-build-dependency-validation` |
 
@@ -91,7 +91,11 @@ at in pictures at 360 × 800, in landscape and with double text size, with the k
 open.
 
 `OutputGuard` was compared with the terminal package alone on what bash, less, tmux,
-Neovim, top and btop print. The screens were identical.
+Neovim, top and btop print. The screens were identical. After selection in
+full-screen programs was corrected, the same was done with recordings of less, tmux
+and Neovim, also on a screen that became lower. The screens were identical again, and
+every row could be selected. The SSH tests have passed on GitHub since then. The tests
+on an emulator have not been run again.
 
 By hand for 0.1.0, against the local server: importing a key with a
 passphrase through the file picker, Test connection, both input modes with Gboard,

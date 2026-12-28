@@ -71,9 +71,6 @@ connection, both input modes, terminal keys, debug APK.
 | Android versions other than 16. The app allows 7 and later | Requires manual verification |
 | Speed with very large output | Planned |
 
-Known fault: text cannot be selected in a full-screen program, such as `less` or
-tmux, after its contents have scrolled.
-
 ## 0.7.0 Files: In progress
 
 | Part | Status |

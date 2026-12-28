@@ -11,7 +11,7 @@ void main() {
   void start({int maxLines = 1000}) {
     terminal = _Recorder(maxLines: maxLines);
     guard = OutputGuard(terminal);
-    terminal.onResize = (columns, _, _, _) => guard.onResize(columns);
+    terminal.onResize = (columns, rows, _, _) => guard.onResize(columns, rows);
   }
 
   setUp(start);
@@ -191,6 +191,114 @@ void main() {
     }
     guard.write('\x1b[H\x1b[2J\x1b[3Jprompt');
     expect(terminal.buffer.createAnchor(0, 0).y, 0);
+  });
+
+  group('keeps track of the rows', () {
+    /// The rows of the screen that do not know where they are, and so cannot be
+    /// selected.
+    List<int> lostRows() {
+      final buffer = terminal.buffer;
+      return [
+        for (var y = buffer.scrollBack; y < buffer.height; y++)
+          if (!buffer.lines[y].attached || buffer.lines[y].index != y) y,
+      ];
+    }
+
+    void fillScreen() {
+      terminal.resize(20, 6);
+      guard.write('\x1b[H${List.generate(6, (y) => 'row $y').join('\r\n')}');
+    }
+
+    for (final (what, output) in [
+      ('a line feed on the last row', '\n'),
+      ('text that wraps on the last row', 'x' * 30),
+      ('a step up from the first row', '\x1b[H\x1bM'),
+      ('scrolling up', '\x1b[2S'),
+      ('scrolling down', '\x1b[2T'),
+      ('deleted rows', '\x1b[2;1H\x1b[2M'),
+      ('inserted rows', '\x1b[2;1H\x1b[2L'),
+      ('scrolling a part of the screen', '\x1b[2;4r\x1b[4;1H\n'),
+    ]) {
+      test('after $what in a full-screen program', () {
+        guard.write('\x1b[?1049h');
+        fillScreen();
+        guard.write(output);
+        expect(lostRows(), isEmpty);
+      });
+    }
+
+    test('when a full-screen program gets a lower screen', () {
+      guard.write('\x1b[?1049h');
+      fillScreen();
+      terminal.resize(20, 3);
+      expect(lostRows(), isEmpty);
+      expect(terminal.buffer.lines[0].getText(), 'row 3');
+    });
+
+    test('that move out of the screen in the same output', () {
+      fillScreen();
+      guard.write('\x1b[H\x1b[M\x1b[6;1H${'\n' * 10}');
+      final lines = terminal.buffer.lines;
+      expect([
+        for (var y = 0; y < lines.length; y++) lines[y].attached,
+      ], everyElement(isTrue));
+    });
+
+    test('so that a selection follows its text', () {
+      guard.write('\x1b[?1049h');
+      fillScreen();
+      final anchor = terminal.buffer.createAnchor(0, 3);
+      guard.write('\n');
+      expect(anchor.y, 2);
+      expect(anchor.line?.getText(), 'row 3');
+    });
+
+    for (final (what, output) in [
+      ('clearing', '\x1b[2;1H\x1b[M\x1b[3J'),
+      ('scrolling another part', '\x1b[S\x1b[1;3r\x1b[3;1H\n'),
+    ]) {
+      test('so that $what does not fail after scrolling', () {
+        fillScreen();
+        guard.write('\r\nmore\r\nand more');
+        guard.write(output);
+        expect(lostRows(), isEmpty);
+      });
+    }
+
+    test('whatever a program does', () {
+      const steps = [
+        ...[
+          '\n',
+          '\n\n\n',
+          '\r',
+          'text',
+          '\x1bM',
+          '\x1bD',
+          '\x1b[2S',
+          '\x1b[T',
+        ],
+        ...['\x1b[M', '\x1b[2L', '\x1b[H', '\x1b[4;1H', '\x1b[99;1H'],
+        ...['\x1b[r', '\x1b[1;3r', '\x1b[2;4r', '\x1b[3;5r'],
+        ...['\x1b[2J', '\x1b[3J', '\x1b[?1049h', '\x1b[?1049l'],
+      ];
+      for (var seed = 0; seed < 300; seed++) {
+        final random = Random(seed);
+        start(maxLines: 40);
+        for (var i = 0; i < 100; i++) {
+          if (random.nextInt(10) == 0) {
+            terminal.resize(2 + random.nextInt(30), 1 + random.nextInt(12));
+            expect(lostRows(), isEmpty, reason: 'seed $seed, step $i, resized');
+          }
+          final output = [
+            for (var j = 0; j <= random.nextInt(6); j++)
+              steps[random.nextInt(steps.length)],
+            'x',
+          ].join();
+          guard.write(output);
+          expect(lostRows(), isEmpty, reason: 'seed $seed, step $i');
+        }
+      }
+    });
   });
 
   test('erases up to the cursor, also in the first column', () {

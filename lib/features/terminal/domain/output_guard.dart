@@ -64,10 +64,23 @@ class OutputGuard {
   /// Forgets a sequence that never got its end.
   void reset() => _state = _State.text;
 
-  /// Must be called before the terminal gets another width.
-  void onResize(int columns) {
+  /// Must be called before the terminal gets another size.
+  void onResize(int columns, int rows) {
+    if (_terminal.isUsingAltBuffer) _makeRoomFor(rows);
+    if (columns != _terminal.viewWidth) _prepareWidth(columns);
+  }
+
+  /// A full-screen program has no scrollback. The rows above the cursor that a
+  /// lower screen cannot show are dropped, but the terminal package forgets to
+  /// count the others again, so that a selection ends up on the wrong ones.
+  void _makeRoomFor(int rows) {
+    final buffer = _terminal.buffer;
+    final hidden = max(buffer.cursorY - (rows - 1), 0);
+    buffer.lines.remove(0, buffer.scrollBack + hidden);
+  }
+
+  void _prepareWidth(int columns) {
     final width = _terminal.viewWidth;
-    if (columns == width) return;
     final lines = _terminal.mainBuffer.lines;
     // The terminal package mixes up the rows of a buffer that has dropped its
     // oldest ones. Giving it another limit puts them in order.
@@ -92,6 +105,19 @@ class OutputGuard {
     if (_ready.isEmpty) return;
     _terminal.write(_ready.toString());
     _ready.clear();
+    _keepTrackOfRows();
+  }
+
+  /// The terminal package loses track of rows that move within the screen. Such
+  /// a row cannot be selected, and the package fails when it moves one again. To
+  /// put a row where it already is tells it its place.
+  void _keepTrackOfRows() {
+    for (final buffer in [_terminal.mainBuffer, _terminal.altBuffer]) {
+      final lines = buffer.lines;
+      for (var y = buffer.scrollBack; y < buffer.height; y++) {
+        if (!lines[y].attached) lines[y] = lines[y];
+      }
+    }
   }
 
   /// Handles the next character of a sequence. False when it is not a part of
@@ -138,7 +164,10 @@ class OutputGuard {
       case 'P' || 'X' || '^' || '_':
         // Images and messages. None is used.
         _begin(_State.string);
-      case '7' || 'D' || 'E' || 'H' || 'M' || '=' || '>':
+      case 'M':
+        _ready.write('\x1bM');
+        _flush();
+      case '7' || 'D' || 'E' || 'H' || '=' || '>':
         _ready.write('\x1b$text');
       case '8':
         _ready.write('\x1b8');
@@ -191,7 +220,7 @@ class OutputGuard {
       case 'r' when passed.length == 2 && passed[1] == 0:
         passed.removeLast();
       case 'J' when passed.length == 1 && passed[0] == 3:
-        return _clearScrollback();
+        return clearScrollback();
       case 'J' || 'K' when passed.length == 1 && passed[0] == 1:
         return _eraseToCursor(command);
       case '@' || 'L' || 'M' || 'P' || 'S' || 'T' || 'X' when passed.isNotEmpty:
@@ -199,6 +228,9 @@ class OutputGuard {
     }
     if (command == 'P') _settleOnLastColumn();
     _ready.write('\x1b[$prefix${passed.join(';')}$command');
+    // These move rows, or choose which ones move. What follows may move the same
+    // rows again.
+    if ('MSTr'.contains(command)) _flush();
     if (prefix == '?' && command == 'l' && passed.contains(1048)) {
       _keepCursorInside();
     }
@@ -245,9 +277,9 @@ class OutputGuard {
     return styles;
   }
 
-  /// The terminal package forgets to count the rows again, so that a selection
-  /// made afterwards ends up on others.
-  void _clearScrollback() {
+  /// Removes everything above the screen. The terminal package forgets to count
+  /// the rows again, so that a selection made afterwards ends up on others.
+  void clearScrollback() {
     _flush();
     final buffer = _terminal.buffer;
     buffer.lines.remove(0, buffer.scrollBack);

@@ -601,6 +601,21 @@ void main() {
     expect(clipboard.text, '/etc/hosts');
   });
 
+  testWidgets('text that a full-screen program has scrolled can be copied', (
+    tester,
+  ) async {
+    final clipboard = FakeClipboard(tester);
+    final app = await openTerminal(tester);
+    await receive(app, '\x1b[?1049h');
+    final lastRow = app.session.terminal.viewHeight;
+    await receive(app, '\x1b[2;1Hcat /etc/hosts\x1b[$lastRow;1H\nnext');
+    final start = tester.getTopLeft(find.byType(TerminalViewport));
+    await tester.longPressAt(start + const Offset(70, 10));
+    await app.settle();
+    await app.tapText(app.l10n.actionCopy);
+    expect(clipboard.text, '/etc/hosts');
+  });
+
   group('history', () {
     testWidgets('puts a command in the editor without running it', (
       tester,

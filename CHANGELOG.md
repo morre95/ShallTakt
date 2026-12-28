@@ -37,6 +37,9 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
 - In landscape with the keyboard open, dialogs keep the field in view.
 - Turning the phone after `clear`, or after more output than is kept, no longer
   brings back old text or mixes up the lines.
+- Text can be selected in a full-screen program, such as `less` or tmux, after its
+  contents have scrolled or the keyboard has opened. The same goes for the
+  terminal after Clear the screen buffer in the menu.
 - The right password is accepted the first time on servers that ask for it with
   keyboard-interactive, and a saved one works there.
 - Try again and Reconnect use a connection that has been edited since.

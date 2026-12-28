@@ -713,6 +713,14 @@ void main() {
     expect(session.completer.state, isNull);
   });
 
+  test('text can be selected after the terminal was cleared', () async {
+    final session = await connected();
+    await receive('line\r\n' * 100);
+    session.clearBuffer();
+    await receive('\x1b[H\x1b[2Jprompt');
+    expect(session.terminal.buffer.createAnchor(0, 0).y, 0);
+  });
+
   test('tells the server about the final size only', () {
     fakeAsync((async) {
       final session = buildSession(connector);
