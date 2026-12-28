@@ -23,7 +23,8 @@ computer.
 
 - **OpenSSH** accepts only keys made for that run, and runs a small fixed script
   instead of a login shell. SFTP goes to OpenSSH's own `sftp-server`, in a folder
-  that is removed afterwards.
+  that is removed afterwards. With tmux on the computer, the app's tmux is tested
+  too, apart from your own. Without it those tests are skipped.
 - **`tool/ssh_login_server.py`**, built on AsyncSSH, takes a password, or a key
   and then a one-time code. OpenSSH cannot check those without root.
 
@@ -94,8 +95,24 @@ open.
 Neovim, top and btop print. The screens were identical. After selection in
 full-screen programs was corrected, the same was done with recordings of less, tmux
 and Neovim, also on a screen that became lower. The screens were identical again, and
-every row could be selected. The SSH tests have passed on GitHub since then. The tests
-on an emulator have not been run again.
+every row could be selected. The SSH tests have passed on GitHub since then.
+
+tmux was tried on a phone with Android 17, against a server with tmux 3.6 and the
+mouse off. Starting, turning the phone, selecting a word, 20 seconds without Wi-Fi,
+and leaving tmux and connecting again worked. A swipe did not: it sent arrow keys.
+That and two smaller faults were corrected the same day. The corrections have not
+been on a phone, only on Linux with Flutter 3.44.1:
+
+| Check | Result |
+| --- | --- |
+| `flutter analyze` | No issues |
+| `flutter test` | 522 passed |
+| `tool/ssh_check.sh` with tmux 3.8, now also its letters and coming back to it | 70 passed |
+| `flutter build apk --debug` | Built |
+| Integration tests on an Android 16 emulator against the local server, now also a swipe in tmux | 4 passed |
+
+By hand on that emulator, in tmux with the keyboard open: swipes with `adb` followed by
+a command, at 360 × 800, in landscape and with double text size.
 
 By hand for 0.1.0, against the local server: importing a key with a
 passphrase through the file picker, Test connection, both input modes with Gboard,
@@ -104,16 +121,18 @@ connection with automatic reconnect, and the app lock with a PIN.
 
 ## What has not been tested
 
-Physical phones, Android versions other than 16, text from the clipboard of a
-keyboard app, cloud storage in the file picker, password login against OpenSSH, Tab
-in the editor on a device and with zsh, fish and ksh, tmux, IPv6, fingerprint and
-face, TalkBack, sessions that last for hours, and iOS. [ROADMAP](ROADMAP.md) keeps
-track of them.
+Physical phones beyond what is said above, Android versions other than 16 and 17,
+text from the clipboard of a keyboard app, cloud storage in the file picker, password
+login against OpenSSH, Tab in the editor on a device and with zsh, fish and ksh, a
+swipe in tmux on a phone, tmux with the mouse on, IPv6, fingerprint and face,
+TalkBack, sessions that last for hours, and iOS. [ROADMAP](ROADMAP.md) keeps track of
+them.
 
 ## To check by hand before a release
 
 1. Sign in with a password on a server of your own.
-2. Open `vim`, `htop`, `nano` and `less` in direct mode. Resize by rotating.
+2. Open `vim`, `htop`, `nano` and `less` in direct mode. Resize by rotating. Swipe in
+   `less`, and then in tmux in editor mode, where nothing may be sent.
 3. Turn Wi-Fi off and on with a session open.
 4. Paste several lines from the keyboard's own clipboard in direct mode. The review
    must open.

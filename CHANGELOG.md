@@ -40,6 +40,14 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
 - Text can be selected in a full-screen program, such as `less` or tmux, after its
   contents have scrolled or the keyboard has opened. The same goes for the
   terminal after Clear the screen buffer in the menu.
+- A swipe in editor mode no longer sends arrow keys to a program that has the
+  screen. In tmux they put an old command on the shell's line, and Run ran it
+  together with the draft. Direct mode still scrolls programs such as `less`.
+- In the tmux that the app starts, the editor no longer says that a program has
+  the screen. The note was wrong there and took most of the room.
+- The app starts tmux with UTF-8, so å, ä and ö are shown on servers that do not
+  set a locale.
+- The note about a program that has the screen comes back after a reconnect.
 - The right password is accepted the first time on servers that ask for it with
   keyboard-interactive, and a saved one works there.
 - Try again and Reconnect use a connection that has been edited since.
