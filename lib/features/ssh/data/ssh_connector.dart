@@ -351,10 +351,11 @@ class _SshAttempt {
 }
 
 /// Attaches to tmux when it is already installed and opens a normal shell when
-/// it is not. Wrapped in `sh` because the login shell may not be POSIX.
+/// it is not. Wrapped in `sh` because the login shell may not be POSIX. The app
+/// always shows UTF-8, and `-u` says so on servers that do not set a locale.
 const tmuxCommand =
     'sh -c \'if command -v tmux >/dev/null 2>&1; '
-    'then exec tmux new-session -A -s shelltakt; '
+    'then exec tmux -u new-session -A -s shelltakt; '
     'else echo "tmux: not found, starting a normal shell"; '
     r'exec "${SHELL:-/bin/sh}" -l; fi'
     "'";

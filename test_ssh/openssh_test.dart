@@ -21,6 +21,8 @@ final directory = fromScript('SSH_CHECK_DIR');
 final serverPort = int.parse(fromScript('SSH_CHECK_PORT'));
 final user = fromScript('SSH_CHECK_USER');
 
+final hasTmux = Process.runSync('sh', ['-c', 'command -v tmux']).exitCode == 0;
+
 /// The fingerprint according to OpenSSH.
 String fingerprintOfFile(String name) =>
     (Process.runSync('ssh-keygen', ['-lf', '$directory/$name.pub']).stdout
@@ -94,6 +96,7 @@ void main() {
     String? passphrase,
     int? toPort,
     int keepAliveSeconds = 0,
+    bool useTmux = false,
     CancelSignal? cancel,
     void Function(ConnectionStage stage)? onStage,
     SocketOpener openSocket = SSHSocket.connect,
@@ -103,6 +106,7 @@ void main() {
     keyName: keyName,
     passphrase: passphrase,
     keepAliveSeconds: keepAliveSeconds,
+    useTmux: useTmux,
     cancel: cancel,
     onStage: onStage,
     openSocket: openSocket,
@@ -217,6 +221,27 @@ void main() {
         transport.write(utf8.encode('$command\r'));
         expect(await transport.done, ShellEnd.exited);
       }
+    });
+  });
+
+  group('tmux', skip: hasTmux ? false : 'tmux is not installed', () {
+    // tmux moves the cursor instead of writing the space after it.
+    const prompt = r'check$';
+
+    test('shows letters that the server has no setting for', () async {
+      final shell = Reader(await connect('ed25519', useTmux: true));
+      await shell.until(prompt);
+      await shell.run('echo räksmörgås', 'räksmörgås');
+    });
+
+    test('is still there after the connection was lost', () async {
+      final first = await connect('ed25519', useTmux: true);
+      final shell = Reader(first);
+      await shell.until(prompt);
+      await shell.run('echo remembered', 'remembered');
+      await first.close();
+      final again = Reader(await connect('ecdsa', useTmux: true));
+      await again.until('remembered');
     });
   });
 
