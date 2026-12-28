@@ -1637,4 +1637,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionRename => 'Rename';
+
+  @override
+  String sizeBytes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bytes',
+      one: '1 byte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesTitle => 'Files';
+
+  @override
+  String get filesUp => 'Up one folder';
+
+  @override
+  String filesMore(String name) {
+    return 'More about $name';
+  }
+
+  @override
+  String get filesUpload => 'Upload';
+
+  @override
+  String get filesDownload => 'Download';
+
+  @override
+  String get filesNewFolder => 'New folder';
+
+  @override
+  String get filesName => 'Name';
+
+  @override
+  String get filesCreate => 'Create';
+
+  @override
+  String filesRenameTitle(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String filesDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get filesDeleteBody =>
+      'It is removed from the server and cannot be brought back.';
+
+  @override
+  String filesReplaceTitle(String name) {
+    return 'Replace $name?';
+  }
+
+  @override
+  String get filesReplaceBody =>
+      'The folder already has a file with that name. Its contents are replaced and cannot be brought back.';
+
+  @override
+  String get filesReplace => 'Replace';
+
+  @override
+  String get filesEmptyTitle => 'The folder is empty';
+
+  @override
+  String get filesEmptyBody => 'Upload a file or create a folder.';
+
+  @override
+  String filesIncomplete(int count) {
+    return 'The folder is very large. Only the first $count files are shown.';
+  }
+
+  @override
+  String get filesSize => 'Size';
+
+  @override
+  String get filesModified => 'Changed';
+
+  @override
+  String get filesPermissions => 'Permissions';
+
+  @override
+  String filesDownloading(String name) {
+    return 'Downloading $name';
+  }
+
+  @override
+  String filesUploading(String name) {
+    return 'Uploading $name';
+  }
+
+  @override
+  String filesProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get filesCancelTransfer => 'Cancel the transfer';
+
+  @override
+  String filesDownloaded(String name) {
+    return '$name is saved on the phone';
+  }
+
+  @override
+  String filesUploaded(String name) {
+    return '$name is on the server';
+  }
+
+  @override
+  String get filesErrorNotFound => 'It is no longer on the server.';
+
+  @override
+  String get filesErrorDenied => 'The server does not give you access.';
+
+  @override
+  String get filesErrorExists => 'There is already something with that name.';
+
+  @override
+  String get filesErrorNotEmpty => 'Only empty folders can be deleted here.';
+
+  @override
+  String get filesErrorUnsupported => 'The server does not offer files (SFTP).';
+
+  @override
+  String get filesErrorDisconnected => 'The session is not connected.';
+
+  @override
+  String get filesErrorCancelled => 'The transfer was cancelled.';
+
+  @override
+  String get filesErrorPhone => 'The phone could not read or save the file.';
+
+  @override
+  String get filesErrorOther => 'The server could not do it.';
 }

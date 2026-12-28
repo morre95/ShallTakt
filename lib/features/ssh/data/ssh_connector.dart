@@ -17,6 +17,7 @@ import 'key_parser.dart';
 import 'key_repository.dart';
 import 'ssh_shell_transport.dart';
 import 'trusted_host_repository.dart';
+import 'watched_socket.dart';
 
 typedef SocketOpener =
     Future<SSHSocket> Function(String host, int port, {Duration? timeout});
@@ -68,7 +69,7 @@ class _SshAttempt {
   final ShellRequest _request;
   final AttemptTimer _timer;
 
-  SSHSocket? _socket;
+  WatchedSocket? _socket;
   SSHClient? _client;
 
   /// Set by callbacks that end the attempt. Wins over the library's error,
@@ -138,8 +139,7 @@ class _SshAttempt {
     pending.then((socket) {
       if (_request.cancel.isCancelled || _timer.hasExpired) socket.destroy();
     }).ignore();
-    final socket = await _untilAborted(pending);
-    _socket = socket;
+    final socket = _socket = WatchedSocket(await _untilAborted(pending));
     final usesPassword = profile.authMethod == AuthMethod.password;
     return SSHClient(
       socket,

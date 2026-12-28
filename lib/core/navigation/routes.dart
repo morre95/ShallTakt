@@ -14,6 +14,7 @@ abstract final class Routes {
       '/terminal/$sessionId/editor';
   static String terminalHistory(String sessionId) =>
       '/terminal/$sessionId/history';
+  static String files(String sessionId) => '/terminal/$sessionId/files';
 
   /// Takes the command to start from as `extra`.
   static const newSnippet = '/snippet/new';

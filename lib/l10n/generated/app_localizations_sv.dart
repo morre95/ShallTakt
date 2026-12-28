@@ -1640,4 +1640,136 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get actionRename => 'Byt namn';
+
+  @override
+  String sizeBytes(int count) {
+    return '$count byte';
+  }
+
+  @override
+  String get filesTitle => 'Filer';
+
+  @override
+  String get filesUp => 'Upp en mapp';
+
+  @override
+  String filesMore(String name) {
+    return 'Mer om $name';
+  }
+
+  @override
+  String get filesUpload => 'Ladda upp';
+
+  @override
+  String get filesDownload => 'Ladda ner';
+
+  @override
+  String get filesNewFolder => 'Ny mapp';
+
+  @override
+  String get filesName => 'Namn';
+
+  @override
+  String get filesCreate => 'Skapa';
+
+  @override
+  String filesRenameTitle(String name) {
+    return 'Byt namn på $name';
+  }
+
+  @override
+  String filesDeleteTitle(String name) {
+    return 'Ta bort $name?';
+  }
+
+  @override
+  String get filesDeleteBody =>
+      'Den tas bort från servern och går inte att få tillbaka.';
+
+  @override
+  String filesReplaceTitle(String name) {
+    return 'Ersätta $name?';
+  }
+
+  @override
+  String get filesReplaceBody =>
+      'Mappen har redan en fil med det namnet. Innehållet ersätts och går inte att få tillbaka.';
+
+  @override
+  String get filesReplace => 'Ersätt';
+
+  @override
+  String get filesEmptyTitle => 'Mappen är tom';
+
+  @override
+  String get filesEmptyBody => 'Ladda upp en fil eller skapa en mapp.';
+
+  @override
+  String filesIncomplete(int count) {
+    return 'Mappen är mycket stor. Bara de första $count filerna visas.';
+  }
+
+  @override
+  String get filesSize => 'Storlek';
+
+  @override
+  String get filesModified => 'Ändrad';
+
+  @override
+  String get filesPermissions => 'Rättigheter';
+
+  @override
+  String filesDownloading(String name) {
+    return 'Laddar ner $name';
+  }
+
+  @override
+  String filesUploading(String name) {
+    return 'Laddar upp $name';
+  }
+
+  @override
+  String filesProgress(String done, String total) {
+    return '$done av $total';
+  }
+
+  @override
+  String get filesCancelTransfer => 'Avbryt överföringen';
+
+  @override
+  String filesDownloaded(String name) {
+    return '$name är sparad på telefonen';
+  }
+
+  @override
+  String filesUploaded(String name) {
+    return '$name finns på servern';
+  }
+
+  @override
+  String get filesErrorNotFound => 'Den finns inte längre på servern.';
+
+  @override
+  String get filesErrorDenied => 'Servern ger dig inte åtkomst.';
+
+  @override
+  String get filesErrorExists => 'Det finns redan något med det namnet.';
+
+  @override
+  String get filesErrorNotEmpty => 'Bara tomma mappar kan tas bort här.';
+
+  @override
+  String get filesErrorUnsupported => 'Servern erbjuder inte filer (SFTP).';
+
+  @override
+  String get filesErrorDisconnected => 'Sessionen är inte ansluten.';
+
+  @override
+  String get filesErrorCancelled => 'Överföringen avbröts.';
+
+  @override
+  String get filesErrorPhone => 'Telefonen kunde inte läsa eller spara filen.';
+
+  @override
+  String get filesErrorOther => 'Servern kunde inte göra det.';
 }

@@ -4,10 +4,13 @@ import 'dart:typed_data';
 
 import 'package:shelltakt/core/platform/authenticator.dart';
 import 'package:shelltakt/core/platform/device_service.dart';
+import 'package:shelltakt/core/platform/document_access.dart';
 import 'package:shelltakt/core/storage/app_database.dart';
 import 'package:shelltakt/core/storage/secure_store.dart';
+import 'package:shelltakt/features/demo/demo_files.dart';
 import 'package:shelltakt/features/ssh/domain/connection_interactor.dart';
 import 'package:shelltakt/features/ssh/domain/host_key.dart';
+import 'package:shelltakt/features/ssh/domain/remote_files.dart';
 import 'package:shelltakt/features/ssh/domain/shell_transport.dart';
 
 /// A shell whose output the test decides and whose input the test reads.
@@ -18,6 +21,9 @@ class FakeTransport implements ShellTransport {
   final sizes = <(int columns, int rows)>[];
   int aliveChecks = 0;
   bool isClosed = false;
+
+  /// What the server answers when it is asked for files.
+  Future<RemoteFiles> Function() files = () async => DemoFiles();
 
   /// Everything the app has sent.
   String get sent => utf8.decode(_input);
@@ -48,6 +54,9 @@ class FakeTransport implements ShellTransport {
 
   @override
   void checkAlive() => aliveChecks++;
+
+  @override
+  Future<RemoteFiles> openFiles() => files();
 
   @override
   Future<void> close() async {
@@ -166,6 +175,76 @@ class FakeAuthenticator implements Authenticator {
     questions++;
     return isConfirmed;
   }
+}
+
+/// The files on the phone. [picked] is what the user picks, and everything
+/// that is saved ends up in [saved].
+class FakeDocumentAccess implements DocumentAccess {
+  FakeDocument? picked;
+
+  /// Holds the picker open until it completes.
+  Completer<void>? pickGate;
+  bool backsOut = false;
+
+  /// Thrown when something is saved.
+  Exception? writeError;
+  final saved = <FakeDocument>[];
+
+  @override
+  Future<PickedDocument?> pick() async {
+    await pickGate?.future;
+    return picked;
+  }
+
+  @override
+  Future<NewDocument?> create(String suggestedName) async {
+    if (backsOut) return null;
+    final document = FakeDocument(suggestedName)..writeError = writeError;
+    saved.add(document);
+    return document;
+  }
+}
+
+class FakeDocument implements PickedDocument, NewDocument {
+  FakeDocument(this.name, {List<String> parts = const []})
+    : _parts = [for (final part in parts) utf8.encode(part)];
+
+  @override
+  final String name;
+  final List<Uint8List> _parts;
+  bool isClosed = false;
+  bool isDiscarded = false;
+
+  /// Holds every read until it completes.
+  Completer<void>? gate;
+
+  /// Thrown instead of taking more.
+  Exception? writeError;
+
+  String get text => utf8.decode([for (final part in _parts) ...part]);
+
+  @override
+  int get size => _parts.fold(0, (sum, part) => sum + part.length);
+
+  @override
+  Stream<Uint8List> read() async* {
+    for (final part in _parts) {
+      yield part;
+      await gate?.future;
+    }
+  }
+
+  @override
+  Future<void> write(Uint8List bytes) async {
+    if (writeError case final error?) throw error;
+    _parts.add(bytes);
+  }
+
+  @override
+  Future<void> close() async => isClosed = true;
+
+  @override
+  Future<void> discard() async => isDiscarded = true;
 }
 
 class FakeDeviceService implements DeviceService {

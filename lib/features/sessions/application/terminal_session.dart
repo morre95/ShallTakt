@@ -11,6 +11,7 @@ import '../../keyboard/application/keyboard_controller.dart';
 import '../../keyboard/domain/toolbar_key.dart';
 import '../../ssh/domain/connection_failure.dart';
 import '../../ssh/domain/connection_interactor.dart';
+import '../../ssh/domain/remote_files.dart';
 import '../../ssh/domain/shell_transport.dart';
 import '../../terminal/domain/buffer_text.dart';
 import '../../terminal/domain/key_encoder.dart';
@@ -466,6 +467,11 @@ class TerminalSession extends ChangeNotifier {
     editor.clear();
     return true;
   }
+
+  /// The files on the server, over the connection of the shell.
+  Future<RemoteFiles> openFiles() async =>
+      await _transport?.openFiles() ??
+      (throw const FilesFailure(FilesError.disconnected));
 
   void clearBuffer() {
     terminal.buffer.clearScrollback();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/platform/background_work.dart';
 import '../core/platform/device_service.dart';
 import '../design_system/components/dialogs.dart';
 import '../features/sessions/application/session_manager.dart';
@@ -11,6 +12,9 @@ import '../l10n/generated/app_localizations.dart';
 /// Keeps Android in step with the settings: whether screenshots are allowed,
 /// and whether a foreground service holds open sessions alive. Passes what
 /// happens to the phone on to the sessions.
+///
+/// The service also runs without the setting for as long as the user picks or
+/// transfers a file.
 class DeviceSync extends ConsumerStatefulWidget {
   const DeviceSync({required this.child, super.key});
 
@@ -42,6 +46,10 @@ class _DeviceSyncState extends ConsumerState<DeviceSync> {
     );
     ref.listenManual(
       settingsProvider.select((s) => s.connection.keepAliveInBackground),
+      (_, _) => _updateService(),
+    );
+    ref.listenManual(
+      backgroundWorkProvider.select((count) => count > 0),
       (_, _) => _updateService(),
     );
     // The demo has no connection to keep alive.
@@ -90,10 +98,9 @@ class _DeviceSyncState extends ConsumerState<DeviceSync> {
   }
 
   void _updateService() {
-    final isEnabled = ref
-        .read(settingsProvider)
-        .connection
-        .keepAliveInBackground;
+    final isEnabled =
+        ref.read(settingsProvider).connection.keepAliveInBackground ||
+        ref.read(backgroundWorkProvider) > 0;
     final count = isEnabled
         ? ref.read(sessionManagerProvider).backgroundCount
         : 0;

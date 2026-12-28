@@ -2881,6 +2881,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rename'**
   String get actionRename;
+
+  /// No description provided for @sizeBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 byte} other{{count} bytes}}'**
+  String sizeBytes(int count);
+
+  /// No description provided for @filesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get filesTitle;
+
+  /// No description provided for @filesUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up one folder'**
+  String get filesUp;
+
+  /// No description provided for @filesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More about {name}'**
+  String filesMore(String name);
+
+  /// No description provided for @filesUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get filesUpload;
+
+  /// No description provided for @filesDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get filesDownload;
+
+  /// No description provided for @filesNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get filesNewFolder;
+
+  /// No description provided for @filesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get filesName;
+
+  /// No description provided for @filesCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get filesCreate;
+
+  /// No description provided for @filesRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String filesRenameTitle(String name);
+
+  /// No description provided for @filesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String filesDeleteTitle(String name);
+
+  /// No description provided for @filesDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is removed from the server and cannot be brought back.'**
+  String get filesDeleteBody;
+
+  /// No description provided for @filesReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {name}?'**
+  String filesReplaceTitle(String name);
+
+  /// No description provided for @filesReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder already has a file with that name. Its contents are replaced and cannot be brought back.'**
+  String get filesReplaceBody;
+
+  /// No description provided for @filesReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get filesReplace;
+
+  /// No description provided for @filesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder is empty'**
+  String get filesEmptyTitle;
+
+  /// No description provided for @filesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a file or create a folder.'**
+  String get filesEmptyBody;
+
+  /// No description provided for @filesIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder is very large. Only the first {count} files are shown.'**
+  String filesIncomplete(int count);
+
+  /// No description provided for @filesSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get filesSize;
+
+  /// No description provided for @filesModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get filesModified;
+
+  /// No description provided for @filesPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get filesPermissions;
+
+  /// No description provided for @filesDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {name}'**
+  String filesDownloading(String name);
+
+  /// No description provided for @filesUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {name}'**
+  String filesUploading(String name);
+
+  /// No description provided for @filesProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String filesProgress(String done, String total);
+
+  /// No description provided for @filesCancelTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the transfer'**
+  String get filesCancelTransfer;
+
+  /// No description provided for @filesDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is saved on the phone'**
+  String filesDownloaded(String name);
+
+  /// No description provided for @filesUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on the server'**
+  String filesUploaded(String name);
+
+  /// No description provided for @filesErrorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'It is no longer on the server.'**
+  String get filesErrorNotFound;
+
+  /// No description provided for @filesErrorDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not give you access.'**
+  String get filesErrorDenied;
+
+  /// No description provided for @filesErrorExists.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already something with that name.'**
+  String get filesErrorExists;
+
+  /// No description provided for @filesErrorNotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Only empty folders can be deleted here.'**
+  String get filesErrorNotEmpty;
+
+  /// No description provided for @filesErrorUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not offer files (SFTP).'**
+  String get filesErrorUnsupported;
+
+  /// No description provided for @filesErrorDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'The session is not connected.'**
+  String get filesErrorDisconnected;
+
+  /// No description provided for @filesErrorCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The transfer was cancelled.'**
+  String get filesErrorCancelled;
+
+  /// No description provided for @filesErrorPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone could not read or save the file.'**
+  String get filesErrorPhone;
+
+  /// No description provided for @filesErrorOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not do it.'**
+  String get filesErrorOther;
 }
 
 class _AppLocalizationsDelegate

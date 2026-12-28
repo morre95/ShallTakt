@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../../../core/storage/app_database.dart';
 import 'connection_interactor.dart';
+import 'remote_files.dart';
 
 /// Steps of an attempt that the interface shows.
 enum ConnectionStage { connecting, verifyingHost, authenticating }
@@ -72,6 +73,10 @@ abstract interface class ShellTransport {
   /// Asks the other side for a sign of life. Without an answer the shell ends
   /// as [ShellEnd.lost].
   void checkAlive();
+
+  /// Reaches the files on the same server, without another login. Throws a
+  /// [FilesFailure]. The caller closes them; they also end with the shell.
+  Future<RemoteFiles> openFiles();
   Future<void> close();
 }
 

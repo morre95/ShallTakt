@@ -3,6 +3,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,21 +35,47 @@ class FreezingProxy {
     final proxy = FreezingProxy._(await ServerSocket.bind('127.0.0.1', 0));
     proxy._server.listen((client) async {
       final target = await Socket.connect('127.0.0.1', serverPort);
-      void pass(Socket from, Socket to) => from.listen(
-        (data) {
-          if (!proxy._isFrozen) to.add(data);
-        },
-        onError: (_) {},
-        onDone: to.destroy,
-      );
+      void pass(Socket from, Socket to) {
+        late final StreamSubscription<Uint8List> source;
+        source = from.listen(
+          (data) {
+            if (proxy._isFrozen) return;
+            switch (proxy.bytesPerSecond) {
+              case null:
+                to.add(data);
+              case final speed:
+                source.pause(_trickle(data, to, speed));
+            }
+          },
+          onError: (_) {},
+          onDone: to.destroy,
+        );
+      }
+
       pass(client, target);
       pass(target, client);
     });
     return proxy;
   }
 
+  /// One read from a local socket can hold a megabyte. A slow network never
+  /// delivers that much at once.
+  static Future<void> _trickle(Uint8List data, Socket to, int speed) async {
+    const pieceSize = 16 * 1024;
+    for (var start = 0; start < data.length; start += pieceSize) {
+      final piece = data.sublist(start, min(start + pieceSize, data.length));
+      to.add(piece);
+      await Future<void>.delayed(
+        Duration(microseconds: piece.length * 1000000 ~/ speed),
+      );
+    }
+  }
+
   final ServerSocket _server;
   bool _isFrozen = false;
+
+  /// As fast as it goes when null.
+  int? bytesPerSecond;
 
   int get port => _server.port;
   void freeze() => _isFrozen = true;
@@ -209,6 +237,24 @@ void main() {
         await transport.done.timeout(const Duration(seconds: 6)),
         ShellEnd.lost,
       );
+    });
+
+    test('a slow network that delivers a large file is not silent', () async {
+      final file = File('$directory/large')
+        ..writeAsBytesSync(Uint8List(4 << 20));
+      addTearDown(file.deleteSync);
+      final proxy = await FreezingProxy.start();
+      addTearDown(proxy.stop);
+      final transport = await connect(
+        'ed25519',
+        toPort: proxy.port,
+        keepAliveSeconds: 1,
+      );
+      final files = await transport.openFiles();
+      // The answer to a ping now waits behind seconds of data.
+      proxy.bytesPerSecond = 700 * 1024;
+      final parts = await files.read(file.path).toList();
+      expect(parts.fold(0, (sum, part) => sum + part.length), 4 << 20);
     });
 
     test('a closed port is reported as refused', () async {

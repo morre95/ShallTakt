@@ -180,14 +180,26 @@ void showMessage(
   String message, {
   String? actionLabel,
   VoidCallback? onAction,
-}) => ScaffoldMessenger.of(context)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(
-    SnackBar(
-      content: Text(message),
-      persist: false,
-      action: actionLabel == null
-          ? null
-          : SnackBarAction(label: actionLabel, onPressed: onAction!),
-    ),
-  );
+}) => ScaffoldMessenger.of(
+  context,
+).showMessage(message, actionLabel: actionLabel, onAction: onAction);
+
+/// For work that may outlive the screen that started it.
+extension MessengerMessages on ScaffoldMessengerState {
+  void showMessage(
+    String message, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    hideCurrentSnackBar();
+    showSnackBar(
+      SnackBar(
+        content: Text(message),
+        persist: false,
+        action: actionLabel == null
+            ? null
+            : SnackBarAction(label: actionLabel, onPressed: onAction!),
+      ),
+    );
+  }
+}

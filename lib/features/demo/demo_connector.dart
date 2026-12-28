@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../ssh/domain/connection_failure.dart';
+import '../ssh/domain/remote_files.dart';
 import '../ssh/domain/shell_transport.dart';
+import 'demo_files.dart';
 import 'demo_shell.dart';
 
 /// Opens a [DemoShell] through the same interface as a real connection. Does
@@ -37,6 +39,7 @@ class DemoTransport implements ShellTransport {
   }
 
   late final DemoShell _shell;
+  late final _files = DemoFiles();
   final _output = StreamController<Uint8List>();
   final _done = Completer<ShellEnd>();
 
@@ -59,6 +62,9 @@ class DemoTransport implements ShellTransport {
   /// There is no connection that could have gone away.
   @override
   void checkAlive() {}
+
+  @override
+  Future<RemoteFiles> openFiles() async => _files;
 
   @override
   Future<void> close() async => _finish(ShellEnd.exited);

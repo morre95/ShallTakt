@@ -10,6 +10,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:shelltakt/app/shelltakt_app.dart';
 import 'package:shelltakt/core/platform/authenticator.dart';
 import 'package:shelltakt/core/platform/device_service.dart';
+import 'package:shelltakt/core/platform/document_access.dart';
 import 'package:shelltakt/core/storage/app_database.dart';
 import 'package:shelltakt/core/storage/preferences.dart';
 import 'package:shelltakt/core/storage/secure_store.dart';
@@ -50,6 +51,7 @@ class TestApp {
     FakeConnector? connector,
     FakeAuthenticator? authenticator,
     FakeDeviceService? device,
+    FakeDocumentAccess? documents,
     MemorySecureStore? secureStore,
   }) async {
     tester.view.devicePixelRatio = 1;
@@ -81,6 +83,9 @@ class TestApp {
           authenticator ?? FakeAuthenticator(),
         ),
         deviceServiceProvider.overrideWithValue(device ?? FakeDeviceService()),
+        documentAccessProvider.overrideWithValue(
+          documents ?? FakeDocumentAccess(),
+        ),
         shellConnectorProvider(
           false,
         ).overrideWithValue(connector ?? FakeConnector()),

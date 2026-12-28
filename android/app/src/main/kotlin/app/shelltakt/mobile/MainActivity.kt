@@ -17,6 +17,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var permissionResult: MethodChannel.Result? = null
     private var channel: MethodChannel? = null
     private var networkMonitor: NetworkMonitor? = null
+    private val documents = Documents(this)
 
     private val permissionRequest =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
@@ -45,11 +46,13 @@ class MainActivity : FlutterFragmentActivity() {
         networkMonitor = NetworkMonitor(this) { isAvailable ->
             channel?.invokeMethod(if (isAvailable) "networkAvailable" else "networkLost", null)
         }.also { it.start() }
+        documents.attach(flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         networkMonitor?.stop()
         networkMonitor = null
+        documents.detach()
         channel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }

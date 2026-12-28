@@ -133,6 +133,7 @@ abstract final class AppTheme {
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colors.accentPrimary,
+        linearTrackColor: colors.accentPrimarySubtle,
       ),
     );
   }

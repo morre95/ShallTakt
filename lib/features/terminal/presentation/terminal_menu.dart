@@ -6,6 +6,7 @@ import '../../sessions/application/terminal_session.dart';
 enum TerminalMenuItem {
   snippets(Icons.bookmark_rounded),
   history(Icons.history_rounded),
+  files(Icons.folder_rounded),
   privateSession(Icons.visibility_off_rounded),
   fullscreen(Icons.fullscreen_rounded),
   fontSize(Icons.format_size_rounded),
@@ -52,6 +53,7 @@ class TerminalMenu extends StatelessWidget {
     TerminalMenuItem.reconnect =>
       !session.isConnected && !session.status.isBusy,
     TerminalMenuItem.disconnect => session.isConnected || session.status.isBusy,
+    TerminalMenuItem.files => session.isConnected,
     _ => true,
   };
 
@@ -62,6 +64,7 @@ class TerminalMenu extends StatelessWidget {
     final label = switch (item) {
       TerminalMenuItem.snippets => l10n.terminalMenuSnippets,
       TerminalMenuItem.history => l10n.terminalMenuHistory,
+      TerminalMenuItem.files => l10n.filesTitle,
       TerminalMenuItem.privateSession => l10n.terminalMenuPrivate,
       TerminalMenuItem.fullscreen =>
         isFullscreen

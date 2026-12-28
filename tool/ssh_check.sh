@@ -54,8 +54,16 @@ make_key ecdsa '' -t ecdsa
 make_key stranger '' -t ed25519
 cat "$work"/{ed25519,encrypted,rsa,rsa_pem,ecdsa}.pub >"$work/authorized_keys"
 
+for sftp_server in /usr/lib/{ssh,openssh}/sftp-server /usr/libexec/{,openssh/}sftp-server; do
+  [[ -x $sftp_server ]] && break
+done
+[[ -x $sftp_server ]] || { echo "OpenSSH's sftp-server is missing." >&2; exit 69; }
+mkdir "$work/files"
+
+# Runs instead of whatever the client asks for, unless that is SFTP.
 cat >"$work/shell.sh" <<'SHELL'
 #!/bin/sh
+case $SSH_ORIGINAL_COMMAND in */sftp-server*) exec $SSH_ORIGINAL_COMMAND ;; esac
 echo ready
 while printf 'check$ ' && IFS= read -r line; do
   case $line in
@@ -86,6 +94,7 @@ AllowUsers $(id -un)
 DisableForwarding yes
 PermitUserRC no
 ForceCommand $work/shell.sh
+Subsystem sftp $sftp_server -d $work/files
 LogLevel ERROR
 CONFIG
 

@@ -3,7 +3,10 @@ import 'dart:typed_data';
 
 import 'package:dartssh2/dartssh2.dart';
 
+import '../domain/remote_files.dart';
 import '../domain/shell_transport.dart';
+import 'sftp_files.dart';
+import 'watched_socket.dart';
 
 /// [ShellTransport] over an authenticated SSH connection.
 class SshShellTransport implements ShellTransport {
@@ -21,7 +24,7 @@ class SshShellTransport implements ShellTransport {
   static const _checkTimeout = Duration(seconds: 10);
 
   final SSHClient _client;
-  final SSHSocket _socket;
+  final WatchedSocket _socket;
   final SSHSession _session;
   final _output = StreamController<Uint8List>();
   final _done = Completer<ShellEnd>();
@@ -47,6 +50,9 @@ class SshShellTransport implements ShellTransport {
 
   @override
   void checkAlive() => unawaited(_ping(_checkTimeout));
+
+  @override
+  Future<RemoteFiles> openFiles() => SftpFiles.open(_client);
 
   @override
   Future<void> close() async {
@@ -87,8 +93,19 @@ class SshShellTransport implements ShellTransport {
 
   Future<void> _ping(Duration timeout) async {
     if (_done.isCompleted) return;
+    final answer = _client.ping();
     try {
-      await _client.ping().timeout(timeout);
+      // On a slow network the answer can wait behind megabytes of a file.
+      // Anything that arrives meanwhile is a sign of life too.
+      await Future.doWhile(() async {
+        try {
+          await answer.timeout(timeout);
+          return false;
+        } on TimeoutException {
+          if (_socket.silence >= timeout) rethrow;
+          return true;
+        }
+      });
     } catch (_) {
       _finish(ShellEnd.lost);
     }

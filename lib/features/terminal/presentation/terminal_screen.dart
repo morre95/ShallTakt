@@ -356,6 +356,8 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
         _openSnippets();
       case TerminalMenuItem.history:
         _openHistory();
+      case TerminalMenuItem.files:
+        context.push(Routes.files(_session.id));
       case TerminalMenuItem.privateSession:
         _session.isPrivate = !_session.isPrivate;
       case TerminalMenuItem.fullscreen:

@@ -881,5 +881,121 @@
   "formUnsavedBody": "What you have changed is not saved.",
   "formUnsavedDiscard": "Discard",
   "formUnsavedKeep": "Keep editing",
-  "actionRename": "Rename"
+  "actionRename": "Rename",
+  "sizeBytes": "{count, plural, =1{1 byte} other{{count} bytes}}",
+  "@sizeBytes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesTitle": "Files",
+  "filesUp": "Up one folder",
+  "filesMore": "More about {name}",
+  "@filesMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesUpload": "Upload",
+  "filesDownload": "Download",
+  "filesNewFolder": "New folder",
+  "filesName": "Name",
+  "filesCreate": "Create",
+  "filesRenameTitle": "Rename {name}",
+  "@filesRenameTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesDeleteTitle": "Delete {name}?",
+  "@filesDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesDeleteBody": "It is removed from the server and cannot be brought back.",
+  "filesReplaceTitle": "Replace {name}?",
+  "@filesReplaceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesReplaceBody": "The folder already has a file with that name. Its contents are replaced and cannot be brought back.",
+  "filesReplace": "Replace",
+  "filesEmptyTitle": "The folder is empty",
+  "filesEmptyBody": "Upload a file or create a folder.",
+  "filesIncomplete": "The folder is very large. Only the first {count} files are shown.",
+  "@filesIncomplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSize": "Size",
+  "filesModified": "Changed",
+  "filesPermissions": "Permissions",
+  "filesDownloading": "Downloading {name}",
+  "@filesDownloading": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesUploading": "Uploading {name}",
+  "@filesUploading": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesProgress": "{done} of {total}",
+  "@filesProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "filesCancelTransfer": "Cancel the transfer",
+  "filesDownloaded": "{name} is saved on the phone",
+  "@filesDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesUploaded": "{name} is on the server",
+  "@filesUploaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesErrorNotFound": "It is no longer on the server.",
+  "filesErrorDenied": "The server does not give you access.",
+  "filesErrorExists": "There is already something with that name.",
+  "filesErrorNotEmpty": "Only empty folders can be deleted here.",
+  "filesErrorUnsupported": "The server does not offer files (SFTP).",
+  "filesErrorDisconnected": "The session is not connected.",
+  "filesErrorCancelled": "The transfer was cancelled.",
+  "filesErrorPhone": "The phone could not read or save the file.",
+  "filesErrorOther": "The server could not do it."
 }

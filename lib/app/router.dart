@@ -8,6 +8,7 @@ import '../design_system/components/surfaces.dart';
 import '../features/connections/presentation/connection_form_screen.dart';
 import '../features/connections/presentation/connections_screen.dart';
 import '../features/editor/presentation/editor_screen.dart';
+import '../features/files/presentation/files_screen.dart';
 import '../features/history/presentation/history_screen.dart';
 import '../features/keyboard/presentation/customize_keys_screen.dart';
 import '../features/sessions/presentation/sessions_screen.dart';
@@ -83,6 +84,10 @@ final _terminalRoutes = [
     path: Routes.terminalHistory(':id'),
     builder: (_, state) =>
         HistoryScreen(sessionId: state.pathParameters['id']!),
+  ),
+  GoRoute(
+    path: Routes.files(':id'),
+    builder: (_, state) => FilesScreen(sessionId: state.pathParameters['id']!),
   ),
 ];
 
