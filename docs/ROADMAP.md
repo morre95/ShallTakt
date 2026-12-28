@@ -23,7 +23,7 @@ connection, both input modes, terminal keys, debug APK.
 | Keepalive, timeout, cancel, lost connection, reconnect | Completed |
 | Password login | Completed |
 | A one-time code after the key | Completed |
-| Password on servers that only allow keyboard-interactive. The right password is refused the first time, and a saved one never works | In progress |
+| Password on servers that ask for it with keyboard-interactive | Completed |
 | IPv6 and DNS names | Requires manual verification |
 | tmux when it is installed on the server | Requires manual verification |
 
@@ -69,14 +69,8 @@ connection, both input modes, terminal keys, debug APK.
 | Android versions other than 16. The app allows 7 and later | Requires manual verification |
 | Speed with very large output | Planned |
 
-Known faults, in the order they should be corrected:
-
-1. A saved connection that has been edited is not used by Try again.
-2. A double tap on Save can leave an empty screen.
-3. Undo does nothing in the full screen editor.
-4. Errors from the storage are not shown. A key can be left behind, and a login
-   stops if the password could not be saved.
-5. Screen readers cannot read the output of the terminal.
+Known fault: text cannot be selected in a full-screen program, such as `less` or
+tmux, after its contents have scrolled.
 
 ## 0.7.0 Files: In progress
 

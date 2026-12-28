@@ -58,8 +58,8 @@ Since then, 28 December 2026, not yet in a version:
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | No issues |
-| `flutter test` | 337 passed |
-| `tool/ssh_check.sh`, now also passwords, one-time codes and files | 58 passed |
+| `flutter test` | 404 passed |
+| `tool/ssh_check.sh`, now also passwords, one-time codes and files | 67 passed |
 | Integration tests on an Android 16 emulator: demo, several sessions, storage | 3 passed |
 | Integration tests on the same emulator against the local server: commands, an interruption, files | 3 passed |
 
@@ -68,6 +68,14 @@ comparing checksums, cancelling, uploading, replacing a file, 16 seconds in the
 file picker with a session open, Disconnect in the notification, airplane mode and
 the change from mobile data to Wi-Fi, typing with Gboard in direct mode, and the
 files screens at 360 × 800, in landscape and with double text size.
+
+Also by hand there: saving a file over a longer one, Disconnect in the notification
+while the file picker is open, a password that the server asks for with a question
+and that was saved, two taps on Save, and turning the phone after `clear` and 6000
+lines. What a screen reader is given was read with `uiautomator`, not heard.
+
+`OutputGuard` was compared with the terminal package alone on what bash, less, tmux,
+Neovim, top and btop print. The screens were identical.
 
 By hand for 0.1.0, against the local server: importing a key with a
 passphrase through the file picker, Test connection, both input modes with Gboard,

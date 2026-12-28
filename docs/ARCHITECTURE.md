@@ -40,9 +40,11 @@ screen <── TerminalViewport <── Terminal <──┘ <── output
   border to the network. There are three connectors: `SshConnector`,
   `DemoConnector` and the fake one in the tests. The screens cannot tell them
   apart.
+- **`OutputGuard`** (`features/terminal/domain`) stands between the server and the
+  terminal. See [The terminal](#the-terminal).
 - **`PromptTracker`** (`features/sessions/domain`) guesses whether the last
-  command has finished, by comparing how the line ends now with how it ended when
-  the user ran something. It is a guess, so it only shows a note.
+  command has finished, by comparing how the line ends now with how it ended the
+  times the user ran something. It is a guess, so it only shows a note.
 - **`ConnectionInteractor`** is how a connection asks the user something, such
   as whether to trust a host. The SSH code never shows a dialog itself.
 
@@ -69,8 +71,13 @@ answer comes and nothing else has arrived either. The second part matters:
 wait behind megabytes of a file.
 
 `TerminalSession.recover` checks at once when the app is shown again or the phone
-gets another network. While there is no network, a session waits and uses up no
-attempts.
+gets another network. While there is no network, a session uses up no attempts. It
+still tries twice a minute, because a computer on the phone's own hotspot or cable
+can be reached without one.
+
+Try again and Reconnect read the saved connection first, so that a corrected
+address is used. A reconnect that nobody asked for never does. If the account is
+another one, what the user typed for the old one is forgotten.
 
 ## Files
 
@@ -87,7 +94,11 @@ FilesScreen ──> FilesController ──> RemoteFiles ──> server
   is done.
 - **An upload** goes to a hidden file next to the target, which takes the target's
   place when everything has arrived. A transfer that breaks leaves the old file as
-  it was.
+  it was. When the old file belongs to someone else, or its folder takes no new
+  files, only its contents can be written. If that breaks, the user is told that
+  the file is no longer whole.
+- **One at a time.** `FilesController.exchange` covers everything from picking a
+  file to the end of the transfer.
 - **`DocumentAccess`** reads and writes 64 kB at a time. The `file_selector`
   package reads the whole file into memory on Android, and cannot save.
 
@@ -103,6 +114,8 @@ not do what the app needs:
 | `encodeMouse` | The mouse wheel was reported as Shift and wheel |
 | `BufferText` | Empty cells disappeared from copied text, and words ended at the edge of the screen |
 | `DirectInput`, `encodeKey` | One-shot Ctrl and Alt, Swedish letters, text that is still being composed, and telling typed keys from a block of text |
+| `OutputGuard` | Some output made the package throw or hang, and rows were mixed up when the phone was turned after `clear` or a long output |
+| `TerminalSemantics`, `RecentOutput` | A screen reader found nothing, because the package only paints its text |
 | `TerminalGestures`, `TerminalOverlay` | Handles, automatic scrolling, selection of a line that wraps |
 
 Callbacks for the clipboard, links and window titles are left unset on purpose.

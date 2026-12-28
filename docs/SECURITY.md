@@ -9,7 +9,7 @@
 | Someone reads the phone's storage | Passwords, passphrases and private keys are encrypted with keys in the Android Keystore. Backups are turned off for the whole app |
 | Someone picks up an unlocked phone | App lock with fingerprint, face or screen lock |
 | A command runs by mistake | Pasted text, snippets and history end up in the editor, or in a review when they have several lines or control characters. Only Run sends them. In direct mode, a block of text that the keyboard inserts by itself counts as pasted |
-| A server sends harmful output | Requests to set the clipboard, open links or change titles are ignored |
+| A server sends harmful output | `OutputGuard` reads all output before the terminal does. Requests to set the clipboard, open links, or change titles or the size of the screen are thrown away, and so is what could stop or freeze the app |
 | A server sends harmful file names | Control characters and characters that change the direction of the text are shown as a sign. Names that hold a path are skipped, and are cleaned before they are suggested on the phone |
 | Another app presses Disconnect in the notification | The app always asks first |
 | Secrets in the history | Raw keys in direct mode are never recorded. Answers to password prompts and commands that look like they hold a secret are left out. History stays in memory from the start |
@@ -24,13 +24,17 @@ Android's own dialog, one at a time.
 ## Rules for the code
 
 - `HostKeyVerifier` is the only place that decides whether a host is trusted. It
-  returns true only when the user has said so.
+  returns true only when the user has said so. Two connections to the same host
+  are checked one after the other, so that the second is compared with what the
+  user approved for the first.
 - Host key algorithms have a fixed order in `SshConnector`. Otherwise an upgrade
   of the library could change which key a server shows, and make every known
   host look changed.
 - `dartssh2` has a fixed version. Every new version is read before it is used.
 - Errors are turned into `FailureKind`. Texts from libraries are not shown or
   logged.
+- When secure storage fails, the user is told. A secret that could not be deleted
+  keeps its row in the list, so that it can be deleted again.
 - A key file from the file picker is a copy in the app's cache.
   `readKeyFile` deletes it, also when the file could not be used.
 

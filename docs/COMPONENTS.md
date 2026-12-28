@@ -51,4 +51,6 @@ Look here before you build a new widget. If one nearly fits, extend it.
 
 - A widget that is pressed needs a name for screen readers.
 - A key or tool next to the editor must not take focus. The keyboard would close.
+- A form that saves shows that it is busy, ignores another tap, and leaves with
+  `context.closeRoute()`. A plain `pop` could close the screen below it.
 - Texts come from the `.arb` files, colors and sizes from the tokens.
