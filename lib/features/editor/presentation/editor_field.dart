@@ -12,6 +12,7 @@ import 'editor_input_formatter.dart';
 class EditorField extends StatelessWidget {
   const EditorField({
     required this.controller,
+    required this.undo,
     required this.focusNode,
     required this.onCharacter,
     required this.onRun,
@@ -25,6 +26,10 @@ class EditorField extends StatelessWidget {
   });
 
   final CommandEditorController controller;
+
+  /// Of this field only. Two fields that share one undo each other's work: the
+  /// small editor is still there behind the fullscreen one.
+  final UndoHistoryController undo;
   final FocusNode focusNode;
 
   /// See [EditorInputFormatter.onCharacter].
@@ -50,7 +55,7 @@ class EditorField extends StatelessWidget {
       },
       child: TextField(
         controller: controller.text,
-        undoController: controller.undo,
+        undoController: undo,
         focusNode: focusNode,
         minLines: minLines,
         maxLines: maxLines,

@@ -66,6 +66,7 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
   static const double _heightForKeys = 176;
 
   final _editorFocus = FocusNode(debugLabel: 'command editor');
+  final _editorUndo = UndoHistoryController();
   final _directFocus = FocusNode(debugLabel: 'direct input');
   final _composing = ValueNotifier('');
   late final _interaction = TerminalInteraction(widget.session);
@@ -97,6 +98,7 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
     _device.setKeepScreenOn(enabled: false).ignore();
     if (_isFullscreen) _showSystemBars(isVisible: true);
     _editorFocus.dispose();
+    _editorUndo.dispose();
     _directFocus.dispose();
     _composing.dispose();
     _interaction.dispose();
@@ -267,6 +269,7 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
         if (_isEditing)
           CommandEditor(
             controller: _session.editor,
+            undo: _editorUndo,
             focusNode: _editorFocus,
             canRun: _session.isConnected,
             enterRuns: settings.keyboard.enterRuns,
@@ -285,6 +288,7 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
         if (!isCramped)
           EditBar(
             session: _session,
+            undo: _editorUndo,
             isKeyboardVisible: isKeyboardVisible,
             onModeChanged: (mode) => _session.mode = mode,
             onCopyText: (text) => Clipboard.setData(ClipboardData(text: text)),

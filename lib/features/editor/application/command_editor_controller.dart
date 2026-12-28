@@ -14,7 +14,6 @@ class CommandEditorController extends ChangeNotifier {
   static const double defaultExpandedHeight = 140;
 
   final text = TextEditingController();
-  final undo = UndoHistoryController();
 
   EditorSize _size = EditorSize.compact;
   double _expandedHeight = defaultExpandedHeight;
@@ -176,7 +175,6 @@ class CommandEditorController extends ChangeNotifier {
   @override
   void dispose() {
     text.dispose();
-    undo.dispose();
     super.dispose();
   }
 }

@@ -15,6 +15,7 @@ import 'run_button.dart';
 class CommandEditor extends StatelessWidget {
   const CommandEditor({
     required this.controller,
+    required this.undo,
     required this.focusNode,
     required this.canRun,
     required this.enterRuns,
@@ -32,6 +33,7 @@ class CommandEditor extends StatelessWidget {
   static const _maxLines = 5;
 
   final CommandEditorController controller;
+  final UndoHistoryController undo;
   final FocusNode focusNode;
   final bool canRun;
   final bool enterRuns;
@@ -136,6 +138,7 @@ class CommandEditor extends StatelessWidget {
             key: const ValueKey('text'),
             child: EditorField(
               controller: controller,
+              undo: undo,
               focusNode: focusNode,
               onCharacter: onCharacter,
               onRun: onRun,

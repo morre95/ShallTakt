@@ -12,6 +12,7 @@ import 'input_mode_switch.dart';
 class EditBar extends StatelessWidget {
   const EditBar({
     required this.session,
+    required this.undo,
     required this.isKeyboardVisible,
     required this.onModeChanged,
     required this.onCopyText,
@@ -22,6 +23,9 @@ class EditBar extends StatelessWidget {
   });
 
   final TerminalSession session;
+
+  /// Of the editor this bar belongs to.
+  final UndoHistoryController undo;
   final bool isKeyboardVisible;
   final ValueChanged<InputMode> onModeChanged;
 
@@ -38,7 +42,7 @@ class EditBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final editor = session.editor;
     return ListenableBuilder(
-      listenable: Listenable.merge([session, editor, editor.undo]),
+      listenable: Listenable.merge([session, editor, undo]),
       builder: (context, _) {
         final l10n = AppLocalizations.of(context);
         final isEditing = session.mode == InputMode.editor;
@@ -123,21 +127,18 @@ class EditBar extends StatelessWidget {
     ),
   ];
 
-  List<Widget> _undoTools(AppLocalizations l10n) {
-    final undo = session.editor.undo;
-    return [
-      _tool(
-        Icons.undo_rounded,
-        l10n.actionUndo,
-        undo.value.canUndo ? undo.undo : null,
-      ),
-      _tool(
-        Icons.redo_rounded,
-        l10n.actionRedo,
-        undo.value.canRedo ? undo.redo : null,
-      ),
-    ];
-  }
+  List<Widget> _undoTools(AppLocalizations l10n) => [
+    _tool(
+      Icons.undo_rounded,
+      l10n.actionUndo,
+      undo.value.canUndo ? undo.undo : null,
+    ),
+    _tool(
+      Icons.redo_rounded,
+      l10n.actionRedo,
+      undo.value.canRedo ? undo.redo : null,
+    ),
+  ];
 
   Widget _tool(IconData icon, String label, VoidCallback? onPressed) =>
       ShellTaktIconButton(

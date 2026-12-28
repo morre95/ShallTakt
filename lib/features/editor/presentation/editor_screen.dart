@@ -52,6 +52,7 @@ class _EditorViewState extends ConsumerState<_EditorView> {
   static const double _crampedHeight = 420;
 
   final _focus = FocusNode(debugLabel: 'fullscreen editor');
+  final _undo = UndoHistoryController();
   late final _actions = TerminalActions(ref, widget.session);
 
   TerminalSession get _session => widget.session;
@@ -65,6 +66,7 @@ class _EditorViewState extends ConsumerState<_EditorView> {
   @override
   void dispose() {
     _focus.dispose();
+    _undo.dispose();
     super.dispose();
   }
 
@@ -119,6 +121,7 @@ class _EditorViewState extends ConsumerState<_EditorView> {
               ),
               EditBar(
                 session: _session,
+                undo: _undo,
                 isKeyboardVisible: isKeyboardVisible,
                 onModeChanged: _onModeChanged,
                 onCopyText: (text) =>
@@ -229,6 +232,7 @@ class _EditorViewState extends ConsumerState<_EditorView> {
             ),
             child: EditorField(
               controller: _session.editor,
+              undo: _undo,
               focusNode: _focus,
               enterRuns: enterRuns,
               onRun: _run,

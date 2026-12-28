@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shelltakt/app/router.dart';
+import 'package:shelltakt/core/navigation/routes.dart';
 import 'package:shelltakt/core/storage/tables.dart';
 import 'package:shelltakt/features/connections/domain/connection_profile_x.dart';
 import 'package:shelltakt/features/editor/presentation/editor_field.dart';
@@ -55,6 +57,27 @@ void main() {
       expect(connector.last.sent, 'uptime\r');
       expect(app.session.editor.text.text, isEmpty);
     });
+
+    for (final isFullscreen in [false, true]) {
+      final place = isFullscreen ? 'the whole screen' : 'the small editor';
+      testWidgets('undoes and redoes in $place', (tester) async {
+        final app = await openTerminal(tester);
+        await tester.enterText(editor(), 'one');
+        await app.settle();
+        if (isFullscreen) {
+          app.container
+              .read(routerProvider)
+              .push(Routes.terminalEditor(app.session.id));
+          await app.settle();
+        }
+        await tester.enterText(editor(), 'one two');
+        await app.settle();
+        await app.tapTooltip(app.l10n.actionUndo);
+        expect(app.session.editor.text.text, 'one');
+        await app.tapTooltip(app.l10n.actionRedo);
+        expect(app.session.editor.text.text, 'one two');
+      });
+    }
 
     testWidgets('a new line does not run anything', (tester) async {
       final app = await openTerminal(tester);
