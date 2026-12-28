@@ -17,7 +17,8 @@ and these documents are in English.
 **The two input modes.** They are the point of the app.
 
 - Editor mode sends nothing until the user presses Run, or a shortcut the user
-  has chosen. Enter gives a new line by default.
+  has chosen. Enter gives a new line by default. One exception: Tab may read
+  folders on the server over SFTP. The shell still gets nothing.
 - A command goes to the shell that is already open. Never open a new `exec` for
   it.
 - Direct mode sends keys as they are typed and never records them.

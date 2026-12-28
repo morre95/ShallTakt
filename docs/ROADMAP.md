@@ -33,6 +33,8 @@ connection, both input modes, terminal keys, debug APK.
 | --- | --- |
 | Editor, full screen, undo, drafts | Completed |
 | Selection, copying, paste review | Completed |
+| Tab in the editor completes files on the server and earlier commands | Completed |
+| The same with the shells and hardware keyboards of real users | Requires manual verification |
 | Text that the keyboard inserts by itself in direct mode is reviewed like a paste | Completed |
 | The same, tried with the clipboard of a real keyboard app | Requires manual verification |
 | A note when the last command does not seem to have finished | Completed |

@@ -677,6 +677,40 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det förra kommandot verkar inte vara klart. Det du kör nu kan hamna i det.';
 
   @override
+  String get editorCompleting => 'Läser mappen…';
+
+  @override
+  String get editorNoSuggestions => 'Inga förslag';
+
+  @override
+  String get editorFolderUnknown =>
+      'Skalet talar inte om vilken mapp det står i. Börja med / eller ~/.';
+
+  @override
+  String editorSuggestions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count förslag',
+      one: '1 förslag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editorTabsTitle => 'Skicka tabbarna?';
+
+  @override
+  String get editorTabsBody =>
+      'Det som väntar på servern kan ta dem för Tab-tangenten och komplettera ett ord innan du har sett det.';
+
+  @override
+  String get editorTabsKeep => 'Skicka som de är';
+
+  @override
+  String get editorTabsReplace => 'Byt mot blanksteg';
+
+  @override
   String get editorDraftReplaceTitle => 'Ersätta utkastet?';
 
   @override

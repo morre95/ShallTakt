@@ -16,6 +16,7 @@ class EditorField extends StatelessWidget {
     required this.focusNode,
     required this.onCharacter,
     required this.onRun,
+    required this.onTab,
     required this.onPaste,
     required this.enterRuns,
     this.minLines,
@@ -35,6 +36,7 @@ class EditorField extends StatelessWidget {
   /// See [EditorInputFormatter.onCharacter].
   final bool Function(String character) onCharacter;
   final VoidCallback onRun;
+  final VoidCallback onTab;
   final VoidCallback onPaste;
   final bool enterRuns;
   final int? minLines;
@@ -50,8 +52,7 @@ class EditorField extends StatelessWidget {
         const SingleActivator(LogicalKeyboardKey.enter, control: true): onRun,
         // Otherwise Tab moves to the Run button, and Enter then presses it.
         // Shift and Tab still leaves the editor.
-        const SingleActivator(LogicalKeyboardKey.tab): () =>
-            controller.insert('\t'),
+        const SingleActivator(LogicalKeyboardKey.tab): onTab,
       },
       child: TextField(
         controller: controller.text,
@@ -73,6 +74,7 @@ class EditorField extends StatelessWidget {
           EditorInputFormatter(
             onCharacter: onCharacter,
             onEnter: enterRuns ? onRun : null,
+            onTab: onTab,
           ),
         ],
         contextMenuBuilder: _buildContextMenu,

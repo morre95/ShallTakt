@@ -80,6 +80,14 @@ void main() {
       expect(encodeCommand('a\nb', bracketed: false), 'a\rb\r');
     });
 
+    test('never lets a tab complete what is before it', () {
+      expect(encodeCommand('ls da\t', bracketed: false), 'ls da\x16\t\r');
+      expect(
+        encodeCommand('ls da\t', bracketed: true),
+        '\x1b[200~ls da\t\x1b[201~\r',
+      );
+    });
+
     test('preserves spaces and Swedish characters', () {
       expect(encodeCommand('  echo  åäö ', bracketed: false), '  echo  åäö \r');
     });

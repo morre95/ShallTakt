@@ -9,8 +9,9 @@ Version 0.1.0. An early version: see [what has not been verified yet](docs/ROADM
 
 - **Two ways to type.** *Editor mode* lets you write, correct and paste a
   command, over several lines if you like. Nothing reaches the server until you
-  press Run. *Direct mode* sends every key straight to the shell, for `vim`,
-  `htop`, `less` and `tmux`.
+  press Run. Tab completes files on the server and commands you have run before.
+  *Direct mode* sends every key straight to the shell, for `vim`, `htop`, `less`
+  and `tmux`.
 - **Terminal keys** above your own keyboard: Esc, Ctrl, Alt, Tab, arrows and
   symbols. Tap Ctrl for the next key, hold it to lock. The rows can be changed.
 - **Real SSH** with password, private key, encrypted key and

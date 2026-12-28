@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../domain/completion.dart';
+
 /// How much room the editor takes on the terminal screen.
 enum EditorSize { compact, expanded }
 
@@ -12,6 +14,7 @@ class CommandEditorController extends ChangeNotifier {
 
   static const double minExpandedHeight = 96;
   static const double defaultExpandedHeight = 140;
+  static const _spaces = '    ';
 
   final text = TextEditingController();
 
@@ -69,6 +72,15 @@ class CommandEditorController extends ChangeNotifier {
     baseOffset: 0,
     extentOffset: text.text.length,
   );
+
+  /// Where Tab completes.
+  CompletionPoint get completionPoint => CompletionPoint(
+    before: _validSelection.textBefore(text.text),
+    after: _validSelection.textAfter(text.text),
+  );
+
+  /// Indents with spaces instead. The cursor ends up last.
+  void replaceTabs() => replaceAll(text.text.replaceAll('\t', _spaces));
 
   String get selectedText => _validSelection.textInside(text.text);
 

@@ -37,6 +37,7 @@ Look here before you build a new widget. If one nearly fits, extend it.
 | `CommandEditor` | `editor/presentation` | One line that grows to five, then scrolls |
 | `EditorField` | `editor/presentation` | The text field itself, shared with the full screen editor |
 | `RunButton` | `editor/presentation` | The only button that sends a draft |
+| `CompletionBar` | `editor/presentation` | What Tab found, over the end of the output. Takes no room when there is nothing to tell |
 | `EditBar`, `InputModeSwitch` | `editor/presentation` | Between the editor and the keys |
 | `KeyboardToolbar`, `TerminalKey` | `keyboard/presentation` | The rows of terminal keys |
 | `TerminalViewport` | `terminal/presentation` | Output, cursor, selection |

@@ -4,7 +4,11 @@ import 'package:flutter/services.dart';
 /// from the toolbar act on the next letter, and Enter run the command when the
 /// user has chosen that.
 class EditorInputFormatter extends TextInputFormatter {
-  EditorInputFormatter({required this.onCharacter, required this.onEnter});
+  EditorInputFormatter({
+    required this.onCharacter,
+    required this.onEnter,
+    required this.onTab,
+  });
 
   /// Returns true when the character was used for something else and must not
   /// be inserted.
@@ -12,6 +16,9 @@ class EditorInputFormatter extends TextInputFormatter {
 
   /// Null inserts a line break.
   final VoidCallback? onEnter;
+
+  /// Some keyboards write a tab instead of reporting the key.
+  final VoidCallback onTab;
 
   @override
   TextEditingValue formatEditUpdate(
@@ -25,6 +32,10 @@ class EditorInputFormatter extends TextInputFormatter {
       // Running clears the text, which must not happen while the field is
       // still handling this change.
       Future.microtask(onEnter!);
+      return oldValue;
+    }
+    if (inserted == '\t') {
+      Future.microtask(onTab);
       return oldValue;
     }
     return inserted.runes.length == 1 && onCharacter(inserted)

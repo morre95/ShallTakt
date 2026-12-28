@@ -21,6 +21,7 @@ class CommandEditor extends StatelessWidget {
     required this.enterRuns,
     required this.maxHeight,
     required this.onRun,
+    required this.onTab,
     required this.onCharacter,
     required this.onPaste,
     required this.onHistory,
@@ -42,6 +43,7 @@ class CommandEditor extends StatelessWidget {
   final double maxHeight;
 
   final VoidCallback onRun;
+  final VoidCallback onTab;
   final bool Function(String character) onCharacter;
   final VoidCallback onPaste;
   final VoidCallback onHistory;
@@ -142,6 +144,7 @@ class CommandEditor extends StatelessWidget {
               focusNode: focusNode,
               onCharacter: onCharacter,
               onRun: onRun,
+              onTab: onTab,
               onPaste: onPaste,
               enterRuns: enterRuns,
               minLines: isExpanded ? null : 1,

@@ -10,6 +10,7 @@ import '../../../design_system/app_theme.dart';
 import '../../../design_system/tokens/app_dimensions.dart';
 import '../../connections/domain/connection_profile_x.dart';
 import '../../editor/presentation/command_editor.dart';
+import '../../editor/presentation/completion_bar.dart';
 import '../../editor/presentation/edit_bar.dart';
 import '../../keyboard/presentation/keyboard_toolbar.dart';
 import '../../sessions/application/session_manager.dart';
@@ -126,6 +127,12 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
     );
   }
 
+  void _onTerminalTap() {
+    // Uncovers the end of the output.
+    _session.completer.dismiss();
+    _showKeyboard();
+  }
+
   void _toggleKeyboard(bool isVisible) => isVisible
       ? SystemChannels.textInput.invokeMethod<void>('TextInput.hide')
       : _showKeyboard();
@@ -178,22 +185,45 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
     final hasTerminal = _session.hasConnected;
     return Column(
       children: [
-        if (isHeaderVisible || !hasTerminal) _buildHeader(),
         Expanded(
-          child: hasTerminal
-              ? Stack(
-                  children: [
-                    Positioned.fill(child: _buildTerminal()),
-                    if (!isHeaderVisible)
-                      Positioned(right: 0, top: 0, child: _buildMenu()),
-                  ],
-                )
-              : ConnectingView(
-                  session: _session,
-                  onCancel: _abandon,
-                  onRetry: _session.connect,
-                  onEdit: _session.profile.isSaved ? _edit : null,
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  if (isHeaderVisible || !hasTerminal) _buildHeader(),
+                  Expanded(
+                    child: hasTerminal
+                        ? Stack(
+                            children: [
+                              Positioned.fill(child: _buildTerminal()),
+                              if (!isHeaderVisible)
+                                Positioned(
+                                  right: 0,
+                                  top: 0,
+                                  child: _buildMenu(),
+                                ),
+                            ],
+                          )
+                        : ConnectingView(
+                            session: _session,
+                            onCancel: _abandon,
+                            onRetry: _session.connect,
+                            onEdit: _session.profile.isSaved ? _edit : null,
+                          ),
+                  ),
+                ],
+              ),
+              // On top of the output, which would otherwise get another size
+              // each time. Large text can leave less than this of it.
+              if (hasTerminal && _isEditing)
+                Positioned.fill(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: CompletionBar(completer: _session.completer),
+                  ),
                 ),
+            ],
+          ),
         ),
         if (hasTerminal)
           ConstrainedBox(
@@ -245,7 +275,7 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
       interaction: _interaction,
       isInputActive: !_isEditing && _directFocus.hasFocus,
       composing: _composing,
-      onTap: _showKeyboard,
+      onTap: _onTerminalTap,
       onSendToEditor: (text) => insertIntoEditor(context, _session, text),
     ),
   );
@@ -275,6 +305,7 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
             enterRuns: settings.keyboard.enterRuns,
             maxHeight: height * 0.45,
             onRun: () => _actions.run(context),
+            onTab: _actions.complete,
             onCharacter: _actions.interceptCharacter,
             onPaste: () => _actions.paste(context),
             onHistory: _openHistory,

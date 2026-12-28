@@ -17,11 +17,15 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
 - Checks on GitHub for every pull request.
 - Screen readers find every line in the terminal, can scroll it, and read new
   output aloud.
+- Tab in the editor completes the names of files and folders on the server, and
+  commands that have been run before. When several fit, they are shown to tap on.
+  At the start of a line Tab still indents. Nothing is sent to the shell. Tab in
+  direct mode is unchanged.
 
 ### Fixed
 
-- Tab on a hardware keyboard writes a tab in the editor. It used to move to the
-  Run button, so that Enter ran a half-written command.
+- Tab on a hardware keyboard stays in the editor. It used to move to the Run
+  button, so that Enter ran a half-written command.
 - Keys no longer go straight to the shell in editor mode after Edit in the paste
   review, or after leaving the editor with Shift and Tab.
 - Two quick key presses in direct mode can no longer send a character twice, such
@@ -55,6 +59,8 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
   terminal, with what it prints.
 - Two connections to a new server at the same time can no longer replace the host
   key that was approved first without a warning.
+- A tab in a draft can no longer make the shell complete a word unseen when the
+  draft is run. The app asks first when the shell could do that.
 
 ## [0.1.0]
 

@@ -93,6 +93,34 @@ void main() {
     });
   });
 
+  group('reports the folder of the shell', () {
+    late List<String> reports;
+    setUp(() {
+      reports = [];
+      guard = OutputGuard(terminal, onFolder: reports.add);
+    });
+
+    test('however the sequence ends, and shows nothing of it', () {
+      expect(passed('a\x1b]7;file://h/srv\x07b'), 'ab');
+      expect(passed('a\x1b]7;file://h/tmp\x1b\\b'), 'ab');
+      expect(reports, ['file://h/srv', 'file://h/tmp']);
+    });
+
+    test('also when it is split, with letters of any kind', () {
+      '\x1b]7;file://h/å\x07'.split('').forEach(guard.write);
+      expect(reports, ['file://h/å']);
+    });
+
+    test('but nothing else, and nothing that was cut short', () {
+      guard
+        ..write('\x1b]0;7;title\x07\x1b]52;c;aGk=\x07\x1b]77;x\x07')
+        ..write('\x1b]7;file://h/srv\x18')
+        ..write('\x1bP7;file://h/srv\x1b\\')
+        ..write('\x1b]7;file://h/${'a' * 20000}\x07');
+      expect(reports, isEmpty);
+    });
+  });
+
   test('keeps numbers at a size that can be handled', () {
     expect(passed('\x1b[0X'), '\x1b[1X');
     expect(passed('\x1b[99999999999999999999A'), '\x1b[9999A');

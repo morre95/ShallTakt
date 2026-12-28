@@ -367,6 +367,21 @@
   "editorAppRunning": "A program is using the whole screen. The command goes to that program, not to the shell.",
   "editorPasswordPrompt": "This looks like a password prompt. The text is not saved in the history.",
   "editorBusy": "The last command does not seem to have finished. What you run now may go to it.",
+  "editorCompleting": "Reading the folder…",
+  "editorNoSuggestions": "No suggestions",
+  "editorFolderUnknown": "The shell does not say which folder it is in. Start with / or ~/.",
+  "editorSuggestions": "{count, plural, =1{1 suggestion} other{{count} suggestions}}",
+  "@editorSuggestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorTabsTitle": "Send the tabs?",
+  "editorTabsBody": "What is waiting on the server may take them for the Tab key, and complete a word before you have seen it.",
+  "editorTabsKeep": "Send as they are",
+  "editorTabsReplace": "Use spaces",
   "editorDraftReplaceTitle": "Replace the draft?",
   "editorDraftReplaceBody": "The editor already contains text.",
   "editorDraftReplace": "Replace",

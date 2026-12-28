@@ -74,22 +74,30 @@ class TerminalActions {
       case SpecialKey.delete:
         editor.deleteForward();
       case SpecialKey.tab:
-        editor.insert('\t');
+        unawaited(complete());
       default:
         return false;
     }
     return true;
   }
 
-  Future<void> _browseHistory({required bool older}) async {
+  /// Tab in the editor. What answers a password prompt is left alone.
+  Future<void> complete() async {
+    if (session.isAtPasswordPrompt) return;
+    await session.completer.complete(_history);
+  }
+
+  Future<void> _browseHistory({required bool older}) async =>
+      session.editor.browseHistory(await _history(), older: older);
+
+  /// Earlier commands on this connection, newest first.
+  Future<List<String>> _history() async {
     final profile = session.profile;
     final items = await _ref
         .read(commandHistoryProvider(profile.isSaved))
         .watch(profile.id)
         .first;
-    session.editor.browseHistory([
-      for (final item in items) item.command,
-    ], older: older);
+    return [for (final item in items) item.command];
   }
 
   /// Text typed in the editor while Ctrl or Alt is armed goes to the shell.
@@ -102,13 +110,40 @@ class TerminalActions {
 
   // Running
 
-  void run(BuildContext context) {
+  Future<void> run(BuildContext context) async {
     if (session.editor.isEmpty) return;
+    if (session.isConnected && session.mayCompleteTabs) {
+      final keepsTabs = await _askAboutTabs(context);
+      if (keepsTabs == null || !context.mounted) return;
+      if (!keepsTabs) session.editor.replaceTabs();
+    }
     if (session.runDraft()) {
       onInput?.call();
     } else {
       showMessage(context, AppLocalizations.of(context).editorRunDisconnected);
     }
+  }
+
+  /// Null when the user backs out.
+  Future<bool?> _askAboutTabs(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => ShellTaktDialog(
+        icon: Icons.keyboard_tab_rounded,
+        title: l10n.editorTabsTitle,
+        body: l10n.editorTabsBody,
+        secondary: ShellTaktButton(
+          label: l10n.editorTabsKeep,
+          variant: ButtonVariant.secondary,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+        primary: ShellTaktButton(
+          label: l10n.editorTabsReplace,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+      ),
+    );
   }
 
   // Clipboard. It is only read when the user asks to paste.

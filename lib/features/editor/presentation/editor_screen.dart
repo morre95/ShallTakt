@@ -17,6 +17,7 @@ import '../../sessions/application/session_manager.dart';
 import '../../sessions/application/terminal_session.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../terminal/presentation/terminal_actions.dart';
+import 'completion_bar.dart';
 import 'edit_bar.dart';
 import 'editor_field.dart';
 import 'line_numbers.dart';
@@ -70,10 +71,10 @@ class _EditorViewState extends ConsumerState<_EditorView> {
     super.dispose();
   }
 
-  void _run() {
-    _actions.run(context);
+  Future<void> _run() async {
+    await _actions.run(context);
     // A draft that was sent is gone, so there is nothing left to edit here.
-    if (_session.editor.isEmpty) Navigator.pop(context);
+    if (mounted && _session.editor.isEmpty) Navigator.pop(context);
   }
 
   Future<void> _openHistory() async {
@@ -110,7 +111,22 @@ class _EditorViewState extends ConsumerState<_EditorView> {
       body: SafeArea(
         child: Column(
           children: [
-            Expanded(child: _buildText(settings.enterRuns)),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Column(
+                  children: [
+                    Expanded(child: _buildText(settings.enterRuns)),
+                    // Goes before the text when there is not room for both.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight,
+                      ),
+                      child: CompletionBar(completer: _session.completer),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             if (!isCramped) ...[
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.s8),
@@ -236,6 +252,7 @@ class _EditorViewState extends ConsumerState<_EditorView> {
               focusNode: _focus,
               enterRuns: enterRuns,
               onRun: _run,
+              onTab: _actions.complete,
               onCharacter: _actions.interceptCharacter,
               onPaste: () => _actions.paste(context),
             ),
