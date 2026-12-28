@@ -75,12 +75,16 @@ class SessionService : Service() {
             .build()
     }
 
+    /**
+     * Returns to the activity that has the sessions, also from the system's file
+     * picker on top of it. Without CLEAR_TOP that would start a second activity.
+     */
     private fun openApp(action: String?): PendingIntent = PendingIntent.getActivity(
         this,
         0,
         Intent(this, MainActivity::class.java)
             .setAction(action)
-            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         PendingIntent.FLAG_IMMUTABLE,
     )
 
