@@ -9,8 +9,9 @@
 | Someone reads the phone's storage | Passwords, passphrases and private keys are encrypted with keys in the Android Keystore. Backups are turned off for the whole app |
 | Someone picks up an unlocked phone | App lock with fingerprint, face or screen lock |
 | A command runs by mistake | Pasted text, snippets and history end up in the editor, or in a review when they have several lines or control characters. Only Run sends them. In direct mode, a block of text that the keyboard inserts by itself counts as pasted |
-| A server sends harmful output | `OutputGuard` reads all output before the terminal does. Requests to set the clipboard, open links, or change titles or the size of the screen are thrown away, and so is what could stop or freeze the app |
-| A server sends harmful file names | Control characters and characters that change the direction of the text are shown as a sign. Names that hold a path are skipped, and are cleaned before they are suggested on the phone |
+| Tab completes something you have not seen | In the editor the app completes the draft itself, and the shell gets nothing before Run. Tabs that are left in a draft are sent so that the shell takes them as text. When it may not, the app asks first |
+| A server sends harmful output | `OutputGuard` reads all output before the terminal does. Requests to set the clipboard, open links, or change titles or the size of the screen are thrown away, and so is what could stop or freeze the app. The one thing that is read is the shell's report of its folder. It only decides where Tab looks for names |
+| A server sends harmful file names | Control characters and characters that change the direction of the text are shown as a sign. Names that hold a path are skipped, and are cleaned before they are suggested on the phone. Tab quotes names for the shell and leaves out those with such characters, so that a name cannot add a command to the draft |
 | Another app presses Disconnect in the notification | The app always asks first |
 | Secrets in the history | Raw keys in direct mode are never recorded. Answers to password prompts and commands that look like they hold a secret are left out. History stays in memory from the start |
 | Another app sees the screen | Hide from screenshots, in Settings |

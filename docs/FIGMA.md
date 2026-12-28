@@ -50,9 +50,10 @@ and press Present. It has five starting points:
 | Keyboard 31–36 | `10:2885` `10:3110` `10:3308` `10:3729` `10:3841` `10:3929` |
 | Sessions 37–39 | `11:75` `11:327` `11:328` |
 | Settings 40–47 | `11:544` `11:691` `11:819` `11:955` `11:1082` `11:1204` `11:1249` `11:1299` |
-| Dialogs D1–D5 | `11:1301` `11:1384` `11:1434` `11:1481` `22:1535` |
+| Dialogs D1–D6 | `11:1301` `11:1384` `11:1434` `11:1481` `22:1535` `28:2675` |
 | Files 48–51 | `22:702` `22:795` `22:937` `22:1034` |
 | Terminal 52–53 | command still running `23:3016`, waiting for the network `23:3026` |
+| Editor 54 | suggestions from Tab `28:1953` |
 | 360 × 800 | editor `16:5098`, direct `16:5289`, connections `16:5463` |
 | 412 × 915 | editor `16:5516`, direct `16:5707`, connections `16:5881` |
 | Landscape 844 × 390 | `16:5934` |
@@ -85,6 +86,7 @@ and press Present. It has five starting points:
 | Terminal/Cursor | `6:171` | `TerminalCursor` |
 | Terminal/Selection Handle, Context Menu, Scroll To Bottom | `6:176` `6:193` `6:197` | `TerminalOverlay`, `TerminalViewport` |
 | Command Editor | `6:351` | `CommandEditor` |
+| Completion Bar, Completion Chip | `28:698` `28:682` | `CompletionBar` |
 | Run Button | `6:262` | `RunButton` |
 | Input Mode Switch | `6:245` | `InputModeSwitch` |
 | Edit Bar | `6:479` | `EditBar` |

@@ -74,6 +74,22 @@ while the file picker is open, a password that the server asks for with a questi
 and that was saved, two taps on Save, and turning the phone after `clear` and 6000
 lines. What a screen reader is given was read with `uiautomator`, not heard.
 
+Tab in the editor came after that, the same day. It was checked on Linux with
+Flutter 3.50.3, not on a device:
+
+| Check | Result |
+| --- | --- |
+| `flutter analyze` | Only that this newer Flutter wants another package for Material, in every file that uses it |
+| `flutter test` | 498 passed |
+| `tool/ssh_check.sh`, now also completing with names from the server | 68 passed |
+| `flutter build apk --debug` | Fails before and after the change: Flutter 3.50 wants Gradle 9.3.1 and the project has 9.1.0. Built in a copy with `--android-skip-build-dependency-validation` |
+
+By hand: bash 5.3 read 156 quoted names back unchanged, and tabs in a command were
+sent to bash and to BusyBox with bracketed paste off. BusyBox completes them even
+after Ctrl+V, which is why the app asks. The suggestions and the question were looked
+at in pictures at 360 × 800, in landscape and with double text size, with the keyboard
+open.
+
 `OutputGuard` was compared with the terminal package alone on what bash, less, tmux,
 Neovim, top and btop print. The screens were identical.
 
@@ -85,9 +101,10 @@ connection with automatic reconnect, and the app lock with a PIN.
 ## What has not been tested
 
 Physical phones, Android versions other than 16, text from the clipboard of a
-keyboard app, cloud storage in the file picker, password login against OpenSSH,
-tmux, IPv6, fingerprint and face, TalkBack, sessions that last for hours,
-and iOS. [ROADMAP](ROADMAP.md) keeps track of them.
+keyboard app, cloud storage in the file picker, password login against OpenSSH, Tab
+in the editor on a device and with zsh, fish and ksh, tmux, IPv6, fingerprint and
+face, TalkBack, sessions that last for hours, and iOS. [ROADMAP](ROADMAP.md) keeps
+track of them.
 
 ## To check by hand before a release
 
@@ -96,5 +113,7 @@ and iOS. [ROADMAP](ROADMAP.md) keeps track of them.
 3. Turn Wi-Fi off and on with a session open.
 4. Paste several lines from the keyboard's own clipboard in direct mode. The review
    must open.
-5. Leave the app in the background for an hour with the notification on.
-6. Go through connecting and running a command with TalkBack.
+5. Press Tab in the editor after part of a path, with a system keyboard and a
+   hardware keyboard. Then do the same in direct mode, where the shell completes.
+6. Leave the app in the background for an hour with the notification on.
+7. Go through connecting and running a command with TalkBack.

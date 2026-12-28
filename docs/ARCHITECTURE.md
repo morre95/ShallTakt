@@ -45,8 +45,43 @@ screen <── TerminalViewport <── Terminal <──┘ <── output
 - **`PromptTracker`** (`features/sessions/domain`) guesses whether the last
   command has finished, by comparing how the line ends now with how it ended the
   times the user ran something. It is a guess, so it only shows a note.
+- **`DraftCompleter`** (`features/editor/application`) is what Tab does in the
+  editor. See [Completing the draft](#completing-the-draft).
 - **`ConnectionInteractor`** is how a connection asks the user something, such
   as whether to trust a host. The SSH code never shows a dialog itself.
+
+## Completing the draft
+
+```
+Tab ──> DraftCompleter ──> CommandWord: what is the word at the cursor?
+              │                 │
+              │                 └──> RemoteFiles: what is in that folder?
+              └──> Completion ──> the draft, and CompletionBar
+```
+
+Tab never asks the shell, because the shell must get nothing before Run.
+
+- **`CommandWord`** reads the draft the way a shell does, with quotes and
+  backslashes. A word with a variable or a pattern is left alone, since only the
+  shell knows what it stands for.
+- **`Completion`** puts only what every match agrees on in the draft, quoted like
+  the word. The rest is offered in `CompletionBar`. Earlier commands are written
+  out only when no file fits.
+- **`ShellFolder`** (`features/sessions/domain`) knows the folder of the shell, for
+  paths that start with neither `/` nor `~/`. It listens to OSC 7, which some
+  shells send with every prompt, and forgets the folder as soon as something is
+  run. Without a report the app says so instead of guessing.
+- **`FilesLink`** opens SFTP the first time it is needed. `FilesController` uses it
+  too.
+
+The names are always those of the server that the app is connected to. After `ssh`
+to another computer in the shell, a path that starts with `/` or `~/` is still
+looked up on the first one.
+
+A tab that is left in a draft must not make the shell complete anything either.
+Bracketed paste takes care of that. Without it, `encodeCommand` sends Ctrl+V before
+each tab, but BusyBox and some others do not know it, so
+`TerminalActions.run` asks first.
 
 ## Connecting
 
