@@ -40,6 +40,9 @@ screen <── TerminalViewport <── Terminal <──┘ <── output
   border to the network. There are three connectors: `SshConnector`,
   `DemoConnector` and the fake one in the tests. The screens cannot tell them
   apart.
+- **`PromptTracker`** (`features/sessions/domain`) guesses whether the last
+  command has finished, by comparing how the line ends now with how it ended when
+  the user ran something. It is a guess, so it only shows a note.
 - **`ConnectionInteractor`** is how a connection asks the user something, such
   as whether to trust a host. The SSH code never shows a dialog itself.
 
@@ -58,6 +61,36 @@ The timeout stands still while the user reads a question. Every error becomes a
 sensitive can reach the screen or a log. Only failures that may pass by
 themselves lead to a reconnect.
 
+## Staying connected
+
+A ping goes out at the interval the user has set. The connection is lost when no
+answer comes and nothing else has arrived either. The second part matters:
+`WatchedSocket` measures the silence, because on a slow network the answer can
+wait behind megabytes of a file.
+
+`TerminalSession.recover` checks at once when the app is shown again or the phone
+gets another network. While there is no network, a session waits and uses up no
+attempts.
+
+## Files
+
+```
+FilesScreen ──> FilesController ──> RemoteFiles ──> server
+                      │
+                      └──> DocumentAccess ──> the phone's file picker
+```
+
+- **`RemoteFiles`** (`features/ssh/domain`) is the border, like `ShellTransport`.
+  `SftpFiles` uses SFTP over the connection that is already open, so there is no
+  second login. `DemoFiles` keeps everything in memory.
+- **`FilesController`** owns a transfer. It outlives the screen until the transfer
+  is done.
+- **An upload** goes to a hidden file next to the target, which takes the target's
+  place when everything has arrived. A transfer that breaks leaves the old file as
+  it was.
+- **`DocumentAccess`** reads and writes 64 kB at a time. The `file_selector`
+  package reads the whole file into memory on Android, and cannot save.
+
 ## The terminal
 
 [xterm](https://pub.dev/packages/xterm) emulates the terminal and paints text
@@ -69,7 +102,7 @@ not do what the app needs:
 | `TerminalCursor` | Bar and underline were painted on the wrong row, a block hid its character, and nothing blinked |
 | `encodeMouse` | The mouse wheel was reported as Shift and wheel |
 | `BufferText` | Empty cells disappeared from copied text, and words ended at the edge of the screen |
-| `DirectInput`, `encodeKey` | One-shot Ctrl and Alt, Swedish letters, text that is still being composed |
+| `DirectInput`, `encodeKey` | One-shot Ctrl and Alt, Swedish letters, text that is still being composed, and telling typed keys from a block of text |
 | `TerminalGestures`, `TerminalOverlay` | Handles, automatic scrolling, selection of a line that wraps |
 
 Callbacks for the clipboard, links and window titles are left unset on purpose.
@@ -86,11 +119,21 @@ See [SECURITY](SECURITY.md).
 
 ## Android
 
-`MainActivity` answers on one channel, `app.shelltakt.mobile/device`: keep the
-screen on, block screenshots, and start or stop `SessionService`. The service
-only shows the notification that lets Android keep the process alive. The
-connections stay in Dart. The back button on the first screen puts the app in
-the background instead of closing it, so that sessions survive.
+`MainActivity` has two channels:
+
+| Channel | From Dart | To Dart |
+| --- | --- | --- |
+| `app.shelltakt.mobile/device` | Keep the screen on, block screenshots, start or stop `SessionService` | The network came or went (`NetworkMonitor`), Disconnect was pressed in the notification |
+| `app.shelltakt.mobile/documents` | Pick, create, read and write a file (`Documents`) | |
+
+`SessionService` only shows the notification that lets Android keep the process
+alive. The connections stay in Dart. It runs when the user has asked for it, also
+while a session reconnects, and always while a file is picked or transferred
+(`BackgroundWork`). Without it Android closes the connections a few seconds after
+another app, or its own file picker, has covered this one.
+
+The back button on the first screen puts the app in the background instead of
+closing it, so that sessions survive.
 
 ## Packages
 

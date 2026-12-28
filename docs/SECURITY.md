@@ -8,14 +8,18 @@
 | A server's key has changed | The connection stops. Both fingerprints are shown, and replacing the key takes two separate steps |
 | Someone reads the phone's storage | Passwords, passphrases and private keys are encrypted with keys in the Android Keystore. Backups are turned off for the whole app |
 | Someone picks up an unlocked phone | App lock with fingerprint, face or screen lock |
-| A command runs by mistake | Pasted text, snippets and history end up in the editor, or in a review when they have several lines or control characters. Only Run sends them |
+| A command runs by mistake | Pasted text, snippets and history end up in the editor, or in a review when they have several lines or control characters. Only Run sends them. In direct mode, a block of text that the keyboard inserts by itself counts as pasted |
 | A server sends harmful output | Requests to set the clipboard, open links or change titles are ignored |
+| A server sends harmful file names | Control characters and characters that change the direction of the text are shown as a sign. Names that hold a path are skipped, and are cleaned before they are suggested on the phone |
+| Another app presses Disconnect in the notification | The app always asks first |
 | Secrets in the history | Raw keys in direct mode are never recorded. Answers to password prompts and commands that look like they hold a secret are left out. History stays in memory from the start |
 | Another app sees the screen | Hide from screenshots, in Settings |
 
 The app has no server of its own, no analytics and no log of what you do. It
-asks for these permissions: network, biometrics, notifications, and foreground
-service for keeping sessions alive.
+asks for these permissions: network, whether there is a network, biometrics,
+notifications, and foreground service for keeping sessions alive. It has no
+permission to read the phone's files. It only reaches those that you pick in
+Android's own dialog, one at a time.
 
 ## Rules for the code
 

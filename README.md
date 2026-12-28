@@ -16,8 +16,11 @@ Version 0.1.0. An early version: see [what has not been verified yet](docs/ROADM
 - **Real SSH** with password, private key, encrypted key and
   keyboard-interactive login. The host key is shown on the first connection and
   a changed key stops the connection.
-- **Several sessions**, automatic reconnect that never repeats a command, and an
-  optional notification that keeps sessions alive in the background.
+- **Several sessions** with names of your own, automatic reconnect that never
+  repeats a command, and an optional notification that keeps sessions alive in
+  the background.
+- **Files on the server** over the same connection: browse, download, upload,
+  rename and delete.
 - **Command history and snippets.** History stays in memory unless you choose to
   save it.
 - **A demo connection** that needs no server and runs nothing on your phone.

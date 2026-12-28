@@ -33,6 +33,9 @@ connection, both input modes, terminal keys, debug APK.
 | --- | --- |
 | Editor, full screen, undo, drafts | Completed |
 | Selection, copying, paste review | Completed |
+| Text that the keyboard inserts by itself in direct mode is reviewed like a paste | Completed |
+| The same, tried with the clipboard of a real keyboard app | Requires manual verification |
+| A note when the last command does not seem to have finished | Completed |
 | History, snippets, private sessions | Completed |
 | `vim`, `nano`, `htop`, `less` in daily use | Requires manual verification |
 
@@ -41,7 +44,9 @@ connection, both input modes, terminal keys, debug APK.
 | Part | Status |
 | --- | --- |
 | Several sessions, switching, automatic reconnect | Completed |
-| Background service and its notification | Completed |
+| Own names for sessions | Completed |
+| Background service and its notification, with a button that disconnects | Completed |
+| Reconnect at once when the phone gets another network, and wait while it has none | Completed |
 | Sessions that stay up for hours, in doze and on a changing network | Requires manual verification |
 
 ## 0.5.0 Customization
@@ -64,6 +69,24 @@ connection, both input modes, terminal keys, debug APK.
 | Android versions other than 16. The app allows 7 and later | Requires manual verification |
 | Speed with very large output | Planned |
 
+Known faults, in the order they should be corrected:
+
+1. A saved connection that has been edited is not used by Try again.
+2. A double tap on Save can leave an empty screen.
+3. Undo does nothing in the full screen editor.
+4. Errors from the storage are not shown. A key can be left behind, and a login
+   stops if the password could not be saved.
+5. Screen readers cannot read the output of the terminal.
+
+## 0.7.0 Files: In progress
+
+| Part | Status |
+| --- | --- |
+| Browse, details, new folder, rename, delete | Completed |
+| Download and upload with progress and cancel | Completed |
+| Editing a remote file in the app | Planned |
+| Files from cloud storage in Android's file picker | Requires manual verification |
+
 ## 1.0.0 Release
 
 | Part | Status |
@@ -72,4 +95,20 @@ connection, both input modes, terminal keys, debug APK.
 | Store listing and privacy policy | Planned |
 | Independent security review | Planned |
 | iOS. The project exists but has never been built, and `Info.plist` lacks the text that Face ID requires | Blocked: needs a Mac |
-| Automatic checks of every change on GitHub | Requires manual verification |
+| Automatic checks of every pull request on GitHub | Completed |
+
+## After 1.0
+
+In this order. None of it goes before the parts above.
+
+1. Import and export of connections, without secrets, and encrypted backups made
+   with an established library.
+2. SSH tunnels.
+3. Key rows for each server, and own terminal colors.
+4. Shortcuts for Bluetooth keyboards, layouts for tablets, two terminals side by
+   side.
+5. Processor, memory and disk of a server, and shortcuts for Docker. Both run
+   commands on the server, so the user has to turn them on.
+6. Computers. iOS is listed above.
+7. Help from an AI model. Off until the user turns it on. Nothing may be sent
+   without the user seeing it first, and no suggestion may run by itself.

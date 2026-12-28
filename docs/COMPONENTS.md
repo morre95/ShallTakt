@@ -25,9 +25,10 @@ Look here before you build a new widget. If one nearly fits, extend it.
 | `ContentWidth` | Keeps lines short on wide screens |
 | `ShellTaktDialog` | Own dialogs |
 | `confirmAction` | "Are you sure?" |
+| `askForName` | A new name for something, or a name for something new |
 | `showShellTaktSheet` | A sheet from the bottom |
 | `pickOption` | Choosing one of a few values |
-| `showMessage` | A short message at the bottom |
+| `showMessage` | A short message at the bottom. Call it on the `ScaffoldMessengerState` when the screen may be gone by then |
 
 ## In the features
 
@@ -44,6 +45,7 @@ Look here before you build a new widget. If one nearly fits, extend it.
 | `ConnectionCard`, `StatusBadge` | `connections/presentation` | |
 | `SessionCard` | `sessions/presentation` | |
 | `SnippetCard` | `snippets/presentation` | |
+| `FileTile`, `TransferBar` | `files/presentation` | |
 
 ## Rules
 

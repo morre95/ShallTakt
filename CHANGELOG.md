@@ -6,6 +6,13 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
 
 ### Added
 
+- Files on the server over the open connection: browse, details, download,
+  upload, new folder, rename and delete, with progress and cancel.
+- Own names for sessions.
+- Disconnect in the notification. The app always asks first.
+- A note when the last command does not seem to have finished.
+- A session waits while the phone has no network, and reconnects as soon as it
+  has one again.
 - Tests that sign in with a password and with a one-time code.
 - Checks on GitHub for every pull request.
 
@@ -15,11 +22,20 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
   Run button, so that Enter ran a half-written command.
 - Keys no longer go straight to the shell in editor mode after Edit in the paste
   review, or after leaving the editor with Shift and Tab.
+- Two quick key presses in direct mode can no longer send a character twice, such
+  as `rrm` for `rm`.
+- The notification stays while a session reconnects. Android could end the app
+  before it was done.
+- A slow network that is busy with a lot of data is no longer taken for a lost
+  connection.
+- In landscape with the keyboard open, dialogs keep the field in view.
 
 ### Security
 
 - Answers to password prompts that wrap to several rows, or that hold an address
   with a colon, are no longer recorded in the history.
+- Text that the keyboard inserts by itself in direct mode, such as from its own
+  clipboard, is reviewed like any other paste when it has several lines.
 
 ## [0.1.0]
 

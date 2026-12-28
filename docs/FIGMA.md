@@ -25,6 +25,7 @@ colon: `…/43nMfoTNwNday0C9ju5MP1?node-id=8-194`.
 | 10 Dialogs | `2:11` |
 | 11 Prototype | `2:12` |
 | 12 Developer Handoff | `2:13` |
+| 13 Files | `22:700` |
 
 ## Prototype
 
@@ -49,7 +50,9 @@ and press Present. It has five starting points:
 | Keyboard 31–36 | `10:2885` `10:3110` `10:3308` `10:3729` `10:3841` `10:3929` |
 | Sessions 37–39 | `11:75` `11:327` `11:328` |
 | Settings 40–47 | `11:544` `11:691` `11:819` `11:955` `11:1082` `11:1204` `11:1249` `11:1299` |
-| Dialogs D1–D4 | `11:1301` `11:1384` `11:1434` `11:1481` |
+| Dialogs D1–D5 | `11:1301` `11:1384` `11:1434` `11:1481` `22:1535` |
+| Files 48–51 | `22:702` `22:795` `22:937` `22:1034` |
+| Terminal 52–53 | command still running `23:3016`, waiting for the network `23:3026` |
 | 360 × 800 | editor `16:5098`, direct `16:5289`, connections `16:5463` |
 | 412 × 915 | editor `16:5516`, direct `16:5707`, connections `16:5881` |
 | Landscape 844 × 390 | `16:5934` |
@@ -69,6 +72,8 @@ and press Present. It has five starting points:
 | Connection Card | `5:184` | `ConnectionCard` |
 | Session Card | `5:327` | `SessionCard` |
 | Snippet Card | `6:213` | `SnippetCard` |
+| File Row | `22:689` | `FileTile` |
+| Transfer Bar | `22:690` | `TransferBar` |
 | History Item | `6:204` | `HistoryScreen` |
 | Host Key Fingerprint | `5:333` | `CodeBox` |
 | Banner | `5:360` | `InlineBanner` |
@@ -99,4 +104,6 @@ and press Present. It has five starting points:
 - **Landscape with the keyboard open** has no picture. It is described in the
   handoff page, under "Beteenden som inte syns i bild".
 - **On narrow screens** the run button says "Kör" instead of "Kör kommando".
+- **While it reconnects** the design has Avbryt in the banner. In the app it is
+  Disconnect in the menu.
 - Some icons differ between Figma's set and the Material icons in the app.

@@ -22,7 +22,8 @@ root and removes everything when it is done. No test ever connects to another
 computer.
 
 - **OpenSSH** accepts only keys made for that run, and runs a small fixed script
-  instead of a login shell.
+  instead of a login shell. SFTP goes to OpenSSH's own `sftp-server`, in a folder
+  that is removed afterwards.
 - **`tool/ssh_login_server.py`**, built on AsyncSSH, takes a password, or a key
   and then a one-time code. OpenSSH cannot check those without root.
 
@@ -52,17 +53,31 @@ Version 0.1.0, 27 December 2026, on Linux with Flutter 3.44.1:
 | Integration tests on an Android 16 emulator, demo and storage | 2 passed |
 | Integration test on the same emulator against the local server | 1 passed |
 
-Since then, 28 December 2026: `flutter test` 263 passed, and `tool/ssh_check.sh`
-36 passed, now also with passwords and one-time codes.
+Since then, 28 December 2026, not yet in a version:
 
-By hand on the same emulator, against the local server: importing a key with a
+| Check | Result |
+| --- | --- |
+| `flutter analyze` | No issues |
+| `flutter test` | 337 passed |
+| `tool/ssh_check.sh`, now also passwords, one-time codes and files | 58 passed |
+| Integration tests on an Android 16 emulator: demo, several sessions, storage | 3 passed |
+| Integration tests on the same emulator against the local server: commands, an interruption, files | 3 passed |
+
+By hand on that emulator: downloading 315 MB with the app in the background and
+comparing checksums, cancelling, uploading, replacing a file, 16 seconds in the
+file picker with a session open, Disconnect in the notification, airplane mode and
+the change from mobile data to Wi-Fi, typing with Gboard in direct mode, and the
+files screens at 360 × 800, in landscape and with double text size.
+
+By hand for 0.1.0, against the local server: importing a key with a
 passphrase through the file picker, Test connection, both input modes with Gboard,
 rotation, the back button, the background service with its notification, a dropped
 connection with automatic reconnect, and the app lock with a PIN.
 
 ## What has not been tested
 
-Physical phones, Android versions other than 16, password login against OpenSSH,
+Physical phones, Android versions other than 16, text from the clipboard of a
+keyboard app, cloud storage in the file picker, password login against OpenSSH,
 tmux, IPv6, fingerprint and face, TalkBack, sessions that last for hours,
 and iOS. [ROADMAP](ROADMAP.md) keeps track of them.
 
@@ -71,5 +86,7 @@ and iOS. [ROADMAP](ROADMAP.md) keeps track of them.
 1. Sign in with a password on a server of your own.
 2. Open `vim`, `htop`, `nano` and `less` in direct mode. Resize by rotating.
 3. Turn Wi-Fi off and on with a session open.
-4. Leave the app in the background for an hour with the notification on.
-5. Go through connecting and running a command with TalkBack.
+4. Paste several lines from the keyboard's own clipboard in direct mode. The review
+   must open.
+5. Leave the app in the background for an hour with the notification on.
+6. Go through connecting and running a command with TalkBack.
