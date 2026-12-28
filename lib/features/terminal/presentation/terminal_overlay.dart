@@ -10,6 +10,7 @@ import '../../../design_system/tokens/app_typography.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'terminal_cursor.dart';
 import 'terminal_interaction.dart';
+import 'terminal_semantics.dart';
 
 /// An entry in the menu above a selection.
 typedef SelectionAction = ({IconData icon, String label, VoidCallback onTap});
@@ -54,6 +55,8 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
   void initState() {
     super.initState();
     _changes.addListener(_scheduleUpdate);
+    // A screen reader can be turned on while the terminal is open.
+    SemanticsBinding.instance.addSemanticsEnabledListener(_scheduleUpdate);
     _scheduleUpdate();
   }
 
@@ -66,6 +69,7 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
   @override
   void dispose() {
     _changes.removeListener(_scheduleUpdate);
+    SemanticsBinding.instance.removeSemanticsEnabledListener(_scheduleUpdate);
     super.dispose();
   }
 
@@ -105,7 +109,10 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
       final range = isReady ? _interaction.selection : null;
       return Stack(
         children: [
-          if (SemanticsBinding.instance.semanticsEnabled) _buildSemantics(),
+          if (SemanticsBinding.instance.semanticsEnabled)
+            Positioned.fill(
+              child: TerminalSemantics(interaction: _interaction),
+            ),
           if (range != null) ..._buildSelection(range, constraints.biggest),
           if (isReady && range == null && !_interaction.isAtBottom)
             Positioned(
@@ -120,18 +127,6 @@ class _TerminalOverlayState extends State<TerminalOverlay> {
       );
     },
   );
-
-  Widget _buildSemantics() {
-    final l10n = AppLocalizations.of(context);
-    final session = _interaction.session;
-    return Positioned.fill(
-      child: Semantics(
-        label: l10n.terminalLabel(session.label),
-        value: session.lastLine,
-        child: const SizedBox.expand(),
-      ),
-    );
-  }
 
   List<Widget> _buildSelection(BufferRange range, Size size) {
     final l10n = AppLocalizations.of(context);

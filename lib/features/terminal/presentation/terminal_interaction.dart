@@ -1,8 +1,13 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 import 'package:xterm/xterm.dart';
 
 import '../../sessions/application/terminal_session.dart';
 import '../domain/buffer_text.dart';
+
+/// A line of text and where it is, relative to the view.
+typedef VisibleLine = ({String text, Rect area});
 
 /// Connects positions on the screen with cells in the terminal, and owns
 /// scrolling and selection. The only place that reaches into xterm's view.
@@ -33,7 +38,41 @@ class TerminalInteraction {
   Offset get cursorPosition =>
       viewKey.currentState!.renderTerminal.cursorOffset;
 
+  /// The lines that are shown and have content. Rows that the terminal wrapped
+  /// belong together.
+  List<VisibleLine> get visibleLines {
+    final render = viewKey.currentState!.renderTerminal;
+    final lastRow = min(
+      render.getCellOffset(render.size.bottomLeft(Offset.zero)).y,
+      _buffer.height - 1,
+    );
+    final lines = <VisibleLine>[];
+    var row = render.getCellOffset(Offset.zero).y;
+    while (row <= lastRow) {
+      final first = row++;
+      while (row <= lastRow && _buffer.lines[row].isWrapped) {
+        row++;
+      }
+      final text = _buffer.textIn(
+        BufferRangeLine(
+          CellOffset(0, first),
+          CellOffset(_buffer.viewWidth, row - 1),
+        ),
+      );
+      if (text.trim().isEmpty) continue;
+      final top = positionOf(CellOffset(0, first));
+      final height = (row - first) * cellSize.height;
+      lines.add((
+        text: text.trim(),
+        area: top & Size(render.size.width, height),
+      ));
+    }
+    return lines;
+  }
+
   // Scrolling
+
+  bool get isAtTop => !scroll.hasClients || scroll.position.pixels <= 0;
 
   bool get isAtBottom =>
       !scroll.hasClients ||
@@ -41,6 +80,12 @@ class TerminalInteraction {
 
   void scrollToBottom() {
     if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
+  }
+
+  /// Keeps one row of what was shown.
+  void scrollByPages(int count) {
+    final view = viewKey.currentState!.renderTerminal.size.height;
+    scrollBy(count * max(view - cellSize.height, cellSize.height));
   }
 
   /// Scrolls by [delta] pixels. False when there is nothing more to show.

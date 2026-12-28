@@ -33,6 +33,7 @@ const testFiles = [
   'test/terminal/key_encoder_test.dart',
   'test/terminal/mouse_encoder_test.dart',
   'test/terminal/output_guard_test.dart',
+  'test/terminal/recent_output_test.dart',
   'test/terminal/terminal_text_test.dart',
 ];
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/app/router.dart';
@@ -46,6 +47,83 @@ void main() {
     connector.last.emit(text);
     await app.settle();
   }
+
+  group('a screen reader', () {
+    SemanticsNode nodeOf(WidgetTester tester, Pattern label) =>
+        tester.getSemantics(find.bySemanticsLabel(label));
+
+    Iterable<String> announcements(WidgetTester tester) => tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .where((widget) => widget.properties.liveRegion ?? false)
+        .map((widget) => widget.properties.label ?? '')
+        .where((label) => label.isNotEmpty);
+
+    testWidgets('finds every line at its place', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final app = await openTerminal(tester);
+      await receive(app, 'first\r\n\r\nthird\r\n${'long ' * 30}end');
+      expect(nodeOf(tester, 'first').rect.height, greaterThan(0));
+      final first = tester.getRect(find.bySemanticsLabel('first'));
+      final third = tester.getRect(find.bySemanticsLabel('third'));
+      expect(third.top, closeTo(first.top + 2 * first.height, 0.1));
+      // One line, although it takes several rows.
+      final long = tester.getRect(find.bySemanticsLabel('${'long ' * 30}end'));
+      expect(long.height, greaterThan(2 * first.height));
+      semantics.dispose();
+    });
+
+    testWidgets('can be turned on while the terminal is open', (tester) async {
+      final app = await openTerminal(tester);
+      await receive(app, 'already here');
+      final semantics = tester.ensureSemantics();
+      await app.settle();
+      expect(find.bySemanticsLabel('already here'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('hears new output, also the same once more', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final app = await openTerminal(tester);
+      connector.last.emit('/home/alex');
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(announcements(tester), ['/home/alex']);
+      await app.settle();
+      expect(announcements(tester), isEmpty);
+      connector.last.emit('\r\n/home/alex');
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(announcements(tester), ['/home/alex']);
+      await app.settle();
+      semantics.dispose();
+    });
+
+    testWidgets('can go through what has scrolled away', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final app = await openTerminal(tester);
+      await receive(
+        app,
+        [for (var i = 0; i < 200; i++) 'line $i.'].join('\r\n'),
+      );
+      expect(find.bySemanticsLabel('line 199.'), findsOneWidget);
+      final terminal = nodeOf(
+        tester,
+        RegExp('^${app.l10n.terminalLabel('Hemservern')}'),
+      );
+      expect(
+        terminal.getSemanticsData().hasAction(SemanticsAction.scrollUp),
+        isFalse,
+      );
+      tester.semantics.scrollDown(
+        scrollable: find.semantics.byLabel(
+          RegExp('^${app.l10n.terminalLabel('Hemservern')}'),
+        ),
+      );
+      await app.settle();
+      expect(find.bySemanticsLabel('line 199.'), findsNothing);
+      semantics.dispose();
+    });
+  });
 
   group('editor mode', () {
     testWidgets('sends the draft only when Run is pressed', (tester) async {
