@@ -9,9 +9,11 @@ extension FilesErrorLabel on FilesError {
     FilesError.denied => l10n.filesErrorDenied,
     FilesError.exists => l10n.filesErrorExists,
     FilesError.notEmpty => l10n.filesErrorNotEmpty,
+    FilesError.unreadableName => l10n.filesErrorUnreadableName,
     FilesError.unsupported => l10n.filesErrorUnsupported,
     FilesError.disconnected => l10n.filesErrorDisconnected,
     FilesError.cancelled => l10n.filesErrorCancelled,
+    FilesError.incomplete => l10n.filesErrorIncomplete,
     FilesError.phone => l10n.filesErrorPhone,
     FilesError.other => l10n.filesErrorOther,
   };

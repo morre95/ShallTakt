@@ -30,14 +30,10 @@ class FileActions {
   final AppLocalizations _l10n;
   final ScaffoldMessengerState _messenger;
 
-  /// Runs [action] and shows [success], or why it failed.
-  Future<void> attempt(
-    Future<void> Function() action, {
-    String? success,
-  }) async {
+  /// Runs [action] and tells why it failed.
+  Future<void> attempt(Future<void> Function() action) async {
     try {
       await action();
-      if (success != null) _messenger.showMessage(success);
     } on FilesFailure catch (failure) {
       _messenger.showMessage(failure.error.label(_l10n));
     } on PlatformException {
@@ -72,19 +68,21 @@ class FileActions {
   /// Picks a file on the phone, or a place for one, and sends it. The session
   /// must survive while the system's picker covers the app.
   Future<void> _exchange(Future<void> Function() action) =>
-      _background.during(() => attempt(action));
+      _background.during(() => _controller.exchange(() => attempt(action)));
 
   Future<void> upload() => _exchange(() async {
+    // The one the user sees now. Another one may be there after the picker.
+    final folder = _controller.folder;
     final document = await _documents?.pick();
     if (document == null) return;
-    final name = safeFileName(document.name);
-    if (await _controller.exists(name) && !await _confirmReplace(name)) {
-      return document.close();
-    }
-    await attempt(
-      () => _controller.upload(document),
-      success: _l10n.filesUploaded(name),
+    final isUploaded = await _controller.upload(
+      document,
+      folder: folder,
+      confirmReplace: _confirmReplace,
     );
+    if (isUploaded) {
+      _messenger.showMessage(_l10n.filesUploaded(safeFileName(document.name)));
+    }
   });
 
   Future<bool> _confirmReplace(String name) async =>
@@ -101,13 +99,12 @@ class FileActions {
   Future<void> _download(RemoteFile file) => _exchange(() async {
     final document = await _documents?.create(safeFileName(file.name));
     if (document == null) return;
-    await attempt(
-      () => _controller.download(file, document),
-      success: _l10n.filesDownloaded(visibleName(file.name)),
-    );
+    await _controller.download(file, document);
+    _messenger.showMessage(_l10n.filesDownloaded(visibleName(file.name)));
   });
 
   Future<void> createFolder() async {
+    final folder = _controller.folder;
     final name = await askForName(
       _context,
       icon: Icons.create_new_folder_rounded,
@@ -117,7 +114,8 @@ class FileActions {
       confirmLabel: _l10n.filesCreate,
       isValid: isValidFileName,
     );
-    if (name != null) await attempt(() => _controller.createFolder(name));
+    if (name == null) return;
+    await attempt(() => _controller.createFolder(folder, name));
   }
 
   Future<void> _rename(RemoteFile file) async {

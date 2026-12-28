@@ -108,7 +108,8 @@ class Documents(private val activity: ComponentActivity) {
         describe(uri) + ("id" to remember(uri, activity.contentResolver.openInputStream(uri)))
 
     private fun openCreated(uri: Uri): Any =
-        remember(uri, activity.contentResolver.openOutputStream(uri))
+        // Without "t" the end of a longer file that was there would remain.
+        remember(uri, activity.contentResolver.openOutputStream(uri, "wt"))
 
     private fun remember(uri: Uri, stream: Closeable?): Int {
         open[++lastId] = Document(uri, stream ?: throw IOException())
@@ -136,8 +137,10 @@ class Documents(private val activity: ComponentActivity) {
     private fun write(id: Int, bytes: ByteArray) =
         (open[id]?.stream as? OutputStream ?: throw IOException()).write(bytes)
 
+    /** A file that could not be closed is kept, so that it can be discarded. */
     private fun close(id: Int) {
-        open.remove(id)?.stream?.close()
+        open[id]?.stream?.close()
+        open.remove(id)
     }
 
     private fun discard(id: Int) {

@@ -995,9 +995,11 @@
   "filesErrorDenied": "The server does not give you access.",
   "filesErrorExists": "There is already something with that name.",
   "filesErrorNotEmpty": "Only empty folders can be deleted here.",
+  "filesErrorUnreadableName": "The name has characters that ShellTakt cannot read. Use the terminal instead.",
   "filesErrorUnsupported": "The server does not offer files (SFTP).",
   "filesErrorDisconnected": "The session is not connected.",
   "filesErrorCancelled": "The transfer was cancelled.",
+  "filesErrorIncomplete": "The transfer stopped halfway. The file on the server is no longer whole. Upload it again.",
   "filesErrorPhone": "The phone could not read or save the file.",
   "filesErrorOther": "The server could not do it."
 }

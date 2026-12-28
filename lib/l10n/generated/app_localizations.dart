@@ -3080,6 +3080,12 @@ abstract class AppLocalizations {
   /// **'Only empty folders can be deleted here.'**
   String get filesErrorNotEmpty;
 
+  /// No description provided for @filesErrorUnreadableName.
+  ///
+  /// In en, this message translates to:
+  /// **'The name has characters that ShellTakt cannot read. Use the terminal instead.'**
+  String get filesErrorUnreadableName;
+
   /// No description provided for @filesErrorUnsupported.
   ///
   /// In en, this message translates to:
@@ -3097,6 +3103,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The transfer was cancelled.'**
   String get filesErrorCancelled;
+
+  /// No description provided for @filesErrorIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The transfer stopped halfway. The file on the server is no longer whole. Upload it again.'**
+  String get filesErrorIncomplete;
 
   /// No description provided for @filesErrorPhone.
   ///

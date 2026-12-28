@@ -14,10 +14,16 @@ enum FilesError {
   /// Only empty folders can be removed.
   notEmpty,
 
+  /// The name is not UTF-8, so the server cannot be told which file is meant.
+  unreadableName,
+
   /// The server offers a shell but no files.
   unsupported,
   disconnected,
   cancelled,
+
+  /// The transfer stopped after the old file had been overwritten.
+  incomplete,
 
   /// The phone could not read or save its side of a transfer.
   phone,
@@ -99,11 +105,13 @@ abstract interface class RemoteFiles {
   Stream<Uint8List> read(String path);
 
   /// Puts [data] in a file and replaces the one that is there. The old file
-  /// stays as it was until everything has arrived.
+  /// stays as it was until everything has arrived, unless only its contents may
+  /// be changed. Then [onOverwrite] is called before they are.
   Future<void> write(
     String path,
     Stream<Uint8List> data, {
     required void Function(int bytes) onProgress,
+    required void Function() onOverwrite,
     required CancelSignal cancel,
   });
 

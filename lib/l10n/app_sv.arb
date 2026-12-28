@@ -497,9 +497,11 @@
   "filesErrorDenied": "Servern ger dig inte åtkomst.",
   "filesErrorExists": "Det finns redan något med det namnet.",
   "filesErrorNotEmpty": "Bara tomma mappar kan tas bort här.",
+  "filesErrorUnreadableName": "Namnet har tecken som ShellTakt inte kan läsa. Använd terminalen i stället.",
   "filesErrorUnsupported": "Servern erbjuder inte filer (SFTP).",
   "filesErrorDisconnected": "Sessionen är inte ansluten.",
   "filesErrorCancelled": "Överföringen avbröts.",
+  "filesErrorIncomplete": "Överföringen stannade halvvägs. Filen på servern är inte längre hel. Ladda upp den igen.",
   "filesErrorPhone": "Telefonen kunde inte läsa eller spara filen.",
   "filesErrorOther": "Servern kunde inte göra det."
 }

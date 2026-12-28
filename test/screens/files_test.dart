@@ -152,6 +152,25 @@ void main() {
       expect(lost.isClosed, isTrue);
     });
 
+    testWidgets('goes to the folder the user chose while a change was made', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      final slow = _BrokenFiles();
+      connector.last.files = () async => slow;
+      await chooseFiles(app);
+      final picked = documents.picked = FakeDocument('photo.jpg', parts: ['1'])
+        ..gate = Completer();
+      await app.tapText(app.l10n.filesUpload);
+      final reading = slow.listGate = Completer();
+      await app.tapText('webb');
+      picked.gate!.complete();
+      await app.settle();
+      reading.complete();
+      await app.settle();
+      expect(find.text('/home/demo/webb'), findsOneWidget);
+    });
+
     testWidgets('is not offered without a connection', (tester) async {
       final app = await openTerminal(tester);
       connector.last.end(ShellEnd.exited);
@@ -197,6 +216,22 @@ void main() {
       await renameTo('todo.txt');
       expect(namesOf(tester), contains('todo.txt'));
       expect(namesOf(tester), isNot(contains('notes.txt')));
+    });
+
+    testWidgets('creates a folder where the user asked for it', (tester) async {
+      final app = await openTerminal(tester);
+      final slow = _BrokenFiles();
+      connector.last.files = () async => slow;
+      await chooseFiles(app);
+      final reading = slow.listGate = Completer();
+      await app.tapText('webb');
+      await app.tapTooltip(app.l10n.filesNewFolder);
+      reading.complete();
+      await app.settle();
+      await tester.enterText(find.byType(TextFormField), 'images');
+      await app.settle();
+      await app.tapText(app.l10n.filesCreate);
+      expect(await slow.exists('/home/demo/images'), isTrue);
     });
 
     testWidgets('asks before it deletes', (tester) async {
@@ -256,6 +291,21 @@ void main() {
       expect(find.text(app.l10n.filesErrorPhone), findsOneWidget);
     });
 
+    testWidgets('leaves no empty file when the connection is gone', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      final lost = _BrokenFiles();
+      connector.last.files = () async => lost;
+      await chooseFiles(app);
+      lost.isLost = true;
+      connector.last.files = () async =>
+          throw const FilesFailure(FilesError.disconnected);
+      await app.tapText('webb');
+      await download(app, 'notes.txt');
+      expect(documents.saved.single.isDiscarded, isTrue);
+    });
+
     testWidgets('stops at once when it is cancelled', (tester) async {
       final app = await openTerminal(tester);
       final slow = _BrokenFiles()..gate = Completer();
@@ -310,6 +360,76 @@ void main() {
       expect(namesOf(tester), contains('photo.jpg'));
       expect(find.text(app.l10n.filesUploaded('photo.jpg')), findsOneWidget);
       expect(picked.isClosed, isTrue);
+    });
+
+    testWidgets('puts the file in the folder where the user pressed', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      final slow = _BrokenFiles();
+      connector.last.files = () async => slow;
+      await chooseFiles(app);
+      final reading = slow.listGate = Completer();
+      await app.tapText('webb');
+      documents
+        ..pickGate = Completer()
+        ..picked = FakeDocument('photo.jpg', parts: ['1']);
+      await app.tapText(app.l10n.filesUpload);
+      reading.complete();
+      await app.settle();
+      expect(find.text('/home/demo/webb'), findsOneWidget);
+      documents.pickGate!.complete();
+      await app.settle();
+      expect(await slow.exists('/home/demo/photo.jpg'), isTrue);
+      expect(await slow.exists('/home/demo/webb/photo.jpg'), isFalse);
+    });
+
+    testWidgets('is one at a time, from the moment a file is picked', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      final slow = _BrokenFiles()..existsGate = Completer();
+      connector.last.files = () async => slow;
+      await chooseFiles(app);
+      documents.picked = FakeDocument('photo.jpg', parts: ['1']);
+      await app.tapText(app.l10n.filesUpload);
+      expect(find.text(app.l10n.filesUpload), findsNothing);
+      await openDetails(app, 'notes.txt');
+      expect(find.text(app.l10n.filesDownload), findsNothing);
+      app.sendBack();
+      await app.settle();
+
+      slow.existsGate!.complete();
+      await app.settle();
+      expect(find.text(app.l10n.filesUpload), findsOneWidget);
+    });
+
+    testWidgets('lets go of the file when the server cannot be asked', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      final lost = _BrokenFiles();
+      connector.last.files = () async => lost;
+      await chooseFiles(app);
+      lost.isLost = true;
+      final picked = documents.picked = FakeDocument('photo.jpg', parts: ['1']);
+      await app.tapText(app.l10n.filesUpload);
+      expect(find.text(app.l10n.filesErrorDisconnected), findsOneWidget);
+      expect(picked.isClosed, isTrue);
+    });
+
+    testWidgets('says so when it stopped halfway through the old file', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      connector.last.files = () async => _BrokenFiles(overwrites: true);
+      await chooseFiles(app);
+      documents.picked = FakeDocument('notes.txt', parts: ['1234', '56'])
+        ..gate = Completer();
+      await app.tapText(app.l10n.filesUpload);
+      await app.tapText(app.l10n.filesReplace);
+      await app.tapTooltip(app.l10n.filesCancelTransfer);
+      expect(find.text(app.l10n.filesErrorIncomplete), findsOneWidget);
     });
 
     testWidgets('keeps the connection while the app is covered', (
@@ -390,20 +510,53 @@ void main() {
 
 /// The demo's files on a server that has trouble.
 class _BrokenFiles extends DemoFiles {
-  _BrokenFiles({this.closedPath});
+  _BrokenFiles({this.closedPath, this.overwrites = false});
 
   final String? closedPath;
+
+  /// Whether a file cannot be replaced, only its contents.
+  final bool overwrites;
   bool isLost = false;
   bool isClosed = false;
 
   /// Holds what is read until it completes.
   Completer<void>? gate;
 
+  /// Hold these answers until they complete.
+  Completer<void>? listGate;
+  Completer<void>? existsGate;
+
   @override
-  Future<RemoteFolder> list(String path) {
+  Future<RemoteFolder> list(String path) async {
+    await listGate?.future;
     if (isLost) throw const FilesFailure(FilesError.disconnected);
     if (path == closedPath) throw const FilesFailure(FilesError.denied);
     return super.list(path);
+  }
+
+  @override
+  Future<bool> exists(String path) async {
+    await existsGate?.future;
+    if (isLost) throw const FilesFailure(FilesError.disconnected);
+    return super.exists(path);
+  }
+
+  @override
+  Future<void> write(
+    String path,
+    Stream<Uint8List> data, {
+    required void Function(int bytes) onProgress,
+    required void Function() onOverwrite,
+    required CancelSignal cancel,
+  }) {
+    if (overwrites) onOverwrite();
+    return super.write(
+      path,
+      data,
+      onProgress: onProgress,
+      onOverwrite: onOverwrite,
+      cancel: cancel,
+    );
   }
 
   @override

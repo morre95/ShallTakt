@@ -54,10 +54,12 @@ void main() {
     Stream<Uint8List> data, {
     CancelSignal? cancel,
     void Function(int bytes)? onProgress,
+    void Function()? onOverwrite,
   }) => files.write(
     pathOf(name),
     data,
     onProgress: onProgress ?? (_) {},
+    onOverwrite: onOverwrite ?? () => fail('the old file was not safe'),
     cancel: cancel ?? CancelSignal(),
   );
   Stream<Uint8List> textStream(String text) => Stream.value(utf8.encode(text));
@@ -171,6 +173,70 @@ void main() {
       expect(File(pathOf('original')).readAsStringSync(), 'new');
     });
 
+    test('keeps the owner of a file that belongs to someone else', () async {
+      place('theirs', 'something longer');
+      Process.runSync('chmod', ['666', pathOf('theirs')]);
+      final given = Process.runSync('unshare', [
+        '--map-root-user',
+        '--map-auto',
+        'chown',
+        '5:5',
+        pathOf('theirs'),
+      ]);
+      if (given.exitCode != 0) {
+        return markTestSkipped('This computer cannot give a file away.');
+      }
+      String ownerOf(String name) =>
+          Process.runSync('stat', ['-c', '%u:%g', pathOf(name)]).stdout
+              as String;
+      final owner = ownerOf('theirs');
+
+      var overwrites = 0;
+      await upload(
+        'theirs',
+        textStream('new'),
+        onOverwrite: () => overwrites++,
+      );
+      expect(File(pathOf('theirs')).readAsStringSync(), 'new');
+      expect(ownerOf('theirs'), owner);
+      expect(overwrites, 1);
+      expect(namesInFolder(), ['theirs']);
+    });
+
+    test('replaces a file in a folder that takes no new ones', () async {
+      Directory(pathOf('closed')).createSync();
+      place('closed/file', 'something longer');
+      Process.runSync('chmod', ['555', pathOf('closed')]);
+      await expectLater(
+        upload(
+          'closed/file',
+          textStream('new'),
+          cancel: CancelSignal()..cancel(),
+        ),
+        failsWithFiles(FilesError.cancelled),
+      );
+      expect(
+        File(pathOf('closed/file')).readAsStringSync(),
+        'something longer',
+      );
+
+      var overwrites = 0;
+      await upload(
+        'closed/file',
+        textStream('new'),
+        onOverwrite: () => overwrites++,
+      );
+      expect(File(pathOf('closed/file')).readAsStringSync(), 'new');
+      expect(overwrites, 1);
+
+      Process.runSync('chmod', ['444', pathOf('closed/file')]);
+      await expectLater(
+        upload('closed/file', textStream('newer')),
+        failsWithFiles(FilesError.denied),
+      );
+      expect(File(pathOf('closed/file')).readAsStringSync(), 'new');
+    });
+
     test('that is cancelled leaves the old file alone', () async {
       place('file', 'old');
       final cancel = CancelSignal();
@@ -237,6 +303,45 @@ void main() {
       );
       expect(await reader.run('echo still here', 'still here\r\n'), isNotEmpty);
       await sending;
+    });
+  });
+
+  group('a server that cannot replace in one step', () {
+    // Read by the server when it starts sharing files.
+    final options = File('${fromScript('SSH_CHECK_DIR')}/sftp_options');
+
+    setUp(() async {
+      options.writeAsStringSync('-P posix-rename');
+      await files.close();
+      files = await transport.openFiles();
+    });
+    tearDown(options.deleteSync);
+
+    test('still gets the new file', () async {
+      place('file', 'old');
+      await upload('file', textStream('new'));
+      expect(File(pathOf('file')).readAsStringSync(), 'new');
+      expect(namesInFolder(), ['file']);
+
+      await upload('another', textStream('text'));
+      expect(namesInFolder(), unorderedEquals(['file', 'another']));
+    });
+  });
+
+  group('a name that is not UTF-8', () {
+    test('is explained instead of called missing', () async {
+      Process.runSync('sh', [
+        '-c',
+        r'''printf text >"$1/$(printf 'caf\351')" ''',
+        'sh',
+        shared.path,
+      ]);
+      final file = (await list()).values.single;
+      expect(file.name, 'caf\ufffd');
+      final failsWithName = failsWithFiles(FilesError.unreadableName);
+      await expectLater(files.read(file.path).toList(), failsWithName);
+      await expectLater(files.delete(file), failsWithName);
+      await expectLater(files.rename(file.path, pathOf('cafe')), failsWithName);
     });
   });
 

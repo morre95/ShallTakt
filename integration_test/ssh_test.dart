@@ -108,6 +108,7 @@ void main() {
         path,
         Stream.value(contents),
         onProgress: (_) {},
+        onOverwrite: () => fail('nothing is replaced'),
         cancel: CancelSignal(),
       );
       final parts = await files.read(path).toList();

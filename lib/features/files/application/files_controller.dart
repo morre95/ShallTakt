@@ -42,6 +42,7 @@ class FilesState {
   const FilesState({
     this.folder,
     this.isLoading = true,
+    this.isExchanging = false,
     this.error,
     this.transfer,
   });
@@ -50,23 +51,46 @@ class FilesState {
   final RemoteFolder? folder;
   final bool isLoading;
 
+  /// From the moment the user picks a file on the phone until it has been sent.
+  final bool isExchanging;
+
   /// Why there is no folder to show.
   final FilesError? error;
   final Transfer? transfer;
 
   bool get canGoUp => folder != null && folder!.path != '/';
 
-  FilesState get loading => FilesState(folder: folder, transfer: transfer);
+  FilesState get loading => FilesState(
+    folder: folder,
+    isExchanging: isExchanging,
+    transfer: transfer,
+  );
 
-  FilesState withFolder(RemoteFolder? folder) =>
-      FilesState(folder: folder, isLoading: false, transfer: transfer);
+  FilesState withFolder(RemoteFolder? folder) => FilesState(
+    folder: folder,
+    isLoading: false,
+    isExchanging: isExchanging,
+    transfer: transfer,
+  );
 
-  FilesState withError(FilesError error) =>
-      FilesState(isLoading: false, error: error, transfer: transfer);
+  FilesState withError(FilesError error) => FilesState(
+    isLoading: false,
+    isExchanging: isExchanging,
+    error: error,
+    transfer: transfer,
+  );
+
+  FilesState withExchange({required bool isExchanging}) => FilesState(
+    folder: folder,
+    isLoading: isLoading,
+    isExchanging: isExchanging,
+    error: error,
+  );
 
   FilesState withTransfer(Transfer? transfer) => FilesState(
     folder: folder,
     isLoading: isLoading,
+    isExchanging: isExchanging,
     error: error,
     transfer: transfer,
   );
@@ -82,6 +106,9 @@ class FilesController extends Notifier<FilesState> {
   Future<RemoteFiles>? _files;
   CancelSignal? _cancel;
   String? _home;
+
+  /// The folder the user asked for last. It may still be on its way.
+  String? _wanted;
   int _reads = 0;
 
   @override
@@ -107,6 +134,7 @@ class FilesController extends Notifier<FilesState> {
   Future<void> open(String path) async {
     if (!ref.mounted) return;
     final read = ++_reads;
+    _wanted = path;
     state = state.loading;
     // The user may have moved on while the server was thinking.
     bool isWanted() => ref.mounted && read == _reads;
@@ -116,88 +144,127 @@ class FilesController extends Notifier<FilesState> {
       folder.files.sort(compareFiles);
       state = state.withFolder(folder);
     } on FilesFailure {
-      if (isWanted()) state = state.withFolder(state.folder);
+      if (isWanted()) {
+        _wanted = state.folder?.path;
+        state = state.withFolder(state.folder);
+      }
       rethrow;
     }
   }
 
-  Future<void> openParent() => open(p.posix.dirname(_path));
+  Future<void> openParent() => open(p.posix.dirname(folder));
 
-  Future<void> refresh() => open(_path);
+  Future<void> refresh() => open(folder);
 
   /// Whether the back gesture should go up instead of leaving.
-  bool get isBelowHome => _home != null && p.posix.isWithin(_home!, _path);
+  bool get isBelowHome => _home != null && p.posix.isWithin(_home!, folder);
 
-  String get _path => state.folder?.path ?? '/';
+  /// The path of the folder that is shown.
+  String get folder => state.folder?.path ?? '/';
 
-  String _inFolder(String name) => p.posix.join(_path, name);
+  // Changes. They name their folder, because another one may be shown before
+  // the user has answered a question about the change.
 
-  // Changes
-
-  Future<void> createFolder(String name) =>
-      _change((files) => files.createFolder(_inFolder(name)));
+  Future<void> createFolder(String folder, String name) => _change(
+    folder,
+    (files) => files.createFolder(p.posix.join(folder, name)),
+  );
 
   Future<void> rename(RemoteFile file, String name) => _change(
-    (files) =>
-        files.rename(file.path, p.posix.join(p.posix.dirname(file.path), name)),
+    file.folder,
+    (files) => files.rename(file.path, p.posix.join(file.folder, name)),
   );
 
   Future<void> delete(RemoteFile file) =>
-      _change((files) => files.delete(file));
+      _change(file.folder, (files) => files.delete(file));
 
-  Future<void> _change(Future<void> Function(RemoteFiles files) action) async {
+  Future<void> _change(
+    String folder,
+    Future<void> Function(RemoteFiles files) action,
+  ) async {
     await _run(action);
-    await refresh();
+    await _showChangeIn(folder);
+  }
+
+  /// Leaves the user alone who is on the way to another folder.
+  Future<void> _showChangeIn(String folder) async {
+    if (ref.mounted && _wanted == folder) await open(folder);
   }
 
   // Transfers
 
-  Future<bool> exists(String name) =>
-      _run((files) => files.exists(_inFolder(name)));
-
-  /// Puts [document] in the folder that is shown, in place of a file with the
-  /// same name.
-  Future<void> upload(PickedDocument document) async {
-    final name = safeFileName(document.name);
-    final path = _inFolder(name);
-    await _transfer(
-      Transfer(name: name, isUpload: true, total: document.size),
-      (files, cancel, onProgress) async {
-        try {
-          await files.write(
-            path,
-            document.read(),
-            onProgress: onProgress,
-            cancel: cancel,
-          );
-        } finally {
-          await document.close();
-        }
-      },
-    );
-    if (ref.mounted && p.posix.dirname(path) == _path) await refresh();
+  /// Runs [action], which picks a file on the phone and sends it. Does nothing
+  /// while another one is running.
+  Future<void> exchange(Future<void> Function() action) async {
+    if (state.isExchanging) return;
+    // Goes on if the user returns to the terminal.
+    final link = ref.keepAlive();
+    state = state.withExchange(isExchanging: true);
+    try {
+      await action();
+    } finally {
+      if (ref.mounted) state = state.withExchange(isExchanging: false);
+      link.close();
+    }
   }
 
-  Future<void> download(RemoteFile file, NewDocument document) => _transfer(
-    Transfer(name: file.name, isUpload: false, total: file.size),
-    (files, cancel, onProgress) async {
-      try {
-        var bytes = 0;
-        await for (final part in files.read(file.path)) {
-          if (cancel.isCancelled) {
-            throw const FilesFailure(FilesError.cancelled);
-          }
-          await document.write(part);
-          onProgress(bytes += part.length);
-        }
-        await document.close();
-      } catch (_) {
-        // Half a file looks like a whole one.
-        await document.discard();
-        rethrow;
+  /// Puts [document] in [folder], and closes it. False when the name is taken
+  /// and [confirmReplace] says no.
+  Future<bool> upload(
+    PickedDocument document, {
+    required String folder,
+    required Future<bool> Function(String name) confirmReplace,
+  }) async {
+    final name = safeFileName(document.name);
+    final path = p.posix.join(folder, name);
+    var isOverwriting = false;
+    try {
+      if (await _run((files) => files.exists(path)) &&
+          !await confirmReplace(name)) {
+        return false;
       }
-    },
-  );
+      await _transfer(
+        Transfer(name: name, isUpload: true, total: document.size),
+        (files, cancel, onProgress) => files.write(
+          path,
+          document.read(),
+          onProgress: onProgress,
+          onOverwrite: () => isOverwriting = true,
+          cancel: cancel,
+        ),
+      );
+    } on FilesFailure {
+      // Also when it was cancelled: the old contents are gone.
+      if (isOverwriting) throw const FilesFailure(FilesError.incomplete);
+      rethrow;
+    } finally {
+      await document.close();
+    }
+    await _showChangeIn(folder);
+    return true;
+  }
+
+  /// Saves [file] in [document], or removes the document when that fails.
+  Future<void> download(RemoteFile file, NewDocument document) async {
+    try {
+      await _transfer(
+        Transfer(name: file.name, isUpload: false, total: file.size),
+        (files, cancel, onProgress) async {
+          var bytes = 0;
+          await for (final part in files.read(file.path)) {
+            if (cancel.isCancelled) return;
+            await document.write(part);
+            onProgress(bytes += part.length);
+          }
+        },
+      );
+      await document.close();
+    } catch (_) {
+      // Half a file looks like a whole one.
+      await document.discard();
+      rethrow;
+    }
+  }
 
   void cancelTransfer() => _cancel?.cancel();
 
@@ -215,7 +282,7 @@ class FilesController extends Notifier<FilesState> {
       if (ref.mounted) state = state.withTransfer(transfer);
     }
 
-    // Goes on if the user returns to the terminal, until it has cleaned up.
+    // A transfer that was cancelled still has to clean up on the server.
     final link = ref.keepAlive();
     show(transfer);
     final job = _run(

@@ -63,7 +63,10 @@ mkdir "$work/files"
 # Runs instead of whatever the client asks for, unless that is SFTP.
 cat >"$work/shell.sh" <<'SHELL'
 #!/bin/sh
-case $SSH_ORIGINAL_COMMAND in */sftp-server*) exec $SSH_ORIGINAL_COMMAND ;; esac
+case $SSH_ORIGINAL_COMMAND in
+  # A test can turn off what other servers lack.
+  */sftp-server*) exec $SSH_ORIGINAL_COMMAND $(cat "${0%/*}/sftp_options" 2>/dev/null) ;;
+esac
 echo ready
 while printf 'check$ ' && IFS= read -r line; do
   case $line in

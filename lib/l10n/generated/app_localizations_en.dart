@@ -1770,6 +1770,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesErrorNotEmpty => 'Only empty folders can be deleted here.';
 
   @override
+  String get filesErrorUnreadableName =>
+      'The name has characters that ShellTakt cannot read. Use the terminal instead.';
+
+  @override
   String get filesErrorUnsupported => 'The server does not offer files (SFTP).';
 
   @override
@@ -1777,6 +1781,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesErrorCancelled => 'The transfer was cancelled.';
+
+  @override
+  String get filesErrorIncomplete =>
+      'The transfer stopped halfway. The file on the server is no longer whole. Upload it again.';
 
   @override
   String get filesErrorPhone => 'The phone could not read or save the file.';

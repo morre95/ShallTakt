@@ -31,7 +31,7 @@ class FilesScreen extends ConsumerWidget {
     final transfer = state.transfer;
     final canUpload =
         folder != null &&
-        transfer == null &&
+        !state.isExchanging &&
         ref.watch(documentAccessProvider) != null;
     return PopScope(
       canPop: !controller.isBelowHome,
@@ -78,7 +78,7 @@ class FilesScreen extends ConsumerWidget {
                   FilesState(:final folder?) => _FolderView(
                     folder: folder,
                     canGoUp: state.canGoUp,
-                    isBusy: transfer != null,
+                    isBusy: state.isExchanging,
                     actions: actions,
                   ),
                   _ => const LoadingView(),

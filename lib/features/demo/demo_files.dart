@@ -87,6 +87,7 @@ class DemoFiles implements RemoteFiles {
     String path,
     Stream<Uint8List> data, {
     required void Function(int bytes) onProgress,
+    required void Function() onOverwrite,
     required CancelSignal cancel,
   }) async {
     final replaced = _entries[path];

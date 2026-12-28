@@ -1767,6 +1767,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get filesErrorNotEmpty => 'Bara tomma mappar kan tas bort här.';
 
   @override
+  String get filesErrorUnreadableName =>
+      'Namnet har tecken som ShellTakt inte kan läsa. Använd terminalen i stället.';
+
+  @override
   String get filesErrorUnsupported => 'Servern erbjuder inte filer (SFTP).';
 
   @override
@@ -1774,6 +1778,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get filesErrorCancelled => 'Överföringen avbröts.';
+
+  @override
+  String get filesErrorIncomplete =>
+      'Överföringen stannade halvvägs. Filen på servern är inte längre hel. Ladda upp den igen.';
 
   @override
   String get filesErrorPhone => 'Telefonen kunde inte läsa eller spara filen.';
