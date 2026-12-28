@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/navigation/close_route.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/storage/secure_store.dart';
 import '../../../core/storage/tables.dart';
@@ -94,6 +95,7 @@ class _ConnectionFormState extends ConsumerState<_ConnectionForm> {
   /// Everything that is not a text field.
   late ConnectionProfile _draft = widget.initial;
   late bool _savesPassword = widget.hasSavedPassword;
+  bool _isSaving = false;
   CancelSignal? _test;
   ({String message, Tone tone})? _testResult;
 
@@ -135,18 +137,21 @@ class _ConnectionFormState extends ConsumerState<_ConnectionForm> {
       _draft != widget.initial;
 
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
+    if (_isSaving || !_form.currentState!.validate()) return;
+    setState(() => _isSaving = true);
     final l10n = AppLocalizations.of(context);
-    final navigator = Navigator.of(context);
     final profile = _profile;
+    var isSaved = false;
     try {
       await ref.read(connectionRepositoryProvider).save(profile);
       await _storePassword(profile.id);
+      isSaved = true;
     } on SecureStoreException {
       if (mounted) showMessage(context, l10n.errorSecureStorage);
-      return;
+    } finally {
+      if (!isSaved && mounted) setState(() => _isSaving = false);
     }
-    navigator.pop();
+    if (isSaved && mounted) context.closeRoute();
   }
 
   Future<void> _storePassword(String id) async {
@@ -209,7 +214,7 @@ class _ConnectionFormState extends ConsumerState<_ConnectionForm> {
   Widget build(BuildContext context) => PopScope(
     canPop: false,
     onPopInvokedWithResult: (didPop, _) {
-      if (didPop) return;
+      if (didPop || _isSaving) return;
       _isChanged ? _confirmLeaving() : Navigator.pop(context);
     },
     child: _buildScaffold(context),
@@ -229,7 +234,11 @@ class _ConnectionFormState extends ConsumerState<_ConnectionForm> {
           isLoading: isTesting,
           onPressed: _runTest,
         ),
-        primary: ShellTaktButton(label: l10n.actionSave, onPressed: _save),
+        primary: ShellTaktButton(
+          label: l10n.actionSave,
+          onPressed: _save,
+          isLoading: _isSaving,
+        ),
       ),
       body: Form(
         key: _form,

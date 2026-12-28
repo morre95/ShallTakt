@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/navigation/close_route.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../design_system/components/buttons.dart';
@@ -75,6 +76,7 @@ class _SnippetFormState extends ConsumerState<_SnippetForm> {
   late final _category = TextEditingController(text: widget.initial.category);
   late String? _connectionId = widget.initial.connectionId;
   late bool _isFavorite = widget.initial.isFavorite;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -85,21 +87,26 @@ class _SnippetFormState extends ConsumerState<_SnippetForm> {
   }
 
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
-    final navigator = Navigator.of(context);
-    await ref
-        .read(snippetRepositoryProvider)
-        .save(
-          widget.initial.copyWith(
-            name: _name.text.trim(),
-            description: _description.text.trim(),
-            command: _command.text,
-            category: _category.text.trim(),
-            connectionId: Value(_connectionId),
-            isFavorite: _isFavorite,
-          ),
-        );
-    navigator.pop();
+    if (_isSaving || !_form.currentState!.validate()) return;
+    setState(() => _isSaving = true);
+    try {
+      await ref
+          .read(snippetRepositoryProvider)
+          .save(
+            widget.initial.copyWith(
+              name: _name.text.trim(),
+              description: _description.text.trim(),
+              command: _command.text,
+              category: _category.text.trim(),
+              connectionId: Value(_connectionId),
+              isFavorite: _isFavorite,
+            ),
+          );
+    } catch (_) {
+      if (mounted) setState(() => _isSaving = false);
+      rethrow;
+    }
+    if (mounted) context.closeRoute();
   }
 
   @override
@@ -117,7 +124,11 @@ class _SnippetFormState extends ConsumerState<_SnippetForm> {
           variant: ButtonVariant.secondary,
           onPressed: () => Navigator.pop(context),
         ),
-        primary: ShellTaktButton(label: l10n.actionSave, onPressed: _save),
+        primary: ShellTaktButton(
+          label: l10n.actionSave,
+          onPressed: _save,
+          isLoading: _isSaving,
+        ),
       ),
       body: Form(
         key: _form,

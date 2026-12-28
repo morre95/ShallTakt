@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -150,6 +151,18 @@ class TestApp {
       scrollable: find.byType(Scrollable).hitTestable().first,
     );
     await settle();
+  }
+
+  /// Makes everything that uses the database wait until the returned function
+  /// is called.
+  Future<void> Function() holdDatabase() {
+    final release = Completer<void>();
+    final hold = database.transaction(() => release.future);
+    return () async {
+      release.complete();
+      await hold;
+      await settle();
+    };
   }
 
   /// Opens the demo from the first screen.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/navigation/close_route.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../design_system/components/buttons.dart';
 import '../../../design_system/components/dialogs.dart';
@@ -37,6 +38,7 @@ class _QuickConnectFormState extends ConsumerState<_QuickConnectForm> {
   final _form = GlobalKey<FormState>();
   final _address = TextEditingController();
   bool _shouldSave = false;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -45,8 +47,8 @@ class _QuickConnectFormState extends ConsumerState<_QuickConnectForm> {
   }
 
   Future<void> _connect() async {
-    if (!_form.currentState!.validate()) return;
-    final navigator = Navigator.of(context);
+    if (_isSaving || !_form.currentState!.validate()) return;
+    setState(() => _isSaving = true);
     final address = parseAddress(_address.text)!;
     final profile = newConnectionProfile(
       ref.read(settingsProvider).connection,
@@ -56,8 +58,15 @@ class _QuickConnectFormState extends ConsumerState<_QuickConnectForm> {
       username: address.username,
       port: address.port,
     );
-    if (_shouldSave) await ref.read(connectionRepositoryProvider).save(profile);
-    navigator.pop(profile);
+    try {
+      if (_shouldSave) {
+        await ref.read(connectionRepositoryProvider).save(profile);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isSaving = false);
+      rethrow;
+    }
+    if (mounted) context.closeRoute(profile);
   }
 
   @override
@@ -93,6 +102,7 @@ class _QuickConnectFormState extends ConsumerState<_QuickConnectForm> {
             ShellTaktButton(
               label: l10n.connectionActionConnect,
               onPressed: _connect,
+              isLoading: _isSaving,
             ),
           ],
         ),

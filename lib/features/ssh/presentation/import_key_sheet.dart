@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/navigation/close_route.dart';
 import '../../../core/storage/secure_store.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/components/buttons.dart';
@@ -74,7 +75,6 @@ class _ImportKeyFormState extends ConsumerState<_ImportKeyForm> {
 
   Future<void> _import() async {
     final l10n = AppLocalizations.of(context);
-    final navigator = Navigator.of(context);
     setState(() {
       _isWorking = true;
       _error = null;
@@ -88,7 +88,7 @@ class _ImportKeyFormState extends ConsumerState<_ImportKeyForm> {
             passphrase: _passphrase.text,
             savePassphrase: _savesPassphrase,
           );
-      navigator.pop();
+      if (mounted) context.closeRoute();
     } on KeyImportException catch (error) {
       final isFirstQuestion =
           error.error == KeyImportError.passphrase && !_needsPassphrase;

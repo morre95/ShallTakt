@@ -7,6 +7,7 @@ import 'package:shelltakt/core/navigation/routes.dart';
 import 'package:shelltakt/core/storage/app_database.dart';
 import 'package:shelltakt/features/connections/presentation/connection_card.dart';
 import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
+import 'package:shelltakt/features/terminal/presentation/terminal_screen.dart';
 
 import '../support/app.dart';
 import '../support/builders.dart';
@@ -167,6 +168,35 @@ void main() {
       expect(store.values, isEmpty);
     });
 
+    testWidgets('saves once and closes once after two taps', (tester) async {
+      final app = await TestApp.start(tester);
+      await app.tapText(app.l10n.connectionsNew);
+      await tester.enterText(field(app.l10n.formHost), 'home.example.org');
+      await tester.enterText(field(app.l10n.formUsername), 'alex');
+      final release = app.holdDatabase();
+      await app.tapText(app.l10n.actionSave);
+      await app.tapText(app.l10n.actionSave);
+      await release();
+      expect(find.byType(ConnectionCard), findsOneWidget);
+    });
+
+    testWidgets('can be saved again after an error', (tester) async {
+      final store = MemorySecureStore()..refusesToWrite = '';
+      final app = await TestApp.start(tester, secureStore: store);
+      await app.tapText(app.l10n.connectionsNew);
+      await tester.enterText(field(app.l10n.formHost), 'home.example.org');
+      await tester.enterText(field(app.l10n.formUsername), 'alex');
+      await tester.enterText(find.byType(EditableText).at(4), 'hunter2');
+      await app.tapText(app.l10n.formSavePassword);
+      await app.tapText(app.l10n.actionSave);
+      expect(find.text(app.l10n.errorSecureStorage), findsOneWidget);
+
+      store.refusesToWrite = null;
+      await app.tapText(app.l10n.actionSave);
+      expect(find.byType(ConnectionCard), findsOneWidget);
+      expect(store.values.values, ['hunter2']);
+    });
+
     testWidgets('asks before unsaved changes are lost', (tester) async {
       final app = await TestApp.start(tester);
       await app.tapText(app.l10n.connectionsNew);
@@ -206,6 +236,36 @@ void main() {
     expect(connector.requests.single.profile.address, 'alex@10.0.0.4:2222');
     final saved = await app.savedConnections();
     expect(saved, isEmpty);
+  });
+
+  testWidgets('quick connect saves and connects once after two taps', (
+    tester,
+  ) async {
+    final connector = FakeConnector();
+    final app = await TestApp.start(tester, connector: connector);
+    await app.tapText(app.l10n.connectionsQuick);
+    await tester.enterText(find.byType(EditableText), 'alex@10.0.0.4');
+    await app.tapText(app.l10n.quickSave);
+    final release = app.holdDatabase();
+    await app.tapText(app.l10n.connectionActionConnect);
+    await app.tapText(app.l10n.connectionActionConnect);
+    await release();
+    expect(connector.requests, hasLength(1));
+    expect(await app.savedConnections(), hasLength(1));
+    expect(find.byType(TerminalScreen), findsOneWidget);
+  });
+
+  testWidgets('a snippet is saved once after two taps', (tester) async {
+    final app = await TestApp.start(tester);
+    app.container.read(routerProvider).push(Routes.newSnippet);
+    await app.settle();
+    await tester.enterText(field(app.l10n.snippetName), 'Uptime');
+    await tester.enterText(field(app.l10n.snippetCommand), 'uptime');
+    final release = app.holdDatabase();
+    await app.tapText(app.l10n.actionSave);
+    await app.tapText(app.l10n.actionSave);
+    await release();
+    expect(find.text(app.l10n.connectionsEmptyTitle), findsOneWidget);
   });
 
   testWidgets('a key whose secret stays behind is still listed', (
