@@ -65,6 +65,16 @@ class _SshAttempt {
     ],
   );
 
+  /// `none` first, to learn what the server allows. Otherwise the password goes
+  /// to servers that only take it as the answer to a question. They refuse it,
+  /// and the user is told that a correct password is wrong.
+  static const _authMethods = [
+    SSHAuthMethod.none,
+    SSHAuthMethod.publicKey,
+    SSHAuthMethod.password,
+    SSHAuthMethod.keyboardInteractive,
+  ];
+
   final SshConnector _connector;
   final ShellRequest _request;
   final AttemptTimer _timer;
@@ -146,6 +156,7 @@ class _SshAttempt {
       username: profile.username,
       algorithms: _algorithms,
       identities: identities,
+      preferredAuthMethods: _authMethods,
       onVerifyHostKeyBlob: _verifyHostKey,
       onPasswordRequest: usesPassword ? _askPassword : null,
       onUserInfoRequest: _answerChallenge,

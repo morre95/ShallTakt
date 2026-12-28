@@ -5,6 +5,7 @@ beside it. It listens on 127.0.0.1 and never opens a real shell. The accounts
 and their secrets are made up and come from the script.
 
 - password: a password.
+- questions: the same password, but only as the answer to a question.
 - code: a known key, and then a one-time code.
 """
 import asyncio
@@ -44,12 +45,16 @@ class LoginServer(asyncssh.SSHServer):
         return False
 
     def kbdint_auth_supported(self):
-        return self._username == "code"
+        return self._username in ("code", "questions")
 
     def get_kbdint_challenge(self, username, lang, submethods):
+        if username == "questions":
+            return "", "", "", [("Password: ", False)]
         return "", "Second step", "", [("Verification code: ", True)]
 
     def validate_kbdint_response(self, username, responses):
+        if username == "questions":
+            return list(responses) == [PASSWORD]
         return self._has_shown_key and list(responses) == [CODE]
 
 

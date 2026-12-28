@@ -64,6 +64,29 @@ void main() {
     });
   });
 
+  group('with a password that the server asks for as a question', () {
+    Future<ShellTransport> connect() =>
+        ssh.connect(port: port, username: 'questions');
+
+    test('asks once when it is right', () async {
+      ssh.interactor.passwords = [password];
+      await Reader(await connect()).until(r'check$ ');
+      expect(ssh.interactor.passwordRetries, [false]);
+    });
+
+    test('uses a saved one without asking', () async {
+      await ssh.credentials.savePassword(profileId, password);
+      await connect();
+      expect(ssh.interactor.passwordRetries, isEmpty);
+    });
+
+    test('gives up after three wrong ones', () async {
+      ssh.interactor.passwords = ['wrong', 'wrong', 'wrong', password];
+      await expectLater(connect(), failsWith(FailureKind.authentication));
+      expect(ssh.interactor.passwordRetries, hasLength(3));
+    });
+  });
+
   group('with a key and a one-time code', () {
     Future<ShellTransport> connect({String keyName = 'ed25519'}) =>
         ssh.connect(port: port, username: 'code', keyName: keyName);
