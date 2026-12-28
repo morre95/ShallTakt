@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/storage/secure_store.dart';
 import '../../../core/storage/tables.dart';
 import '../domain/connection_failure.dart';
 import '../domain/connection_interactor.dart';
@@ -285,7 +286,9 @@ class _SshAttempt {
         final pairs = await decodePrivateKey(pem, answer.value);
         _request.secrets.passphrase = answer.value;
         if (answer.remember) {
-          await _connector.credentials.savePassphrase(key.id, answer.value);
+          await _save(
+            () => _connector.credentials.savePassphrase(key.id, answer.value),
+          );
         }
         return pairs;
       } on SSHKeyDecryptError {
@@ -300,10 +303,22 @@ class _SshAttempt {
     if (typed == null) return;
     _request.secrets.password = typed.value;
     if (typed.remember) {
-      await _connector.credentials.savePassword(
-        _request.profile.id,
-        typed.value,
+      await _save(
+        () => _connector.credentials.savePassword(
+          _request.profile.id,
+          typed.value,
+        ),
       );
+    }
+  }
+
+  /// The secret has already done its work, so a store that refuses it is no
+  /// reason to stop. The user is told.
+  Future<void> _save(Future<void> Function() action) async {
+    try {
+      await action();
+    } on SecureStoreException {
+      _request.interactor.reportUnsavedSecret();
     }
   }
 

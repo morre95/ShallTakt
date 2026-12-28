@@ -54,4 +54,7 @@ abstract interface class ConnectionInteractor {
     ConnectionProfile profile,
     AuthChallenge challenge,
   );
+
+  /// Tells the user that a password or passphrase worked but was not saved.
+  void reportUnsavedSecret();
 }

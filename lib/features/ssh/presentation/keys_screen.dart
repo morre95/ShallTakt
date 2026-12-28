@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/app_database.dart';
+import '../../../core/storage/secure_store.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/components/buttons.dart';
 import '../../../design_system/components/dialogs.dart';
@@ -146,6 +147,11 @@ class _KeyCard extends ConsumerWidget {
       cancelLabel: l10n.actionCancel,
       confirmLabel: l10n.actionDelete,
     );
-    if (isConfirmed) await ref.read(keyRepositoryProvider).delete(sshKey);
+    if (!isConfirmed || !context.mounted) return;
+    try {
+      await ref.read(keyRepositoryProvider).delete(sshKey);
+    } on SecureStoreException {
+      if (context.mounted) showMessage(context, l10n.errorSecretNotDeleted);
+    }
   }
 }

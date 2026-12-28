@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/core/storage/app_database.dart';
+import 'package:shelltakt/core/storage/secure_store.dart';
 import 'package:shelltakt/features/ssh/data/credential_store.dart';
 import 'package:shelltakt/features/ssh/data/key_parser.dart';
 import 'package:shelltakt/features/ssh/data/key_repository.dart';
@@ -70,5 +71,12 @@ void main() {
     await keys.delete(key);
     expect(secureStore.values, isEmpty);
     expect(await keys.find(key.id), isNull);
+  });
+
+  test('still shows a key whose private part could not be deleted', () async {
+    final key = await keys.import(name: 'a', text: buildPrivateKey());
+    secureStore.refusesToDelete = true;
+    await expectLater(keys.delete(key), throwsA(isA<SecureStoreException>()));
+    expect(await keys.find(key.id), isNotNull);
   });
 }

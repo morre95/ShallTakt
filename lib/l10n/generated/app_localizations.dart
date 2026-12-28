@@ -236,6 +236,18 @@ abstract class AppLocalizations {
   /// **'The secure storage could not be opened. Clear saved passwords under Security and enter them again.'**
   String get errorSecureStorage;
 
+  /// No description provided for @errorSecretNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'It could not be saved in the secure storage. You will be asked again next time.'**
+  String get errorSecretNotSaved;
+
+  /// No description provided for @errorSecretNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'It was not deleted, because the secure storage did not answer. Try again.'**
+  String get errorSecretNotDeleted;
+
   /// No description provided for @pageNotFound.
   ///
   /// In en, this message translates to:

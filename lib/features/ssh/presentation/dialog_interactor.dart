@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/app_database.dart';
+import '../../../design_system/components/dialogs.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../domain/connection_interactor.dart';
 import '../domain/host_key.dart';
 import 'auth_dialogs.dart';
@@ -46,6 +48,13 @@ class DialogInteractor implements ConnectionInteractor {
     ConnectionProfile profile,
     AuthChallenge challenge,
   ) => _show(ChallengeDialog(profile: profile, challenge: challenge));
+
+  @override
+  void reportUnsavedSecret() {
+    final context = _navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    showMessage(context, AppLocalizations.of(context).errorSecretNotSaved);
+  }
 
   Future<T?> _show<T>(Widget dialog) {
     final result = _previous.then((_) {

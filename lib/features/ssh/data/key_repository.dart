@@ -43,16 +43,24 @@ class KeyRepository {
     );
     // Key material first: a row without a key would be unusable.
     await _credentials.savePrivateKey(key.id, normalizePem(text));
-    if (parsed.isEncrypted && savePassphrase) {
-      await _credentials.savePassphrase(key.id, passphrase!);
+    try {
+      if (parsed.isEncrypted && savePassphrase) {
+        await _credentials.savePassphrase(key.id, passphrase!);
+      }
+      await _database.into(_database.sshKeys).insert(key);
+    } catch (_) {
+      // Without the row nobody could see the key, or delete it.
+      await _credentials.deleteKey(key.id);
+      rethrow;
     }
-    await _database.into(_database.sshKeys).insert(key);
     return key;
   }
 
+  /// Key material first: when that fails the key is still listed, so the user
+  /// knows about it and can try again.
   Future<void> delete(SshKey key) async {
-    await _database.delete(_database.sshKeys).delete(key);
     await _credentials.deleteKey(key.id);
+    await _database.delete(_database.sshKeys).delete(key);
   }
 
   /// How many connections use each key.

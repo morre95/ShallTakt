@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shelltakt/core/storage/secure_store.dart';
 import 'package:shelltakt/features/ssh/data/key_parser.dart';
 import 'package:shelltakt/features/ssh/data/ssh_connector.dart';
 import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
@@ -117,6 +118,16 @@ void main() {
     test('works with a key that has a passphrase', () async {
       final shell = await connect('encrypted', passphrase: 'correct horse');
       await Reader(shell).until(r'check$ ');
+    });
+
+    test('leaves no key behind when its passphrase cannot be saved', () async {
+      ssh.secureStore.refusesToWrite = 'passphrase.';
+      await expectLater(
+        connect('encrypted', passphrase: 'correct horse'),
+        throwsA(isA<SecureStoreException>()),
+      );
+      expect(ssh.secureStore.values, isEmpty);
+      expect(await ssh.keys.watchAll().first, isEmpty);
     });
 
     test('is refused for a key the server does not know', () {

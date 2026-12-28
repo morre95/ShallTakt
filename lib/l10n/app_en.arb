@@ -23,6 +23,8 @@
   "actionHidePassword": "Hide password",
   "errorGeneric": "Something went wrong. Try again.",
   "errorSecureStorage": "The secure storage could not be opened. Clear saved passwords under Security and enter them again.",
+  "errorSecretNotSaved": "It could not be saved in the secure storage. You will be asked again next time.",
+  "errorSecretNotDeleted": "It was not deleted, because the secure storage did not answer. Try again.",
   "pageNotFound": "This page does not exist.",
   "navConnections": "Connections",
   "navSessions": "Sessions",

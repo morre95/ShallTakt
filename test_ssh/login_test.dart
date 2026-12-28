@@ -36,6 +36,15 @@ void main() {
       expect(await ssh.credentials.password(profileId), password);
     });
 
+    test('signs in even if it cannot be saved, and says so', () async {
+      ssh.secureStore.refusesToWrite = '';
+      ssh.interactor
+        ..passwords = [password]
+        ..remembersPassword = true;
+      await Reader(await connect()).until(r'check$ ');
+      expect(ssh.interactor.unsavedSecrets, 1);
+    });
+
     test('gives up after three wrong ones and saves nothing', () async {
       ssh.interactor
         ..passwords = ['wrong', 'wrong', 'wrong', password]

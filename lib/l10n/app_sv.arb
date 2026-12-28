@@ -23,6 +23,8 @@
   "actionHidePassword": "Dölj lösenord",
   "errorGeneric": "Något gick fel. Försök igen.",
   "errorSecureStorage": "Den säkra lagringen gick inte att öppna. Rensa sparade lösenord under Säkerhet och skriv in dem igen.",
+  "errorSecretNotSaved": "Det gick inte att spara i den säkra lagringen. Du får frågan igen nästa gång.",
+  "errorSecretNotDeleted": "Den togs inte bort, eftersom den säkra lagringen inte svarade. Försök igen.",
   "pageNotFound": "Sidan finns inte.",
   "navConnections": "Anslutningar",
   "navSessions": "Sessioner",

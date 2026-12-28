@@ -79,6 +79,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The secure storage could not be opened. Clear saved passwords under Security and enter them again.';
 
   @override
+  String get errorSecretNotSaved =>
+      'It could not be saved in the secure storage. You will be asked again next time.';
+
+  @override
+  String get errorSecretNotDeleted =>
+      'It was not deleted, because the secure storage did not answer. Try again.';
+
+  @override
   String get pageNotFound => 'This page does not exist.';
 
   @override

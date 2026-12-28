@@ -87,6 +87,26 @@ void main() {
       expect(find.text('Hemservern'), findsOneWidget);
     });
 
+    testWidgets('keeps a connection whose password stays behind', (
+      tester,
+    ) async {
+      final store = MemorySecureStore()..refusesToDelete = true;
+      final app = await TestApp.start(
+        tester,
+        connections: [home],
+        secureStore: store,
+      );
+      await app.tapText('Hemservern');
+      app.sendBack();
+      await app.settle();
+      await app.tap(menuOf('Hemservern'));
+      await app.tapText(app.l10n.actionDelete);
+      await app.tapText(app.l10n.actionDelete);
+      expect(find.text(app.l10n.errorSecretNotDeleted), findsOneWidget);
+      expect(find.byType(ConnectionCard), findsOneWidget);
+      expect(app.session.isConnected, isTrue);
+    });
+
     testWidgets('duplicates a connection', (tester) async {
       final app = await TestApp.start(tester, connections: [home]);
       await app.tap(menuOf('Hemservern'));
@@ -186,6 +206,21 @@ void main() {
     expect(connector.requests.single.profile.address, 'alex@10.0.0.4:2222');
     final saved = await app.savedConnections();
     expect(saved, isEmpty);
+  });
+
+  testWidgets('a key whose secret stays behind is still listed', (
+    tester,
+  ) async {
+    final store = MemorySecureStore()..refusesToDelete = true;
+    final app = await TestApp.start(tester, secureStore: store);
+    await app.database.into(app.database.sshKeys).insert(buildKey());
+    app.container.read(routerProvider).push(Routes.keys);
+    await app.settle();
+    await app.tapTooltip(app.l10n.actionMore);
+    await app.tapText(app.l10n.actionDelete);
+    await app.tapText(app.l10n.actionDelete);
+    expect(find.text(app.l10n.errorSecretNotDeleted), findsOneWidget);
+    expect(find.text('Laptop'), findsOneWidget);
   });
 
   testWidgets('the only key still has to be chosen, and can be', (

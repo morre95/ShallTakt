@@ -31,7 +31,8 @@ Matcher failsWith(FailureKind kind) =>
 /// server.
 class SshHarness {
   final database = memoryDatabase();
-  final credentials = CredentialStore(MemorySecureStore());
+  final secureStore = MemorySecureStore();
+  late final credentials = CredentialStore(secureStore);
   final interactor = FakeInteractor(trustsHost: true);
   late final keys = KeyRepository(database, credentials);
   late final hosts = TrustedHostRepository(database);

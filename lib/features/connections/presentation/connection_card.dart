@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/navigation/routes.dart';
 import '../../../core/storage/app_database.dart';
+import '../../../core/storage/secure_store.dart';
 import '../../../core/utils/time_format.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/components/dialogs.dart';
@@ -226,12 +227,15 @@ class _ConnectionMenu extends ConsumerWidget {
       confirmLabel: l10n.actionDelete,
     );
     if (!isConfirmed) return;
-    for (final session in sessions) {
-      manager.close(session.id);
+    var message = l10n.connectionDeleted(profile.name);
+    try {
+      await repository.delete(profile);
+      for (final session in sessions) {
+        manager.close(session.id);
+      }
+    } on SecureStoreException {
+      message = l10n.errorSecretNotDeleted;
     }
-    await repository.delete(profile);
-    if (context.mounted) {
-      showMessage(context, l10n.connectionDeleted(profile.name));
-    }
+    if (context.mounted) showMessage(context, message);
   }
 }

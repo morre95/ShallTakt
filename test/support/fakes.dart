@@ -108,6 +108,10 @@ class FakeInteractor implements ConnectionInteractor {
   final checks = <HostKeyCheck>[];
   final passwordRetries = <bool>[];
   final challenges = <AuthChallenge>[];
+  int unsavedSecrets = 0;
+
+  @override
+  void reportUnsavedSecret() => unsavedSecrets++;
 
   @override
   Future<bool> confirmHostKey(HostKeyCheck check) async {
@@ -147,14 +151,26 @@ class FakeInteractor implements ConnectionInteractor {
 class MemorySecureStore implements SecureStore {
   final values = <String, String>{};
 
+  /// Refuses to write keys that start with this.
+  String? refusesToWrite;
+  bool refusesToDelete = false;
+
   @override
   Future<String?> read(String key) async => values[key];
 
   @override
-  Future<void> write(String key, String value) async => values[key] = value;
+  Future<void> write(String key, String value) async {
+    if (refusesToWrite case final start? when key.startsWith(start)) {
+      throw const SecureStoreException('write');
+    }
+    values[key] = value;
+  }
 
   @override
-  Future<void> delete(String key) async => values.remove(key);
+  Future<void> delete(String key) async {
+    if (refusesToDelete) throw const SecureStoreException('delete');
+    values.remove(key);
+  }
 
   @override
   Future<Set<String>> keys() async => values.keys.toSet();

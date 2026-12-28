@@ -79,6 +79,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Den säkra lagringen gick inte att öppna. Rensa sparade lösenord under Säkerhet och skriv in dem igen.';
 
   @override
+  String get errorSecretNotSaved =>
+      'Det gick inte att spara i den säkra lagringen. Du får frågan igen nästa gång.';
+
+  @override
+  String get errorSecretNotDeleted =>
+      'Den togs inte bort, eftersom den säkra lagringen inte svarade. Försök igen.';
+
+  @override
   String get pageNotFound => 'Sidan finns inte.';
 
   @override
