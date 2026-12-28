@@ -8,6 +8,7 @@ import '../../../core/storage/app_database.dart';
 import '../../../core/storage/tables.dart';
 import '../../connections/domain/connection_profile_x.dart';
 import '../../editor/application/command_editor_controller.dart';
+import '../../editor/application/draft_completer.dart';
 import '../../keyboard/application/keyboard_controller.dart';
 import '../../keyboard/domain/toolbar_key.dart';
 import '../../ssh/domain/connection_failure.dart';
@@ -21,6 +22,7 @@ import '../../terminal/domain/output_guard.dart';
 import '../../terminal/domain/terminal_text.dart';
 import '../../terminal/domain/word_separators.dart';
 import '../domain/prompt_tracker.dart';
+import '../domain/shell_folder.dart';
 
 enum SessionStatus {
   disconnected,
@@ -102,12 +104,18 @@ class TerminalSession extends ChangeNotifier {
   final void Function(TerminalSession session, String command)? onCommand;
 
   late final Terminal terminal;
-  late final _guard = OutputGuard(terminal);
+  late final _guard = OutputGuard(terminal, onFolder: _folder.onReport);
   final selection = TerminalController();
   final editor = CommandEditorController();
+  late final completer = DraftCompleter(
+    editor,
+    openFiles: openFiles,
+    shellFolder: () => _folder.path,
+  );
   final keyboard = KeyboardController();
   final _secrets = SessionSecrets();
   final _prompt = PromptTracker();
+  final _folder = ShellFolder();
 
   ConnectionProfile _profile;
   String _label;
@@ -180,6 +188,7 @@ class TerminalSession extends ChangeNotifier {
   set mode(InputMode value) {
     if (_mode == value) return;
     _mode = value;
+    completer.dismiss();
     notifyListeners();
   }
 
@@ -310,6 +319,7 @@ class TerminalSession extends ChangeNotifier {
     _transport = transport;
     _hasConnected = true;
     _forgetPrompt();
+    _folder.reset();
     _guard.reset();
     // The decoder keeps the start of a character that was split between
     // packets, and replaces bytes that are not UTF-8.
@@ -364,6 +374,7 @@ class TerminalSession extends ChangeNotifier {
   void _onEnd(ShellTransport transport, ShellEnd end) {
     if (_isDisposed || !identical(_transport, transport)) return;
     _transport = null;
+    completer.onDisconnected();
     _forgetPrompt();
     _disconnectedAt = DateTime.now();
     terminal.write(_resetModes);
@@ -500,6 +511,11 @@ class TerminalSession extends ChangeNotifier {
   void paste(String text) =>
       _send(encodePaste(text, bracketed: terminal.bracketedPasteMode));
 
+  /// Whether the shell could take the tabs in the draft for the Tab key, and
+  /// complete what is before them unseen. Not every shell can be told not to.
+  bool get mayCompleteTabs =>
+      editor.text.text.contains('\t') && !terminal.bracketedPasteMode;
+
   /// Sends the draft to the shell. Only the Run button and the shortcut the
   /// user has configured call this. Returns false and keeps the draft when
   /// nothing could be sent.
@@ -527,8 +543,10 @@ class TerminalSession extends ChangeNotifier {
     pressControl('L');
   }
 
-  void _send(String data) =>
-      _transport?.write(Uint8List.fromList(utf8.encode(data)));
+  void _send(String data) {
+    _folder.onSend(data);
+    _transport?.write(Uint8List.fromList(utf8.encode(data)));
+  }
 
   /// The keyboard animation changes the height many times. The server only
   /// needs to know the final size.
@@ -560,6 +578,7 @@ class TerminalSession extends ChangeNotifier {
     terminal.onOutput = null;
     terminal.onResize = null;
     selection.dispose();
+    completer.dispose();
     editor.dispose();
     keyboard.dispose();
     super.dispose();

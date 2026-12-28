@@ -16,6 +16,7 @@ class DemoShell {
   }
 
   static const _prompt =
+      '\x1b]7;file://shelltakt/home/demo\x07'
       '\x1b[1;32mdemo@shelltakt\x1b[0m:\x1b[1;34m~\x1b[0m\$ ';
   static const _greeting =
       '\x1b[1;35mShellTakt demo\x1b[0m\r\n'

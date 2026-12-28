@@ -11,13 +11,16 @@ import 'package:xterm/xterm.dart';
 /// not know. It also loses track of its rows in some cases. Sequences are told
 /// apart like in a VT500: https://vt100.net/emu/dec_ansi_parser
 class OutputGuard {
-  OutputGuard(this._terminal);
+  OutputGuard(this._terminal, {this._onFolder});
 
   /// Far more than any screen, and small enough to count with.
   static const _maxNumber = 9999;
 
   /// Longer than any sequence that means something.
   static const _maxBodyLength = 256;
+
+  /// Longer than the path of any folder, also when it is encoded.
+  static const _maxCommandLength = 16 * 1024;
 
   static const _escape = 0x1b;
   static const _cancel = 0x18;
@@ -28,6 +31,10 @@ class OutputGuard {
   static final _csi = RegExp(r'^([<=>?]?)([0-9:;]*)$');
 
   final Terminal _terminal;
+
+  /// Called when the shell reports which folder it is in. The report has not
+  /// been checked.
+  final void Function(String report)? _onFolder;
 
   /// What the terminal has not been given yet.
   final _ready = StringBuffer();
@@ -92,11 +99,17 @@ class OutputGuard {
   bool _take(int char) {
     switch (char) {
       case _escape:
+        if (_state == _State.command) _endCommand();
         _begin(_State.escape);
       case _cancel || _substitute:
         _state = _State.text;
       case _ when _state == _State.string:
         if (char == _bell) _state = _State.text;
+      case _bell when _state == _State.command:
+        _endCommand();
+        _state = _State.text;
+      case _ when _state == _State.command:
+        if (_body.length < _maxCommandLength) _body.writeCharCode(char);
       case < 0x20:
         // Works in the middle of a sequence too.
         _ready.writeCharCode(char);
@@ -120,8 +133,10 @@ class OutputGuard {
     switch ('$_body$text') {
       case '[':
         _begin(_State.csi);
-      case ']' || 'P' || 'X' || '^' || '_':
-        // Titles, colors, the clipboard, images and messages. None is used.
+      case ']':
+        _begin(_State.command);
+      case 'P' || 'X' || '^' || '_':
+        // Images and messages. None is used.
         _begin(_State.string);
       case '7' || 'D' || 'E' || 'H' || 'M' || '=' || '>':
         _ready.write('\x1b$text');
@@ -130,6 +145,15 @@ class OutputGuard {
         _keepCursorInside();
       case final body when body.length == 2 && '()'.contains(body[0]):
         _ready.write('\x1b$body');
+    }
+  }
+
+  /// Titles, colors, links and the clipboard are thrown away. Only the folder of
+  /// the shell is used.
+  void _endCommand() {
+    final command = _body.toString();
+    if (command.startsWith('7;') && command.length < _maxCommandLength) {
+      _onFolder?.call(command.substring(2));
     }
   }
 
@@ -270,6 +294,9 @@ enum _State {
 
   /// After ESC [
   csi,
+
+  /// After ESC ]
+  command,
 
   /// Something with contents of any length, which is thrown away.
   string,

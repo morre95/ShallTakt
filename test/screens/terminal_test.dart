@@ -6,6 +6,8 @@ import 'package:shelltakt/app/router.dart';
 import 'package:shelltakt/core/navigation/routes.dart';
 import 'package:shelltakt/core/storage/tables.dart';
 import 'package:shelltakt/features/connections/domain/connection_profile_x.dart';
+import 'package:shelltakt/features/demo/demo_files.dart';
+import 'package:shelltakt/features/editor/presentation/completion_bar.dart';
 import 'package:shelltakt/features/editor/presentation/editor_field.dart';
 import 'package:shelltakt/features/keyboard/presentation/terminal_key.dart';
 import 'package:shelltakt/features/settings/domain/app_settings.dart';
@@ -42,6 +44,11 @@ void main() {
     of: find.byType(EditorField),
     matching: find.byType(EditableText),
   );
+
+  Future<void> pressTab(TestApp app) async {
+    await app.tap(key('Tab'));
+    await app.settleReads();
+  }
 
   Future<void> receive(TestApp app, String text) async {
     connector.last.emit(text);
@@ -195,13 +202,127 @@ void main() {
 
     testWidgets('a hardware Tab then Enter runs nothing', (tester) async {
       final app = await openTerminal(tester);
-      await tester.enterText(editor(), 'rm -r /srv/da');
+      await tester.enterText(editor(), 'rm -r ~/we');
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await app.settle();
+      await app.settleReads();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await app.settle();
       expect(connector.last.sent, isEmpty);
-      expect(app.session.editor.text.text, 'rm -r /srv/da\t');
+      expect(app.session.editor.text.text, 'rm -r ~/webb/');
+      final field = tester.widget<EditableText>(editor());
+      expect(field.focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('the Tab key completes, and a suggestion can be tapped', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      await tester.enterText(editor(), 'cat ~/webb/');
+      final height = tester.getSize(find.byType(TerminalViewport)).height;
+      await pressTab(app);
+      expect(find.text('css/'), findsOneWidget);
+      // The shell must not be told about another size each time.
+      expect(tester.getSize(find.byType(TerminalViewport)).height, height);
+
+      await app.tapText('index.html');
+      expect(app.session.editor.text.text, 'cat ~/webb/index.html ');
+      expect(find.text('css/'), findsNothing);
+      expect(connector.last.sent, isEmpty);
+      final field = tester.widget<EditableText>(editor());
+      expect(field.focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('a tab from the system keyboard completes too', (tester) async {
+      final app = await openTerminal(tester);
+      await tester.enterText(editor(), 'cat ~/no');
+      await tester.enterText(editor(), 'cat ~/no\t');
+      await app.settleReads();
+      expect(app.session.editor.text.text, 'cat ~/notes.txt ');
+    });
+
+    testWidgets('Tab finds what has been run before', (tester) async {
+      final app = await openTerminal(tester);
+      await tester.enterText(editor(), 'systemctl status nginx');
+      await app.settle();
+      await app.tapText(app.l10n.editorRun);
+      connector.last.clearSent();
+      await tester.enterText(editor(), 'sys');
+      await pressTab(app);
+      expect(app.session.editor.text.text, 'systemctl status nginx');
+      expect(connector.last.sent, isEmpty);
+    });
+
+    testWidgets('says why Tab found nothing until something is done', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      await tester.enterText(editor(), 'cat no');
+      await pressTab(app);
+      expect(find.text(app.l10n.editorFolderUnknown), findsOneWidget);
+      await app.tap(find.byType(TerminalViewport));
+      expect(find.text(app.l10n.editorFolderUnknown), findsNothing);
+    });
+
+    testWidgets('leaves the answer to a password prompt alone', (tester) async {
+      final app = await openTerminal(tester);
+      await receive(app, '[sudo] password for alex: ');
+      var questions = 0;
+      connector.last.files = () async {
+        questions++;
+        return DemoFiles();
+      };
+      await tester.enterText(editor(), 'x /home/demo/no');
+      await pressTab(app);
+      expect(app.session.editor.text.text, 'x /home/demo/no');
+      expect(questions, 0);
+    });
+
+    testWidgets('Tab with Alt still goes to the shell', (tester) async {
+      final app = await openTerminal(tester);
+      await tester.enterText(editor(), 'cat ~/no');
+      await app.tap(key('Alt'));
+      await app.tap(key('Tab'));
+      expect(connector.last.sent, '\x1b\t');
+      expect(app.session.editor.text.text, 'cat ~/no');
+    });
+
+    group('with tabs in the draft', () {
+      Future<TestApp> runTabs(WidgetTester tester, {String output = ''}) async {
+        final app = await openTerminal(tester);
+        await receive(app, output);
+        app.session.editor.replaceAll('do\n\tls');
+        await app.settle();
+        await app.tapText(app.l10n.editorRunFull);
+        return app;
+      }
+
+      testWidgets('asks when the shell could complete them', (tester) async {
+        final app = await runTabs(tester);
+        expect(find.text(app.l10n.editorTabsTitle), findsOneWidget);
+        expect(connector.last.sent, isEmpty);
+        await app.tapText(app.l10n.editorTabsReplace);
+        expect(connector.last.sent, 'do\r    ls\r');
+      });
+
+      testWidgets('sends them as text when the user wants to', (tester) async {
+        final app = await runTabs(tester);
+        await app.tapText(app.l10n.editorTabsKeep);
+        expect(connector.last.sent, 'do\r\x16\tls\r');
+      });
+
+      testWidgets('keeps the draft when the user backs out', (tester) async {
+        final app = await runTabs(tester);
+        app.sendBack();
+        await app.settle();
+        expect(connector.last.sent, isEmpty);
+        expect(app.session.editor.text.text, 'do\n\tls');
+      });
+
+      testWidgets('does not ask with bracketed paste', (tester) async {
+        final app = await runTabs(tester, output: '\x1b[?2004h');
+        expect(find.text(app.l10n.editorTabsTitle), findsNothing);
+        expect(connector.last.sent, '\x1b[200~do\n\tls\x1b[201~\r');
+      });
     });
 
     testWidgets('Shift and Tab leaves the editor, not the mode', (
@@ -348,6 +469,22 @@ void main() {
         ..receiveReset()
         ..insert('c');
       expect(connector.last.sent, 'abc');
+    });
+
+    testWidgets('Tab goes to the shell from every keyboard', (tester) async {
+      final app = await openDirect(tester);
+      final keyboard = SystemKeyboard(tester);
+      'cat ~/no'.split('').forEach(keyboard.insert);
+      connector.last.clearSent();
+      await app.tap(key('Tab'));
+      expect(connector.last.sent, '\t');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      expect(connector.last.sent, '\t\t');
+      keyboard.insert('\t');
+      expect(connector.last.sent, '\t\t\t');
+      expect(app.session.completer.state, isNull);
+      expect(app.session.editor.text.text, isEmpty);
+      expect(find.byType(CompletionBar), findsNothing);
     });
 
     testWidgets('an armed Ctrl applies to the system keyboard', (tester) async {

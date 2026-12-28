@@ -674,6 +674,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'The last command does not seem to have finished. What you run now may go to it.';
 
   @override
+  String get editorCompleting => 'Reading the folder…';
+
+  @override
+  String get editorNoSuggestions => 'No suggestions';
+
+  @override
+  String get editorFolderUnknown =>
+      'The shell does not say which folder it is in. Start with / or ~/.';
+
+  @override
+  String editorSuggestions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suggestions',
+      one: '1 suggestion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editorTabsTitle => 'Send the tabs?';
+
+  @override
+  String get editorTabsBody =>
+      'What is waiting on the server may take them for the Tab key, and complete a word before you have seen it.';
+
+  @override
+  String get editorTabsKeep => 'Send as they are';
+
+  @override
+  String get editorTabsReplace => 'Use spaces';
+
+  @override
   String get editorDraftReplaceTitle => 'Replace the draft?';
 
   @override

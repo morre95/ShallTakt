@@ -5,9 +5,11 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelltakt/core/storage/app_database.dart';
 import 'package:shelltakt/core/storage/tables.dart';
+import 'package:shelltakt/features/editor/application/draft_completer.dart';
 import 'package:shelltakt/features/keyboard/domain/toolbar_key.dart';
 import 'package:shelltakt/features/sessions/application/terminal_session.dart';
 import 'package:shelltakt/features/ssh/domain/connection_failure.dart';
+import 'package:shelltakt/features/ssh/domain/remote_files.dart';
 import 'package:shelltakt/features/ssh/domain/shell_transport.dart';
 
 import '../support/builders.dart';
@@ -630,6 +632,85 @@ void main() {
         expect(connector.last.sent, 'alex\r');
       });
     });
+  });
+
+  group('completing the draft', () {
+    const prompt = '\x1b]7;file://home/home/demo\x07alex@home:~\$ ';
+
+    Future<void> tab(TerminalSession session) =>
+        session.completer.complete(() async => const []);
+
+    test('sends nothing to the shell', () async {
+      final session = await connected();
+      session.editor.replaceAll('cat ~/no');
+      await tab(session);
+      expect(session.editor.text.text, 'cat ~/notes.txt ');
+      expect(connector.last.sent, isEmpty);
+    });
+
+    test('follows the folder that the shell reports', () async {
+      final session = await connected();
+      await receive(prompt);
+      session.editor.replaceAll('cat no');
+      await tab(session);
+      expect(session.editor.text.text, 'cat notes.txt ');
+
+      // Nobody knows where the shell is until it says so again.
+      session.runDraft();
+      session.editor.replaceAll('cat no');
+      await tab(session);
+      expect(session.completer.state, isA<CompletionNeedsFolder>());
+      await receive(prompt);
+      await tab(session);
+      expect(session.editor.text.text, 'cat notes.txt ');
+    });
+
+    test('forgets the folder of an earlier shell', () async {
+      final session = await connected();
+      await receive(prompt);
+      connector.last.end(ShellEnd.exited);
+      await pumpEventQueue();
+      await session.connect();
+      session.editor.replaceAll('cat no');
+      await tab(session);
+      expect(session.completer.state, isA<CompletionNeedsFolder>());
+    });
+
+    test('says so when there is no connection', () async {
+      final session = await connected();
+      connector.last.end(ShellEnd.exited);
+      await pumpEventQueue();
+      session.editor.replaceAll('cat ~/no');
+      await tab(session);
+      expect(
+        session.completer.state,
+        isA<CompletionFailed>().having(
+          (state) => state.error,
+          'error',
+          FilesError.disconnected,
+        ),
+      );
+    });
+
+    test('is over when the mode changes', () async {
+      final session = await connected();
+      session.editor.replaceAll('ls ~/x');
+      await tab(session);
+      expect(session.completer.state, isNotNull);
+      session.mode = InputMode.direct;
+      expect(session.completer.state, isNull);
+    });
+  });
+
+  test('Tab in direct mode always goes to the shell', () async {
+    final session = await connected();
+    session
+      ..mode = InputMode.direct
+      ..typeText('cat no')
+      ..pressSpecial(SpecialKey.tab)
+      ..pressSpecial(SpecialKey.tab, shift: true);
+    expect(connector.last.sent, 'cat no\t\x1b[Z');
+    expect(session.completer.state, isNull);
   });
 
   test('tells the server about the final size only', () {

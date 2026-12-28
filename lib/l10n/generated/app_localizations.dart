@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1243,6 +1240,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The last command does not seem to have finished. What you run now may go to it.'**
   String get editorBusy;
+
+  /// No description provided for @editorCompleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the folder…'**
+  String get editorCompleting;
+
+  /// No description provided for @editorNoSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestions'**
+  String get editorNoSuggestions;
+
+  /// No description provided for @editorFolderUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The shell does not say which folder it is in. Start with / or ~/.'**
+  String get editorFolderUnknown;
+
+  /// No description provided for @editorSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 suggestion} other{{count} suggestions}}'**
+  String editorSuggestions(int count);
+
+  /// No description provided for @editorTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the tabs?'**
+  String get editorTabsTitle;
+
+  /// No description provided for @editorTabsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What is waiting on the server may take them for the Tab key, and complete a word before you have seen it.'**
+  String get editorTabsBody;
+
+  /// No description provided for @editorTabsKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Send as they are'**
+  String get editorTabsKeep;
+
+  /// No description provided for @editorTabsReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Use spaces'**
+  String get editorTabsReplace;
 
   /// No description provided for @editorDraftReplaceTitle.
   ///

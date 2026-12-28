@@ -135,6 +135,13 @@ class TestApp {
     }
   }
 
+  /// Like [settle], for what reads a stream only once. That ends on the real
+  /// event loop, which stands still in a test.
+  Future<void> settleReads() async {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await settle();
+  }
+
   Future<void> tap(Finder finder) async {
     await tester.tap(finder);
     await settle();

@@ -109,6 +109,35 @@ void main() {
           expectFits(tester, route);
         }
       });
+
+      testWidgets('what Tab found is in view above the keyboard', (
+        tester,
+      ) async {
+        final app = await start(tester);
+        await app.tapText(connections.last.name);
+        await app.showKeyboard(height: 200);
+
+        Future<void> expectAnswers(String draft) async {
+          for (final (word, answer) in [
+            ('ls ~/webb/', 'css/'),
+            ('ls webb', app.l10n.editorFolderUnknown),
+          ]) {
+            app.session.editor.replaceAll('$draft$word');
+            await app.session.completer.complete(() async => const []);
+            await app.settle();
+            expectFits(tester, '$draft$word');
+            expectVisible(tester, find.text(answer).last);
+          }
+        }
+
+        await expectAnswers('');
+        await expectAnswers('echo a\n' * 8);
+        app.container
+            .read(routerProvider)
+            .push(Routes.terminalEditor(app.session.id));
+        await app.settle();
+        await expectAnswers('echo a\n' * 8);
+      });
     });
   }
 

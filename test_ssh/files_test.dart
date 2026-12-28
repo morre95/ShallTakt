@@ -6,6 +6,8 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shelltakt/features/editor/application/command_editor_controller.dart';
+import 'package:shelltakt/features/editor/application/draft_completer.dart';
 import 'package:shelltakt/features/ssh/domain/remote_files.dart';
 import 'package:shelltakt/features/ssh/domain/shell_transport.dart';
 
@@ -68,6 +70,32 @@ void main() {
     for (final file in (await files.list(path ?? shared.path)).files)
       file.name: file,
   };
+
+  test('Tab completes a draft with names from the server', () async {
+    place('my notes.txt');
+    Directory(pathOf('sub')).createSync();
+    final editor = CommandEditorController();
+    final completer = DraftCompleter(
+      editor,
+      openFiles: transport.openFiles,
+      shellFolder: () => shared.path,
+    );
+    addTearDown(() {
+      completer.dispose();
+      editor.dispose();
+    });
+    Future<String> tabIn(String draft) async {
+      editor.replaceAll(draft);
+      await completer.complete(() async => const []);
+      return editor.text.text;
+    }
+
+    expect(await tabIn('cat ~/my'), r'cat ~/my\ notes.txt ');
+    expect(await tabIn("cat '${shared.path}/m"), endsWith("/my notes.txt' "));
+    expect(await tabIn('ls s'), 'ls sub/');
+    await tabIn('ls ~/nowhere/x');
+    expect(completer.state, isA<CompletionNotFound>());
+  });
 
   group('a folder', () {
     test('is the one the server starts in', () async {

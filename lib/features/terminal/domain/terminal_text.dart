@@ -68,12 +68,13 @@ String encodePaste(String text, {required bool bracketed}) {
 /// Bytes that run [command] from the editor in the interactive shell.
 ///
 /// With bracketed paste the shell receives several lines as one unit, and tabs
-/// are not taken for completion.
+/// are not taken for completion. Without it, Ctrl+V tells most shells to take
+/// the tab after it as it is.
 String encodeCommand(String command, {required bool bracketed}) {
   final safe = stripControlCharacters(command);
   final needsBrackets = safe.contains('\n') || safe.contains('\t');
   if (bracketed && needsBrackets) return '$_pasteStart$safe$_pasteEnd\r';
-  final typed = safe.replaceAll('\n', '\r');
+  final typed = safe.replaceAll('\n', '\r').replaceAll('\t', '\x16\t');
   return typed.endsWith('\r') ? typed : '$typed\r';
 }
 
