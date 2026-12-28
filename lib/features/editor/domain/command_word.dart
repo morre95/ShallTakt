@@ -141,7 +141,7 @@ class _Reader {
 
 /// Characters that mean nothing special to any common shell. Everything
 /// outside ASCII is one of them.
-final _plain = RegExp(r'[A-Za-z0-9_./,+@%:-]|[^\x00-\x7f]');
+final _plain = RegExp(r'[A-Za-z0-9_./,+@:-]|[^\x00-\x7f]');
 
 /// [text] as it has to be written to continue a word that is quoted like
 /// [quoting]. Null when that cannot be done.
@@ -150,12 +150,17 @@ String? quoteForShell(String text, Quoting quoting) => switch (quoting) {
     RegExp('.', dotAll: true),
     (match) => _plain.hasMatch(match[0]!) ? match[0]! : '\\${match[0]}',
   ),
-  Quoting.single => text.replaceAll("'", r"'\''"),
+  // Between quotes fish reads a backslash and a backtick in its own way. All
+  // shells agree on them outside the quotes.
+  Quoting.single => text.replaceAllMapped(
+    RegExp(r"['\\]"),
+    (match) => "'\\${match[0]}'",
+  ),
   // Between double quotes bash looks for earlier commands after an
   // exclamation mark, and keeps a backslash in front of it.
   Quoting.double when text.contains('!') => null,
   Quoting.double => text.replaceAllMapped(
     RegExp(r'[$`"\\]'),
-    (match) => '\\${match[0]}',
+    (match) => match[0] == '`' ? r'"\`"' : '\\${match[0]}',
   ),
 };

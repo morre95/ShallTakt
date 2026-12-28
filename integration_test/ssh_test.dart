@@ -11,6 +11,7 @@ import 'package:shelltakt/features/connections/data/connection_repository.dart';
 import 'package:shelltakt/features/ssh/data/key_repository.dart';
 import 'package:shelltakt/features/ssh/data/trusted_host_repository.dart';
 import 'package:shelltakt/features/ssh/domain/shell_transport.dart';
+import 'package:shelltakt/features/terminal/presentation/terminal_viewport.dart';
 
 import '../test/support/builders.dart';
 import 'support.dart';
@@ -30,8 +31,9 @@ void main() {
   /// Leaves nothing behind on the device.
   Future<void> withSession(
     WidgetTester tester,
-    Future<void> Function(DeviceApp app) body,
-  ) async {
+    Future<void> Function(DeviceApp app) body, {
+    bool useTmux = false,
+  }) async {
     final app = await DeviceApp.start(tester);
     final connections = app.container.read(connectionRepositoryProvider);
     final keys = app.container.read(keyRepositoryProvider);
@@ -40,12 +42,17 @@ void main() {
       name: 'integration test',
       text: utf8.decode(base64Decode(_key)),
     );
-    final profile = buildProfile(
-      id: 'ssh-integration-test',
-      host: _host,
-      port: _port,
-      username: _user,
-    ).copyWith(authMethod: AuthMethod.privateKey, keyId: Value(key.id));
+    final profile =
+        buildProfile(
+          id: 'ssh-integration-test',
+          host: _host,
+          port: _port,
+          username: _user,
+        ).copyWith(
+          authMethod: AuthMethod.privateKey,
+          keyId: Value(key.id),
+          useTmux: useTmux,
+        );
     try {
       await connections.save(profile);
       await app.tap(find.text(profile.name));
@@ -53,7 +60,7 @@ void main() {
       expect(find.textContaining(_fingerprint), findsOneWidget);
       expect(app.session.isConnected, isFalse);
       await app.tap(find.text(app.l10n.hostKeyTrust));
-      await app.waitForOutput(r'check$ ');
+      await app.waitForOutput(r'check$');
       await body(app);
       app.session.disconnect();
       await tester.pump(const Duration(seconds: 1));
@@ -96,6 +103,19 @@ void main() {
       expect(app.session.editor.text.text, 'echo draft');
       await app.tap(find.text(app.l10n.editorRun));
       await app.waitForOutput('\ndraft');
+    });
+  });
+
+  testWidgets('a swipe in tmux leaves the command line alone', (tester) async {
+    await withSession(tester, useTmux: true, (app) async {
+      if (!app.session.isFullScreenProgram) {
+        return markTestSkipped('tmux is not installed on the computer');
+      }
+      expect(find.text(app.l10n.editorAppRunning), findsNothing);
+      await tester.drag(find.byType(TerminalViewport), const Offset(-60, 200));
+      await tester.pump(const Duration(milliseconds: 350));
+      await app.run('echo räksmörgås');
+      await app.waitForOutput('\nräksmörgås');
     });
   });
 

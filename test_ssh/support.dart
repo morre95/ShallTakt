@@ -44,6 +44,7 @@ class SshHarness {
     String? keyName,
     String? passphrase,
     int keepAliveSeconds = 0,
+    bool useTmux = false,
     CancelSignal? cancel,
     void Function(ConnectionStage stage)? onStage,
     SocketOpener openSocket = SSHSocket.connect,
@@ -66,6 +67,7 @@ class SshHarness {
           keyId: Value(key?.id),
           keepAliveSeconds: keepAliveSeconds,
           timeoutSeconds: 5,
+          useTmux: useTmux,
         );
     final transport =
         await SshConnector(

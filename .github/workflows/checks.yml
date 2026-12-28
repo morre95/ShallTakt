@@ -36,6 +36,8 @@ jobs:
         run: flutter analyze --no-pub
       - name: Unit and widget tests
         run: flutter test --no-pub
+      # Without tmux its tests would be skipped.
+      - run: sudo apt-get update && sudo apt-get install --yes tmux
       - name: SSH against real servers
         run: tool/ssh_check.sh
       - name: Skills and documents

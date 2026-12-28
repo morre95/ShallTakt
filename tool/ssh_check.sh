@@ -24,6 +24,8 @@ servers=()
 
 cleanup() {
   ((${#servers[@]})) && kill "${servers[@]}" 2>/dev/null || true
+  # By its path, so that it can never be the tmux this script was started in.
+  tmux -S "$work/tmux-$(id -u)/default" kill-server 2>/dev/null || true
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -59,6 +61,8 @@ for sftp_server in /usr/lib/{ssh,openssh}/sftp-server /usr/libexec/{,openssh/}sf
 done
 [[ -x $sftp_server ]] || { echo "OpenSSH's sftp-server is missing." >&2; exit 69; }
 mkdir "$work/files"
+# tmux 3.8 has the mouse on unless told otherwise. Older servers have it off.
+echo 'set -g mouse off' >"$work/.tmux.conf"
 
 # Runs instead of whatever the client asks for, unless that is SFTP.
 cat >"$work/shell.sh" <<'SHELL'
@@ -66,6 +70,14 @@ cat >"$work/shell.sh" <<'SHELL'
 case $SSH_ORIGINAL_COMMAND in
   # A test can turn off what other servers lack.
   */sftp-server*) exec $SSH_ORIGINAL_COMMAND $(cat "${0%/*}/sftp_options" 2>/dev/null) ;;
+  # The app's own command, in a tmux apart from the user's, on a server that does
+  # not say which letters it can show. This script is the shell inside it too.
+  *'exec tmux '*)
+    command=$SSH_ORIGINAL_COMMAND
+    unset SSH_ORIGINAL_COMMAND LANG LC_ALL LC_CTYPE XDG_CONFIG_HOME
+    export SHELL="$0" HOME="${0%/*}" TMUX_TMPDIR="${0%/*}"
+    exec sh -c "$command"
+    ;;
 esac
 echo ready
 while printf 'check$ ' && IFS= read -r line; do

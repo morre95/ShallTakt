@@ -417,6 +417,29 @@ void main() {
       });
     });
 
+    test('notices a program that has the screen again', () {
+      fakeAsync((async) {
+        final session = buildSession(
+          connector,
+          reconnect: (isEnabled: true, attempts: 3),
+        );
+        unawaited(session.connect());
+        async.flushMicrotasks();
+        connector.last.emit('\x1b[?1049h');
+        connector.last.end(ShellEnd.lost);
+        async.elapse(const Duration(seconds: 2));
+        expect(session.isConnected, isTrue);
+
+        var changes = 0;
+        session.addListener(() => changes++);
+        connector.last.emit('\x1b[?1049h');
+        async.elapse(const Duration(seconds: 1));
+        expect(session.isFullScreenProgram, isTrue);
+        expect(changes, 1);
+        session.dispose();
+      });
+    });
+
     test('gives up after the chosen number of attempts', () {
       fakeAsync((async) {
         const refused = ConnectionFailure(FailureKind.refused);

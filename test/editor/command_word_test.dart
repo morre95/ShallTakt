@@ -94,6 +94,12 @@ void main() {
     }
   });
 
+  test('what fish reads in its own way is written outside the quotes', () {
+    expect(quoteForShell(r'a\b', Quoting.single), r"a'\\'b");
+    expect(quoteForShell('a`b', Quoting.double), r'a"\`"b');
+    expect(quoteForShell('%self', Quoting.none), r'\%self');
+  });
+
   test('an exclamation mark cannot be written between double quotes', () {
     expect(quoteForShell('a!b', Quoting.double), isNull);
     expect(quoteForShell('a!b', Quoting.single), 'a!b');
