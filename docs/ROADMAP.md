@@ -39,7 +39,7 @@ connection, both input modes, terminal keys, debug APK.
 | The same, tried with the clipboard of a real keyboard app | Requires manual verification |
 | A note when the last command does not seem to have finished | Completed |
 | History, snippets, private sessions | Completed |
-| `vim`, `nano`, `htop`, `less` in daily use | Requires manual verification |
+| `vim`, `nano`, `htop`, `less` in direct mode | Completed |
 
 ## 0.4.0 Several sessions
 

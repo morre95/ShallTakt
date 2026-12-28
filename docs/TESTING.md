@@ -114,6 +114,25 @@ been on a phone, only on Linux with Flutter 3.44.1:
 By hand on that emulator, in tmux with the keyboard open: swipes with `adb` followed by
 a command, at 360 × 800, in landscape and with double text size.
 
+`vim`, `nano`, `htop` and `less` were used in direct mode, the same day:
+
+- On the phone, in tmux, with an app from before the corrections above: typing å, ä
+  and ö with Samsung's keyboard, Esc, Ctrl, the arrows and the function keys in the
+  app's rows, searching, saving, filtering, swiping in `less`, and turning the phone
+  in `vim` and `htop`.
+- On the emulator, without tmux, with the corrections: the same programs, selecting
+  text in `less` after it had scrolled, and Tab, which the shell completed.
+
+Tab in the editor was pressed as a key from `adb` on the emulator, against OpenSSH with
+fish 4.0, zsh 5.9, ksh93 and bash 5.2 as login shells. Paths that start with `~/` or
+`/` were completed in all four. Only fish says which folder it is in without being set
+up for it, so in the others the app asks for a full path.
+
+Seven shells read 812 quoted names back, from a script and typed in a terminal: bash,
+zsh, fish, ksh93, mksh, dash and BusyBox. fish read 17 of them wrong, with a backslash
+between single quotes, a backtick between double quotes, or `%self`. After the
+correction all seven left every name unchanged.
+
 By hand for 0.1.0, against the local server: importing a key with a
 passphrase through the file picker, Test connection, both input modes with Gboard,
 rotation, the back button, the background service with its notification, a dropped
@@ -123,8 +142,8 @@ connection with automatic reconnect, and the app lock with a PIN.
 
 Physical phones beyond what is said above, Android versions other than 16 and 17,
 text from the clipboard of a keyboard app, cloud storage in the file picker, password
-login against OpenSSH, Tab in the editor on a device and with zsh, fish and ksh, a
-swipe in tmux on a phone, tmux with the mouse on, IPv6, fingerprint and face,
+login against OpenSSH, Tab in the editor with a physical keyboard, a swipe in tmux on
+a phone, tmux with the mouse on, IPv6, fingerprint and face,
 TalkBack, sessions that last for hours, and iOS. [ROADMAP](ROADMAP.md) keeps track of
 them.
 
