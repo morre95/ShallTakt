@@ -37,6 +37,16 @@ void main() {
     expect(tracker.isReady('>>> '), isTrue);
   });
 
+  test('knows the shell again after a question or a program', () {
+    tracker
+      ..onRun(r'alex@home:~$ ')
+      ..onRun('Continue? [Y/n] ');
+    expect(tracker.isReady(r'alex@home:~$ '), isTrue);
+    tracker.onRun('>>> ');
+    expect(tracker.isReady(r'alex@home:~$ '), isTrue);
+    expect(tracker.isReady('Unpacking...'), isFalse);
+  });
+
   test('keeps the prompt when a command is typed ahead', () {
     tracker
       ..onRun(r'alex@home:~$ ')

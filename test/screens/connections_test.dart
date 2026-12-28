@@ -268,6 +268,23 @@ void main() {
     expect(find.text(app.l10n.connectionsEmptyTitle), findsOneWidget);
   });
 
+  testWidgets('a corrected address is used when trying again', (tester) async {
+    final connector = FakeConnector([
+      const ConnectionFailure(FailureKind.hostNotFound),
+    ]);
+    final app = await TestApp.start(
+      tester,
+      connections: [home],
+      connector: connector,
+    );
+    await app.tapText('Hemservern');
+    await app.tapText(app.l10n.failureEditConnection);
+    await tester.enterText(field(app.l10n.formHost), 'new.example.org');
+    await app.tapText(app.l10n.actionSave);
+    await app.tapText(app.l10n.actionRetry);
+    expect(connector.requests.last.profile.host, 'new.example.org');
+  });
+
   testWidgets('a key whose secret stays behind is still listed', (
     tester,
   ) async {

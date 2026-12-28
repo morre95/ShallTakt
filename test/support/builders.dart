@@ -34,6 +34,7 @@ TerminalSession buildSession(
   ConnectionProfile? profile,
   ReconnectPolicy reconnect = (isEnabled: false, attempts: 0),
   bool isPrivate = false,
+  Future<ConnectionProfile?> Function()? findSavedProfile,
   void Function(TerminalSession session, String command)? onCommand,
 }) => TerminalSession(
   id: 'session',
@@ -45,6 +46,7 @@ TerminalSession buildSession(
   scrollbackLines: 1000,
   defaultMode: InputMode.editor,
   isPrivate: isPrivate,
+  findSavedProfile: findSavedProfile,
   onCommand: onCommand,
 );
 

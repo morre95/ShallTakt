@@ -6,6 +6,7 @@ import 'package:xterm/xterm.dart';
 
 import '../../../core/storage/app_database.dart';
 import '../../../core/storage/tables.dart';
+import '../../connections/domain/connection_profile_x.dart';
 import '../../editor/application/command_editor_controller.dart';
 import '../../keyboard/application/keyboard_controller.dart';
 import '../../keyboard/domain/toolbar_key.dart';
@@ -49,7 +50,7 @@ typedef ReconnectPolicy = ({bool isEnabled, int attempts});
 class TerminalSession extends ChangeNotifier {
   TerminalSession({
     required this.id,
-    required this.profile,
+    required this._profile,
     required this._label,
     required this._connector,
     required this._interactor,
@@ -57,9 +58,10 @@ class TerminalSession extends ChangeNotifier {
     required int scrollbackLines,
     required InputMode defaultMode,
     this._isPrivate = false,
+    this._findSavedProfile,
     this.onConnected,
     this.onCommand,
-  }) : _mode = profile.inputMode ?? defaultMode {
+  }) : _mode = _profile.inputMode ?? defaultMode {
     terminal = Terminal(
       maxLines: scrollbackLines,
       platform: TerminalTargetPlatform.linux,
@@ -79,15 +81,20 @@ class TerminalSession extends ChangeNotifier {
   static const _resizeDelay = Duration(milliseconds: 80);
   static const _maxReconnectDelay = Duration(seconds: 15);
 
+  /// An attempt without a network costs next to nothing. The phone may still
+  /// reach a computer on its own hotspot or cable.
+  static const _offlineReconnectDelay = Duration(seconds: 30);
+
   /// Most commands are done before this, and need no comment.
   static const _busyDelay = Duration(seconds: 1);
 
   final String id;
-  final ConnectionProfile profile;
-
   final ShellConnector _connector;
   final ConnectionInteractor _interactor;
   final ReconnectPolicy Function() _reconnectPolicy;
+
+  /// Reads the connection as it is saved now. Null when it has been deleted.
+  final Future<ConnectionProfile?> Function()? _findSavedProfile;
   final void Function(TerminalSession session)? onConnected;
 
   /// Called for commands that may be added to the history.
@@ -100,6 +107,7 @@ class TerminalSession extends ChangeNotifier {
   final _secrets = SessionSecrets();
   final _prompt = PromptTracker();
 
+  ConnectionProfile _profile;
   String _label;
   SessionStatus _status = SessionStatus.disconnected;
   ConnectionFailure? _failure;
@@ -118,6 +126,9 @@ class TerminalSession extends ChangeNotifier {
   Timer? _resizeTimer;
   Timer? _busyTimer;
   Completer<void>? _retryNow;
+
+  /// The connection as it was when the user last asked to connect.
+  ConnectionProfile get profile => _profile;
 
   /// Name shown to the user. Numbered at first when a server has several
   /// sessions.
@@ -182,8 +193,10 @@ class TerminalSession extends ChangeNotifier {
     if (_status.isBusy || isConnected) return;
     _reconnectAttempt = 0;
     _setStatus(SessionStatus.connecting);
-    final failure = await _attempt();
-    if (failure != null) {
+    final cancel = _cancel = CancelSignal();
+    final failure = await _attempt(cancel, usesSavedProfile: true);
+    // The user may have cancelled this attempt and started another one.
+    if (failure != null && identical(_cancel, cancel)) {
       _setStatus(
         _hasConnected ? SessionStatus.disconnected : SessionStatus.failed,
         failure: failure,
@@ -230,8 +243,14 @@ class TerminalSession extends ChangeNotifier {
   }
 
   /// Returns null on success.
-  Future<ConnectionFailure?> _attempt() async {
-    final cancel = _cancel = CancelSignal();
+  Future<ConnectionFailure?> _attempt(
+    CancelSignal cancel, {
+    bool usesSavedProfile = false,
+  }) async {
+    if (usesSavedProfile) await _updateProfile();
+    if (_isDisposed || cancel.isCancelled) {
+      return const ConnectionFailure(FailureKind.cancelled);
+    }
     try {
       final transport = await _connector.connect(
         ShellRequest(
@@ -240,7 +259,9 @@ class TerminalSession extends ChangeNotifier {
           rows: terminal.viewHeight,
           secrets: _secrets,
           interactor: _interactor,
-          onStage: _onStage,
+          onStage: (stage) {
+            if (!cancel.isCancelled) _onStage(stage);
+          },
           cancel: cancel,
         ),
       );
@@ -255,6 +276,23 @@ class TerminalSession extends ChangeNotifier {
       if (failure.kind == FailureKind.authentication) _secrets.clear();
       return failure;
     }
+  }
+
+  /// Takes over what the user has corrected in the connection. Only when the
+  /// user asks to connect: a session that reconnects by itself must not turn up
+  /// on another server.
+  Future<void> _updateProfile() async {
+    final saved = await _findSavedProfile?.call();
+    if (saved == null || _isDisposed) return;
+    final old = _profile;
+    _profile = saved;
+    if (_label == old.name) _label = saved.name;
+    // What was typed for one account must never be sent to another.
+    final isSameAccount =
+        old.address == saved.address &&
+        old.authMethod == saved.authMethod &&
+        old.keyId == saved.keyId;
+    if (!isSameAccount) _secrets.clear();
   }
 
   void _onStage(ConnectionStage stage) {
@@ -340,22 +378,29 @@ class TerminalSession extends ChangeNotifier {
     ConnectionFailure failure = const ConnectionFailure(FailureKind.lost);
     final policy = _reconnectPolicy();
     if (policy.isEnabled) {
-      for (var attempt = 1; attempt <= policy.attempts; attempt++) {
+      for (var attempt = 1; attempt <= policy.attempts;) {
         _reconnectAttempt = attempt;
         _setStatus(SessionStatus.reconnecting);
         final cancel = _cancel = CancelSignal();
         final retryNow = _retryNow = Completer<void>();
-        await Future.any([
-          // Without a network an attempt can only fail.
-          if (!_isOffline) Future<void>.delayed(_delayBefore(attempt)),
-          retryNow.future,
-          cancel.whenCancelled,
-        ]);
+        final isOffline = _isOffline;
+        final timer = Timer(
+          isOffline ? _offlineReconnectDelay : _delayBefore(attempt),
+          () {
+            if (!retryNow.isCompleted) retryNow.complete();
+          },
+        );
+        await Future.any([retryNow.future, cancel.whenCancelled]);
+        timer.cancel();
         if (_isDisposed || cancel.isCancelled) return;
-        final result = await _attempt();
-        if (result == null || _isDisposed) return;
+        final result = await _attempt(cancel);
+        if (result == null || _isDisposed || !identical(_cancel, cancel)) {
+          return;
+        }
         failure = result;
         if (!result.isTransient) break;
+        // Waiting for a network must not use up the attempts.
+        if (!isOffline) attempt++;
       }
     }
     if (_status == SessionStatus.disconnected) return;

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shelltakt/core/storage/app_database.dart';
 import 'package:shelltakt/core/storage/tables.dart';
 import 'package:shelltakt/features/keyboard/domain/toolbar_key.dart';
 import 'package:shelltakt/features/sessions/application/terminal_session.dart';
@@ -64,11 +65,116 @@ void main() {
       final session = buildSession(connector);
       addTearDown(session.dispose);
       final attempt = session.connect();
+      await pumpEventQueue();
       await session.disconnect();
       connector.gate!.complete();
       await attempt;
       expect(connector.last.isClosed, isTrue);
       expect(session.isConnected, isFalse);
+    });
+
+    test('does not let a cancelled attempt disturb the next one', () async {
+      connector = FakeConnector([
+        FakeTransport(),
+        const ConnectionFailure(FailureKind.refused),
+      ]);
+      final slow = connector.gate = Completer();
+      final session = buildSession(connector);
+      addTearDown(session.dispose);
+      final first = session.connect();
+      await pumpEventQueue();
+      await session.disconnect();
+      connector.gate = null;
+      await session.connect();
+      slow.complete();
+      await first;
+      expect(session.isConnected, isTrue);
+      expect(session.failure, isNull);
+      expect(connector.requests, hasLength(2));
+    });
+  });
+
+  group('a connection that was edited', () {
+    late ConnectionProfile saved;
+    const refused = ConnectionFailure(FailureKind.refused);
+
+    setUp(() => saved = buildProfile());
+
+    TerminalSession build({ReconnectPolicy? reconnect}) => buildSession(
+      connector,
+      findSavedProfile: () async => saved,
+      reconnect: reconnect ?? (isEnabled: false, attempts: 0),
+    );
+
+    test('is used when the user connects again', () async {
+      connector = FakeConnector([refused]);
+      final session = build();
+      addTearDown(session.dispose);
+      await session.connect();
+      saved = buildProfile(name: 'Nya servern', host: 'new.example.org');
+      await session.connect();
+      expect(connector.requests.last.profile.host, 'new.example.org');
+      expect(session.profile.host, 'new.example.org');
+      expect(session.label, 'Nya servern');
+    });
+
+    test('never gets the password of the old address', () async {
+      connector = FakeConnector([refused, refused]);
+      final session = build();
+      addTearDown(session.dispose);
+      await session.connect();
+      connector.requests.last.secrets.password = 'made up';
+
+      saved = buildProfile(name: 'Only another name');
+      await session.connect();
+      expect(connector.requests.last.secrets.password, 'made up');
+
+      saved = buildProfile(host: 'new.example.org');
+      await session.connect();
+      expect(connector.requests.last.secrets.password, isNull);
+    });
+
+    test('is left alone when the session reconnects by itself', () {
+      fakeAsync((async) {
+        final session = build(reconnect: (isEnabled: true, attempts: 3));
+        unawaited(session.connect());
+        async.flushMicrotasks();
+        saved = buildProfile(host: 'new.example.org');
+        connector.last.end(ShellEnd.lost);
+        async.elapse(const Duration(seconds: 2));
+        expect(session.isConnected, isTrue);
+        expect(connector.requests, hasLength(2));
+        expect(connector.requests.last.profile.host, 'home.example.org');
+        session.dispose();
+      });
+    });
+
+    test('that was deleted keeps working in an open session', () async {
+      connector = FakeConnector([refused]);
+      final session = buildSession(
+        connector,
+        findSavedProfile: () async => null,
+      );
+      addTearDown(session.dispose);
+      await session.connect();
+      await session.connect();
+      expect(session.isConnected, isTrue);
+      expect(connector.requests.last.profile.host, 'home.example.org');
+    });
+
+    test('is not connected to after the user cancelled', () async {
+      final reading = Completer<ConnectionProfile?>();
+      final session = buildSession(
+        connector,
+        findSavedProfile: () => reading.future,
+      );
+      addTearDown(session.dispose);
+      final attempt = session.connect();
+      await session.disconnect();
+      reading.complete(saved);
+      await attempt;
+      expect(connector.requests, isEmpty);
+      expect(session.status, SessionStatus.failed);
     });
   });
 
@@ -373,17 +479,27 @@ void main() {
     });
 
     test('waits for a network without using up attempts', () {
-      withSession((async, session) {
+      withSession(failures: List.filled(120, refused), (async, session) {
         session.onNetworkChanged(isAvailable: false);
         connector.last.end(ShellEnd.lost);
         async.elapse(const Duration(hours: 1));
         expect(session.isWaitingForNetwork, isTrue);
-        expect(connector.requests, hasLength(1));
+        expect(connector.requests, hasLength(121));
 
         session.onNetworkChanged(isAvailable: true);
         async.flushMicrotasks();
         expect(session.isConnected, isTrue);
         expect(connector.last.sent, isEmpty);
+      });
+    });
+
+    test('reaches a computer that needs no network', () {
+      // On the phone's own hotspot, or at the other end of a cable.
+      withSession((async, session) {
+        session.onNetworkChanged(isAvailable: false);
+        connector.last.end(ShellEnd.lost);
+        async.elapse(const Duration(minutes: 1));
+        expect(session.isConnected, isTrue);
       });
     });
 
@@ -473,6 +589,20 @@ void main() {
         run(async, session, 'cd /tmp');
         connector.last.emit(r'alex@home:/tmp$ ');
         async.elapse(const Duration(seconds: 5));
+        expect(session.isBusy, isFalse);
+      });
+    });
+
+    test('is over when the prompt is back after a question', () {
+      withPrompt((async, session) {
+        run(async, session, 'apt upgrade');
+        connector.last.emit('Continue? [Y/n] ');
+        async.elapse(const Duration(seconds: 2));
+        expect(session.isBusy, isTrue);
+
+        run(async, session, 'y');
+        connector.last.emit('done\r\nalex@home:~\$ ');
+        async.elapse(const Duration(seconds: 2));
         expect(session.isBusy, isFalse);
       });
     });

@@ -82,6 +82,9 @@ class SessionManager extends Notifier<SessionsState> {
       scrollbackLines: settings.terminal.scrollbackLines,
       defaultMode: settings.keyboard.defaultMode,
       isPrivate: settings.security.privateSessions,
+      findSavedProfile: profile.isSaved
+          ? () => ref.read(connectionRepositoryProvider).find(profile.id)
+          : null,
       onConnected: _onConnected,
       onCommand: _onCommand,
     );
