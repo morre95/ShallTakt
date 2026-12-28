@@ -148,13 +148,15 @@ Future<T?> showShellTaktSheet<T>(
   ),
 );
 
-/// Lets the user pick one of a few values. Null when nothing changed.
+/// Lets the user pick one of a few values. Null when nothing changed, or when
+/// the user went on with [action], a way to add a value that is missing.
 Future<T?> pickOption<T>(
   BuildContext context, {
   required String title,
   required List<T> options,
   required T? selected,
   required String Function(T option) labelOf,
+  ({IconData icon, String label, VoidCallback onTap})? action,
 }) => showShellTaktSheet<T>(
   context,
   title: title,
@@ -169,6 +171,19 @@ Future<T?> pickOption<T>(
             title: Text(labelOf(option)),
             // Reports a tap on the current value too, so it closes the sheet.
             toggleable: true,
+          ),
+        if (action != null)
+          ListTile(
+            // As wide as a radio button, so that the texts line up.
+            leading: SizedBox.square(
+              dimension: AppSpacing.s40,
+              child: Icon(action.icon),
+            ),
+            title: Text(action.label),
+            onTap: () {
+              Navigator.pop(context);
+              action.onTap();
+            },
           ),
       ],
     ),

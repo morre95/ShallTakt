@@ -1,9 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/navigation/routes.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/storage/tables.dart';
 import '../../../design_system/app_theme.dart';
@@ -17,6 +15,7 @@ import '../../editor/presentation/input_mode_switch.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
 import '../../ssh/data/key_repository.dart';
+import '../../ssh/presentation/import_key_sheet.dart';
 
 /// How to sign in: password or key.
 class AuthenticationSection extends ConsumerWidget {
@@ -109,7 +108,7 @@ class AuthenticationSection extends ConsumerWidget {
                 label: selected?.name ?? l10n.formKeyNone,
                 supporting: keys.isEmpty ? l10n.formKeyMissing : selected?.type,
                 onTap: () => keys.isEmpty
-                    ? context.push(Routes.keys)
+                    ? _importKey(context)
                     : _chooseKey(context, l10n, keys, selected),
               ),
             ],
@@ -138,7 +137,17 @@ class AuthenticationSection extends ConsumerWidget {
       options: keys,
       selected: selected,
       labelOf: (key) => '${key.name} (${key.type})',
+      action: (
+        icon: Icons.add_rounded,
+        label: l10n.keysImport,
+        onTap: () => _importKey(context),
+      ),
     );
+    if (key != null) onKeyChanged(key.id);
+  }
+
+  Future<void> _importKey(BuildContext context) async {
+    final key = await showImportKeySheet(context);
     if (key != null) onKeyChanged(key.id);
   }
 }

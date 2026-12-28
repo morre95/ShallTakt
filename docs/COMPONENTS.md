@@ -27,7 +27,7 @@ Look here before you build a new widget. If one nearly fits, extend it.
 | `confirmAction` | "Are you sure?" |
 | `askForName` | A new name for something, or a name for something new |
 | `showShellTaktSheet` | A sheet from the bottom |
-| `pickOption` | Choosing one of a few values |
+| `pickOption` | Choosing one of a few values, with `action` for adding one that is missing |
 | `showMessage` | A short message at the bottom. Call it on the `ScaffoldMessengerState` when the screen may be gone by then |
 
 ## In the features
