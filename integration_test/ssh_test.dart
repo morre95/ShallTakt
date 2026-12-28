@@ -111,7 +111,7 @@ void main() {
       if (!app.session.isFullScreenProgram) {
         return markTestSkipped('tmux is not installed on the computer');
       }
-      expect(find.text(app.l10n.editorAppRunning), findsNothing);
+      expect(find.byTooltip(app.l10n.editorAppRunning), findsNothing);
       await tester.drag(find.byType(TerminalViewport), const Offset(-60, 200));
       await tester.pump(const Duration(milliseconds: 350));
       await app.run('echo räksmörgås');

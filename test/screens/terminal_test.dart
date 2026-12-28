@@ -372,10 +372,34 @@ void main() {
       expect(find.text(app.l10n.editorPasswordPrompt), findsOneWidget);
     });
 
-    testWidgets('warns when a program has the screen', (tester) async {
-      final app = await openTerminal(tester);
-      await receive(app, '\x1b[?1049h');
-      expect(find.text(app.l10n.editorAppRunning), findsOneWidget);
+    group('when a program has the screen', () {
+      testWidgets('says so without taking room from it', (tester) async {
+        final app = await openTerminal(tester);
+        final before = tester.getSize(find.byType(TerminalViewport));
+        await receive(app, '\x1b[?1049h');
+        expect(find.byTooltip(app.l10n.editorAppRunning), findsOneWidget);
+        expect(tester.getSize(find.byType(TerminalViewport)), before);
+      });
+
+      testWidgets('explains it on a tap, and the editor keeps focus', (
+        tester,
+      ) async {
+        final app = await openTerminal(tester);
+        await app.tap(editor());
+        await receive(app, '\x1b[?1049h');
+        expect(find.text(app.l10n.editorAppRunning), findsNothing);
+        await app.tapTooltip(app.l10n.editorAppRunning);
+        expect(find.text(app.l10n.editorAppRunning), findsOneWidget);
+        expect(tester.testTextInput.isVisible, isTrue);
+      });
+
+      testWidgets('says nothing in direct mode', (tester) async {
+        final app = await openTerminal(tester);
+        await receive(app, '\x1b[?1049h');
+        app.session.mode = InputMode.direct;
+        await app.settle();
+        expect(find.byTooltip(app.l10n.editorAppRunning), findsNothing);
+      });
     });
 
     group('in the tmux that the app started', () {
@@ -384,7 +408,7 @@ void main() {
       testWidgets('does not say that a program has the screen', (tester) async {
         final app = await openTerminal(tester, profile: profile);
         await receive(app, '\x1b[?1049h');
-        expect(find.text(app.l10n.editorAppRunning), findsNothing);
+        expect(find.byTooltip(app.l10n.editorAppRunning), findsNothing);
       });
 
       testWidgets('warns about a password prompt', (tester) async {

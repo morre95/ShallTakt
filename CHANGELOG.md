@@ -24,6 +24,11 @@ Follows [Keep a Changelog](https://keepachangelog.com) and semantic versioning.
 - Import key in the list where a connection chooses its key. The new key is chosen
   at once, and the rest of the form is kept.
 
+### Changed
+
+- The note that a program has the screen is an icon next to the mode switch. A tap
+  shows the text. The note used to take two rows from the program.
+
 ### Fixed
 
 - Tab on a hardware keyboard stays in the editor. It used to move to the Run
