@@ -211,6 +211,19 @@ void main() {
       expect(notifications, 1);
     });
 
+    test('goes on after a color that is cut short', () async {
+      final session = await connected();
+      await receive('\x1b[38mstill here');
+      expect(session.lastLine, 'still here');
+    });
+
+    test('never lets the server change the size', () async {
+      final session = await connected();
+      final width = session.terminal.viewWidth;
+      await receive('\x1b[8;5;500t');
+      expect(session.terminal.viewWidth, width);
+    });
+
     test('never answers clipboard or title sequences', () async {
       await connected();
       connector.last.clearSent();

@@ -17,6 +17,7 @@ import '../../ssh/domain/shell_transport.dart';
 import '../../terminal/domain/buffer_text.dart';
 import '../../terminal/domain/key_encoder.dart';
 import '../../terminal/domain/mouse_encoder.dart';
+import '../../terminal/domain/output_guard.dart';
 import '../../terminal/domain/terminal_text.dart';
 import '../../terminal/domain/word_separators.dart';
 import '../domain/prompt_tracker.dart';
@@ -101,6 +102,7 @@ class TerminalSession extends ChangeNotifier {
   final void Function(TerminalSession session, String command)? onCommand;
 
   late final Terminal terminal;
+  late final _guard = OutputGuard(terminal);
   final selection = TerminalController();
   final editor = CommandEditorController();
   final keyboard = KeyboardController();
@@ -308,6 +310,7 @@ class TerminalSession extends ChangeNotifier {
     _transport = transport;
     _hasConnected = true;
     _forgetPrompt();
+    _guard.reset();
     // The decoder keeps the start of a character that was split between
     // packets, and replaces bytes that are not UTF-8.
     final decoder = const Utf8Decoder(
@@ -322,7 +325,7 @@ class TerminalSession extends ChangeNotifier {
 
   void _onOutput(String text) {
     if (_isDisposed) return;
-    terminal.write(text);
+    _guard.write(text);
     final line = terminal.buffer.textBeforeCursor;
     _watchPrompt(line);
     final wasAtPasswordPrompt = _isAtPasswordPrompt;
@@ -530,6 +533,7 @@ class TerminalSession extends ChangeNotifier {
   /// The keyboard animation changes the height many times. The server only
   /// needs to know the final size.
   void _onResize(int columns, int rows, int pixelWidth, int pixelHeight) {
+    _guard.onResize(columns);
     _resizeTimer?.cancel();
     _resizeTimer = Timer(
       _resizeDelay,
