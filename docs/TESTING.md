@@ -78,8 +78,8 @@ lines. What a screen reader is given was read with `uiautomator`, not heard.
 Neovim, top and btop print. The screens were identical. After selection in
 full-screen programs was corrected, the same was done with recordings of less, tmux
 and Neovim, also on a screen that became lower. The screens were identical again, and
-every row could be selected. The SSH tests and the tests on an emulator have not been
-run since then.
+every row could be selected. The SSH tests have passed on GitHub since then. The tests
+on an emulator have not been run again.
 
 By hand for 0.1.0, against the local server: importing a key with a
 passphrase through the file picker, Test connection, both input modes with Gboard,
