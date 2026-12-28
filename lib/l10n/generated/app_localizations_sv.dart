@@ -529,6 +529,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get terminalWaitingForNetwork =>
+      'Inget nätverk. Återansluter när det är tillbaka. Tidigare kommandon körs inte om.';
+
+  @override
   String get terminalMenuSnippets => 'Snippets';
 
   @override
@@ -659,6 +663,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get editorPasswordPrompt =>
       'Det här ser ut som en lösenordsfråga. Texten sparas inte i historiken.';
+
+  @override
+  String get editorBusy =>
+      'Det förra kommandot verkar inte vara klart. Det du kör nu kan hamna i det.';
 
   @override
   String get editorDraftReplaceTitle => 'Ersätta utkastet?';
@@ -959,6 +967,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get sessionCloseBody =>
       'Program som körs i terminalen avslutas. Dina andra sessioner påverkas inte.';
+
+  @override
+  String get sessionRenameTitle => 'Byt namn på sessionen';
+
+  @override
+  String get sessionRenameBody =>
+      'Namnet gäller så länge sessionen är öppen. Den sparade anslutningen ändras inte.';
 
   @override
   String get sessionCloseDontAsk => 'Fråga inte igen';
@@ -1544,6 +1559,32 @@ class AppLocalizationsSv extends AppLocalizations {
   String get notificationChannel => 'Öppna sessioner';
 
   @override
+  String notificationDisconnect(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Koppla från alla',
+      one: 'Koppla från',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String disconnectAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Koppla från $count sessioner?',
+      one: 'Koppla från sessionen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get disconnectAllBody =>
+      'Program som körs i terminalen avslutas. Det som står i terminalen finns kvar att läsa.';
+
+  @override
   String get selectionStart => 'Markera utdata';
 
   @override
@@ -1596,4 +1637,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get formUnsavedKeep => 'Fortsätt redigera';
+
+  @override
+  String get actionRename => 'Byt namn';
 }

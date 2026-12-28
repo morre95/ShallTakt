@@ -344,6 +344,151 @@ void main() {
     });
   });
 
+  group('changing network', () {
+    const keepTrying = (isEnabled: true, attempts: 2);
+    const refused = ConnectionFailure(FailureKind.refused);
+
+    /// Runs [body] with a session that is connected.
+    void withSession(
+      void Function(FakeAsync async, TerminalSession session) body, {
+      ReconnectPolicy reconnect = keepTrying,
+      List<ConnectionFailure> failures = const [],
+    }) => fakeAsync((async) {
+      connector = FakeConnector([FakeTransport(), ...failures]);
+      final session = buildSession(connector, reconnect: reconnect);
+      unawaited(session.connect());
+      async.flushMicrotasks();
+      body(async, session);
+      session.dispose();
+    });
+
+    test('checks at once that the connection still works', () {
+      withSession((async, session) {
+        session.onNetworkChanged(isAvailable: false);
+        expect(connector.last.aliveChecks, 0);
+        session.onNetworkChanged(isAvailable: true);
+        expect(connector.last.aliveChecks, 1);
+        expect(session.isConnected, isTrue);
+      });
+    });
+
+    test('waits for a network without using up attempts', () {
+      withSession((async, session) {
+        session.onNetworkChanged(isAvailable: false);
+        connector.last.end(ShellEnd.lost);
+        async.elapse(const Duration(hours: 1));
+        expect(session.isWaitingForNetwork, isTrue);
+        expect(connector.requests, hasLength(1));
+
+        session.onNetworkChanged(isAvailable: true);
+        async.flushMicrotasks();
+        expect(session.isConnected, isTrue);
+        expect(connector.last.sent, isEmpty);
+      });
+    });
+
+    test('tries again after it had given up', () {
+      withSession(failures: const [refused, refused], (async, session) {
+        connector.last.end(ShellEnd.lost);
+        async.elapse(const Duration(minutes: 1));
+        expect(session.status, SessionStatus.disconnected);
+
+        session.onNetworkChanged(isAvailable: true);
+        async.elapse(const Duration(seconds: 2));
+        expect(session.isConnected, isTrue);
+      });
+    });
+
+    test('leaves a session alone that the user disconnected', () {
+      withSession((async, session) {
+        unawaited(session.disconnect());
+        async.flushMicrotasks();
+        session.onNetworkChanged(isAvailable: true);
+        async.elapse(const Duration(minutes: 1));
+        expect(session.status, SessionStatus.disconnected);
+        expect(connector.requests, hasLength(1));
+      });
+    });
+
+    test('can be cancelled while it waits', () {
+      withSession((async, session) {
+        session.onNetworkChanged(isAvailable: false);
+        connector.last.end(ShellEnd.lost);
+        async.flushMicrotasks();
+        unawaited(session.disconnect());
+        async.flushMicrotasks();
+        session.onNetworkChanged(isAvailable: true);
+        async.elapse(const Duration(minutes: 1));
+        expect(session.status, SessionStatus.disconnected);
+        expect(connector.requests, hasLength(1));
+      });
+    });
+
+    test('does not reconnect when the user has turned that off', () {
+      withSession(reconnect: (isEnabled: false, attempts: 5), (async, session) {
+        connector.last.end(ShellEnd.lost);
+        async.flushMicrotasks();
+        session.onNetworkChanged(isAvailable: true);
+        async.elapse(const Duration(minutes: 1));
+        expect(connector.requests, hasLength(1));
+      });
+    });
+  });
+
+  group('a command that has not finished', () {
+    void run(FakeAsync async, TerminalSession session, String command) {
+      session.editor.replaceAll(command);
+      session.runDraft();
+      connector.last.emit('$command\r\n');
+      async.flushMicrotasks();
+    }
+
+    void withPrompt(
+      void Function(FakeAsync async, TerminalSession session) body,
+    ) => fakeAsync((async) {
+      final session = buildSession(connector);
+      unawaited(session.connect());
+      async.flushMicrotasks();
+      connector.last.emit(r'alex@home:~$ ');
+      async.flushMicrotasks();
+      body(async, session);
+      session.dispose();
+    });
+
+    test('is noticed after a while, and until the prompt is back', () {
+      withPrompt((async, session) {
+        run(async, session, 'make');
+        expect(session.isBusy, isFalse);
+        async.elapse(const Duration(seconds: 2));
+        expect(session.isBusy, isTrue);
+
+        connector.last.emit('done\r\nalex@home:~\$ ');
+        async.flushMicrotasks();
+        expect(session.isBusy, isFalse);
+      });
+    });
+
+    test('never flickers for a quick command', () {
+      withPrompt((async, session) {
+        run(async, session, 'cd /tmp');
+        connector.last.emit(r'alex@home:/tmp$ ');
+        async.elapse(const Duration(seconds: 5));
+        expect(session.isBusy, isFalse);
+      });
+    });
+
+    test('does not hold back what the user runs', () {
+      withPrompt((async, session) {
+        run(async, session, 'read name');
+        async.elapse(const Duration(seconds: 2));
+        connector.last.clearSent();
+        session.editor.replaceAll('alex');
+        expect(session.runDraft(), isTrue);
+        expect(connector.last.sent, 'alex\r');
+      });
+    });
+  });
+
   test('tells the server about the final size only', () {
     fakeAsync((async) {
       final session = buildSession(connector);

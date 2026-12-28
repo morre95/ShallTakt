@@ -149,6 +149,7 @@
   "terminalEnded": "Sessionen är avslutad.",
   "terminalReconnect": "Återanslut",
   "terminalReconnecting": "Återansluter, försök {attempt} av {max}. Tidigare kommandon körs inte om.",
+  "terminalWaitingForNetwork": "Inget nätverk. Återansluter när det är tillbaka. Tidigare kommandon körs inte om.",
   "terminalMenuSnippets": "Snippets",
   "terminalMenuHistory": "Kommandohistorik",
   "terminalMenuPrivate": "Privat session",
@@ -187,6 +188,7 @@
   "editorLines": "{name}, {count, plural, =1{1 rad} other{{count} rader}}",
   "editorAppRunning": "Ett program använder hela skärmen. Kommandot går till programmet, inte till skalet.",
   "editorPasswordPrompt": "Det här ser ut som en lösenordsfråga. Texten sparas inte i historiken.",
+  "editorBusy": "Det förra kommandot verkar inte vara klart. Det du kör nu kan hamna i det.",
   "editorDraftReplaceTitle": "Ersätta utkastet?",
   "editorDraftReplaceBody": "Det finns redan text i editorn.",
   "editorDraftReplace": "Ersätt",
@@ -271,6 +273,8 @@
   "sessionLostAt": "Anslutningen bröts {time}",
   "sessionCloseTitle": "Stäng sessionen {name}?",
   "sessionCloseBody": "Program som körs i terminalen avslutas. Dina andra sessioner påverkas inte.",
+  "sessionRenameTitle": "Byt namn på sessionen",
+  "sessionRenameBody": "Namnet gäller så länge sessionen är öppen. Den sparade anslutningen ändras inte.",
   "sessionCloseDontAsk": "Fråga inte igen",
   "sessionCloseConfirm": "Stäng session",
   "sessionNoOutput": "Ingen utdata än",
@@ -443,6 +447,9 @@
   "notificationTitle": "{count, plural, =1{1 öppen SSH-session} other{{count} öppna SSH-sessioner}}",
   "notificationBody": "Tryck för att gå tillbaka till terminalen",
   "notificationChannel": "Öppna sessioner",
+  "notificationDisconnect": "{count, plural, =1{Koppla från} other{Koppla från alla}}",
+  "disconnectAllTitle": "{count, plural, =1{Koppla från sessionen?} other{Koppla från {count} sessioner?}}",
+  "disconnectAllBody": "Program som körs i terminalen avslutas. Det som står i terminalen finns kvar att läsa.",
   "selectionStart": "Markera utdata",
   "keyWithControl": "Kontroll {letter}",
   "terminalConnectingTo": "Ansluter till {address}",
@@ -455,5 +462,6 @@
   "formUnsavedTitle": "Kasta ändringarna?",
   "formUnsavedBody": "Det du har ändrat sparas inte.",
   "formUnsavedDiscard": "Kasta",
-  "formUnsavedKeep": "Fortsätt redigera"
+  "formUnsavedKeep": "Fortsätt redigera",
+  "actionRename": "Byt namn"
 }

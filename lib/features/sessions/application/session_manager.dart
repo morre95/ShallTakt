@@ -38,9 +38,15 @@ class SessionsState {
 
   int get connectedCount => sessions.where((s) => s.isConnected).length;
 
-  /// Connected sessions that use the network, which the demo does not.
-  int get remoteConnectedCount =>
-      sessions.where((s) => s.isConnected && !s.profile.isDemo).length;
+  /// Sessions that use the network, which the demo does not.
+  Iterable<TerminalSession> get remote =>
+      sessions.where((s) => !s.profile.isDemo);
+
+  /// Sessions that Android must not suspend. One that reconnects counts, or it
+  /// would never get the chance to.
+  int get backgroundCount => remote
+      .where((s) => s.isConnected || s.status == SessionStatus.reconnecting)
+      .length;
 }
 
 /// Chooses how to reach a connection. Overridden in tests.
@@ -106,6 +112,23 @@ class SessionManager extends Notifier<SessionsState> {
       ref.read(memoryHistoryProvider).forget(session.profile.id);
     }
   }
+
+  void onNetworkChanged({required bool isAvailable}) {
+    for (final session in state.remote) {
+      session.onNetworkChanged(isAvailable: isAvailable);
+    }
+  }
+
+  /// Called when the app is shown again.
+  void recoverAll() {
+    for (final session in state.remote) {
+      session.recover();
+    }
+  }
+
+  /// Keeps the sessions open, so their output can still be read.
+  Future<void> disconnectAll() =>
+      Future.wait([for (final session in state.remote) session.disconnect()]);
 
   /// The first session keeps the plain name; the next ones get the lowest free
   /// number.

@@ -1,6 +1,7 @@
 package app.shelltakt.mobile
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -14,6 +15,8 @@ import io.flutter.plugin.common.MethodChannel
 /** A FragmentActivity, because the biometric prompt needs one. */
 class MainActivity : FlutterFragmentActivity() {
     private var permissionResult: MethodChannel.Result? = null
+    private var channel: MethodChannel? = null
+    private var networkMonitor: NetworkMonitor? = null
 
     private val permissionRequest =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
@@ -37,8 +40,25 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
-            .setMethodCallHandler(::onMethodCall)
+        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+            .also { it.setMethodCallHandler(::onMethodCall) }
+        networkMonitor = NetworkMonitor(this) { isAvailable ->
+            channel?.invokeMethod(if (isAvailable) "networkAvailable" else "networkLost", null)
+        }.also { it.start() }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        networkMonitor?.stop()
+        networkMonitor = null
+        channel = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // The app asks before it does anything, because other apps can send
+        // this too.
+        if (intent.action == ACTION_DISCONNECT) channel?.invokeMethod("disconnectRequested", null)
     }
 
     private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -58,6 +78,7 @@ class MainActivity : FlutterFragmentActivity() {
                     title = call.argument<String>("title").orEmpty(),
                     body = call.argument<String>("body").orEmpty(),
                     channelName = call.argument<String>("channelName").orEmpty(),
+                    disconnectLabel = call.argument<String>("disconnectLabel").orEmpty(),
                 )
                 result.success(null)
             }
@@ -84,8 +105,11 @@ class MainActivity : FlutterFragmentActivity() {
         permissionRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    private companion object {
+    companion object {
+        /** Sent by the button in the notification of [SessionService]. */
+        const val ACTION_DISCONNECT = "app.shelltakt.mobile.DISCONNECT"
+
         /** Must match lib/core/platform/device_service.dart. */
-        const val CHANNEL = "app.shelltakt.mobile/device"
+        private const val CHANNEL = "app.shelltakt.mobile/device"
     }
 }

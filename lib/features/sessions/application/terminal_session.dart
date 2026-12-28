@@ -17,6 +17,7 @@ import '../../terminal/domain/key_encoder.dart';
 import '../../terminal/domain/mouse_encoder.dart';
 import '../../terminal/domain/terminal_text.dart';
 import '../../terminal/domain/word_separators.dart';
+import '../domain/prompt_tracker.dart';
 
 enum SessionStatus {
   disconnected,
@@ -48,7 +49,7 @@ class TerminalSession extends ChangeNotifier {
   TerminalSession({
     required this.id,
     required this.profile,
-    required this.label,
+    required this._label,
     required this._connector,
     required this._interactor,
     required this._reconnectPolicy,
@@ -77,11 +78,12 @@ class TerminalSession extends ChangeNotifier {
   static const _resizeDelay = Duration(milliseconds: 80);
   static const _maxReconnectDelay = Duration(seconds: 15);
 
+  /// Most commands are done before this, and need no comment.
+  static const _busyDelay = Duration(seconds: 1);
+
   final String id;
   final ConnectionProfile profile;
 
-  /// Name shown to the user, numbered when a server has several sessions.
-  final String label;
   final ShellConnector _connector;
   final ConnectionInteractor _interactor;
   final ReconnectPolicy Function() _reconnectPolicy;
@@ -95,7 +97,9 @@ class TerminalSession extends ChangeNotifier {
   final editor = CommandEditorController();
   final keyboard = KeyboardController();
   final _secrets = SessionSecrets();
+  final _prompt = PromptTracker();
 
+  String _label;
   SessionStatus _status = SessionStatus.disconnected;
   ConnectionFailure? _failure;
   InputMode _mode;
@@ -104,12 +108,19 @@ class TerminalSession extends ChangeNotifier {
   bool _isDisposed = false;
   bool _wasFullScreen = false;
   bool _isAtPasswordPrompt = false;
+  bool _isBusy = false;
+  bool _isOffline = false;
   int _reconnectAttempt = 0;
   DateTime? _disconnectedAt;
   ShellTransport? _transport;
   CancelSignal? _cancel;
   Timer? _resizeTimer;
+  Timer? _busyTimer;
+  Completer<void>? _retryNow;
 
+  /// Name shown to the user. Numbered at first when a server has several
+  /// sessions.
+  String get label => _label;
   SessionStatus get status => _status;
   ConnectionFailure? get failure => _failure;
   InputMode get mode => _mode;
@@ -128,6 +139,14 @@ class TerminalSession extends ChangeNotifier {
   /// program still waits for its answer after the terminal has changed size.
   bool get isAtPasswordPrompt => _isAtPasswordPrompt;
 
+  /// A guess that something the user ran has not finished, so that the next
+  /// command would go to it instead of to the shell.
+  bool get isBusy => _isBusy;
+
+  /// Whether the next attempt to reconnect waits for the phone to get a network.
+  bool get isWaitingForNetwork =>
+      _isOffline && _status == SessionStatus.reconnecting;
+
   /// The last line with content, for the session list.
   String get lastLine {
     final buffer = terminal.buffer;
@@ -136,6 +155,12 @@ class TerminalSession extends ChangeNotifier {
       if (text.isNotEmpty) return text;
     }
     return '';
+  }
+
+  set label(String value) {
+    if (_label == value) return;
+    _label = value;
+    notifyListeners();
   }
 
   set mode(InputMode value) {
@@ -174,6 +199,33 @@ class TerminalSession extends ChangeNotifier {
     }
     _setStatus(SessionStatus.disconnecting);
     await transport.close();
+  }
+
+  /// Tells the session that the phone got another network, or lost the one it
+  /// had.
+  void onNetworkChanged({required bool isAvailable}) {
+    _isOffline = !isAvailable;
+    if (isAvailable) {
+      recover();
+    } else if (_status == SessionStatus.reconnecting) {
+      notifyListeners();
+    }
+  }
+
+  /// Finds out at once whether the connection survived a new network or a phone
+  /// that has been asleep, and does not wait to restore one that was lost.
+  void recover() {
+    switch (_status) {
+      case SessionStatus.connected:
+        _transport?.checkAlive();
+      case SessionStatus.reconnecting when !_isOffline:
+        final retryNow = _retryNow;
+        if (retryNow != null && !retryNow.isCompleted) retryNow.complete();
+      case SessionStatus.disconnected
+          when (_failure?.isTransient ?? false) && _reconnectPolicy().isEnabled:
+        unawaited(_reconnect());
+      default:
+    }
   }
 
   /// Returns null on success.
@@ -216,6 +268,7 @@ class TerminalSession extends ChangeNotifier {
   void _attach(ShellTransport transport) {
     _transport = transport;
     _hasConnected = true;
+    _forgetPrompt();
     // The decoder keeps the start of a character that was split between
     // packets, and replaces bytes that are not UTF-8.
     final decoder = const Utf8Decoder(
@@ -231,10 +284,10 @@ class TerminalSession extends ChangeNotifier {
   void _onOutput(String text) {
     if (_isDisposed) return;
     terminal.write(text);
+    final line = terminal.buffer.textBeforeCursor;
+    _watchPrompt(line);
     final wasAtPasswordPrompt = _isAtPasswordPrompt;
-    _isAtPasswordPrompt = looksLikePasswordPrompt(
-      terminal.buffer.textBeforeCursor,
-    );
+    _isAtPasswordPrompt = looksLikePasswordPrompt(line);
     if (isFullScreenProgram == _wasFullScreen &&
         _isAtPasswordPrompt == wasAtPasswordPrompt) {
       return;
@@ -243,9 +296,33 @@ class TerminalSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _watchPrompt(String line) {
+    if (isFullScreenProgram || _prompt.isReady(line)) {
+      _busyTimer?.cancel();
+      _busyTimer = null;
+      _setBusy(false);
+    } else {
+      _busyTimer ??= Timer(_busyDelay, () => _setBusy(true));
+    }
+  }
+
+  void _setBusy(bool value) {
+    if (_isBusy == value) return;
+    _isBusy = value;
+    notifyListeners();
+  }
+
+  void _forgetPrompt() {
+    _prompt.reset();
+    _busyTimer?.cancel();
+    _busyTimer = null;
+    _isBusy = false;
+  }
+
   void _onEnd(ShellTransport transport, ShellEnd end) {
     if (_isDisposed || !identical(_transport, transport)) return;
     _transport = null;
+    _forgetPrompt();
     _disconnectedAt = DateTime.now();
     terminal.write(_resetModes);
     final wasRequested = _status == SessionStatus.disconnecting;
@@ -266,8 +343,11 @@ class TerminalSession extends ChangeNotifier {
         _reconnectAttempt = attempt;
         _setStatus(SessionStatus.reconnecting);
         final cancel = _cancel = CancelSignal();
+        final retryNow = _retryNow = Completer<void>();
         await Future.any([
-          Future<void>.delayed(_delayBefore(attempt)),
+          // Without a network an attempt can only fail.
+          if (!_isOffline) Future<void>.delayed(_delayBefore(attempt)),
+          retryNow.future,
           cancel.whenCancelled,
         ]);
         if (_isDisposed || cancel.isCancelled) return;
@@ -378,6 +458,9 @@ class TerminalSession extends ChangeNotifier {
     final command = editor.text.text;
     if (!isConnected || editor.isEmpty) return false;
     final mayBeSecret = isAtPasswordPrompt || looksLikeSecret(command);
+    if (!isAtPasswordPrompt && !isFullScreenProgram) {
+      _prompt.onRun(terminal.buffer.textBeforeCursor);
+    }
     _send(encodeCommand(command, bracketed: terminal.bracketedPasteMode));
     if (!_isPrivate && !mayBeSecret) onCommand?.call(this, command);
     editor.clear();
@@ -415,6 +498,7 @@ class TerminalSession extends ChangeNotifier {
     _isDisposed = true;
     _cancel?.cancel();
     _resizeTimer?.cancel();
+    _busyTimer?.cancel();
     unawaited(_transport?.close());
     _transport = null;
     _secrets.clear();

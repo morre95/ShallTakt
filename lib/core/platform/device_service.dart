@@ -3,8 +3,22 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Window flags and the foreground service that keeps sessions alive.
+/// Something that happened outside the app. The names are sent by Android.
+enum DeviceEvent {
+  /// The button in the notification.
+  disconnectRequested,
+
+  /// There is a network again, or another one than before.
+  networkAvailable,
+  networkLost,
+}
+
+/// Window flags, the foreground service that keeps sessions alive, and events
+/// from the phone.
 abstract interface class DeviceService {
+  /// Replaces the listener from an earlier call.
+  void listen(void Function(DeviceEvent event) onEvent);
+
   Future<void> setKeepScreenOn({required bool enabled});
 
   /// Hides the app from screenshots and the app switcher.
@@ -17,6 +31,7 @@ abstract interface class DeviceService {
     required String title,
     required String body,
     required String channelName,
+    required String disconnectLabel,
   });
 
   Future<void> stopSessionService();
@@ -27,6 +42,12 @@ class MethodChannelDeviceService implements DeviceService {
   const MethodChannelDeviceService();
 
   static const _channel = MethodChannel('app.shelltakt.mobile/device');
+
+  @override
+  void listen(void Function(DeviceEvent event) onEvent) =>
+      _channel.setMethodCallHandler(
+        (call) async => onEvent(DeviceEvent.values.byName(call.method)),
+      );
 
   @override
   Future<void> setKeepScreenOn({required bool enabled}) =>
@@ -46,10 +67,12 @@ class MethodChannelDeviceService implements DeviceService {
     required String title,
     required String body,
     required String channelName,
+    required String disconnectLabel,
   }) => _channel.invokeMethod('startSessionService', {
     'title': title,
     'body': body,
     'channelName': channelName,
+    'disconnectLabel': disconnectLabel,
   });
 
   @override
@@ -60,6 +83,9 @@ class MethodChannelDeviceService implements DeviceService {
 /// Used where the native side is not implemented yet (iOS).
 class UnsupportedDeviceService implements DeviceService {
   const UnsupportedDeviceService();
+
+  @override
+  void listen(void Function(DeviceEvent event) onEvent) {}
 
   @override
   Future<void> setKeepScreenOn({required bool enabled}) async {}
@@ -75,6 +101,7 @@ class UnsupportedDeviceService implements DeviceService {
     required String title,
     required String body,
     required String channelName,
+    required String disconnectLabel,
   }) async {}
 
   @override

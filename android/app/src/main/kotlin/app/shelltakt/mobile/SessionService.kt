@@ -24,6 +24,7 @@ class SessionService : Service() {
             title = intent?.getStringExtra(EXTRA_TITLE).orEmpty(),
             body = intent?.getStringExtra(EXTRA_BODY).orEmpty(),
             channelName = intent?.getStringExtra(EXTRA_CHANNEL_NAME).orEmpty(),
+            disconnectLabel = intent?.getStringExtra(EXTRA_DISCONNECT_LABEL).orEmpty(),
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
@@ -42,6 +43,7 @@ class SessionService : Service() {
         title: String,
         body: String,
         channelName: String,
+        disconnectLabel: String,
     ): Notification {
         val builder =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -57,21 +59,30 @@ class SessionService : Service() {
                 @Suppress("DEPRECATION")
                 Notification.Builder(this)
             }
-        val openApp = PendingIntent.getActivity(
-            this,
-            0,
-            Intent(this, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
         return builder
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
-            .setContentIntent(openApp)
+            .setContentIntent(openApp(action = null))
+            .addAction(
+                Notification.Action.Builder(
+                    null,
+                    disconnectLabel,
+                    openApp(MainActivity.ACTION_DISCONNECT),
+                ).build(),
+            )
             .setOngoing(true)
             .build()
     }
+
+    private fun openApp(action: String?): PendingIntent = PendingIntent.getActivity(
+        this,
+        0,
+        Intent(this, MainActivity::class.java)
+            .setAction(action)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_IMMUTABLE,
+    )
 
     companion object {
         private const val NOTIFICATION_ID = 1
@@ -79,13 +90,21 @@ class SessionService : Service() {
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_BODY = "body"
         private const val EXTRA_CHANNEL_NAME = "channelName"
+        private const val EXTRA_DISCONNECT_LABEL = "disconnectLabel"
 
         /** Starts the service, or updates the notification of a running one. */
-        fun start(context: Context, title: String, body: String, channelName: String) {
+        fun start(
+            context: Context,
+            title: String,
+            body: String,
+            channelName: String,
+            disconnectLabel: String,
+        ) {
             val intent = Intent(context, SessionService::class.java)
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_BODY, body)
                 .putExtra(EXTRA_CHANNEL_NAME, channelName)
+                .putExtra(EXTRA_DISCONNECT_LABEL, disconnectLabel)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {

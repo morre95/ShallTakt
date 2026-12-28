@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Notices when the phone changes network, to restore lost sessions. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- App lock. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- Only used when the user lets sessions continue in the background. -->

@@ -68,6 +68,10 @@ abstract interface class ShellTransport {
 
   void write(Uint8List data);
   void resize(int columns, int rows, int pixelWidth, int pixelHeight);
+
+  /// Asks the other side for a sign of life. Without an answer the shell ends
+  /// as [ShellEnd.lost].
+  void checkAlive();
   Future<void> close();
 }
 

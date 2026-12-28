@@ -526,6 +526,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get terminalWaitingForNetwork =>
+      'No network. Reconnects when it is back. Earlier commands are not run again.';
+
+  @override
   String get terminalMenuSnippets => 'Snippets';
 
   @override
@@ -656,6 +660,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get editorPasswordPrompt =>
       'This looks like a password prompt. The text is not saved in the history.';
+
+  @override
+  String get editorBusy =>
+      'The last command does not seem to have finished. What you run now may go to it.';
 
   @override
   String get editorDraftReplaceTitle => 'Replace the draft?';
@@ -955,6 +963,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sessionCloseBody =>
       'Programs running in the terminal are ended. Your other sessions are not affected.';
+
+  @override
+  String get sessionRenameTitle => 'Rename the session';
+
+  @override
+  String get sessionRenameBody =>
+      'The name lasts for as long as the session is open. The saved connection does not change.';
 
   @override
   String get sessionCloseDontAsk => 'Don’t ask again';
@@ -1541,6 +1556,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationChannel => 'Open sessions';
 
   @override
+  String notificationDisconnect(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Disconnect all',
+      one: 'Disconnect',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String disconnectAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Disconnect $count sessions?',
+      one: 'Disconnect the session?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get disconnectAllBody =>
+      'Programs running in the terminal are ended. What the terminal shows can still be read.';
+
+  @override
   String get selectionStart => 'Select output';
 
   @override
@@ -1593,4 +1634,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formUnsavedKeep => 'Keep editing';
+
+  @override
+  String get actionRename => 'Rename';
 }

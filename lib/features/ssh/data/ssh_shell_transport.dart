@@ -17,6 +17,9 @@ class SshShellTransport implements ShellTransport {
     if (keepAlive > Duration.zero) _startKeepAlive(keepAlive);
   }
 
+  /// Long enough for a phone that has just woken up to get its network back.
+  static const _checkTimeout = Duration(seconds: 10);
+
   final SSHClient _client;
   final SSHSocket _socket;
   final SSHSession _session;
@@ -41,6 +44,9 @@ class SshShellTransport implements ShellTransport {
       _session.resizeTerminal(columns, rows, pixelWidth, pixelHeight);
     }
   }
+
+  @override
+  void checkAlive() => unawaited(_ping(_checkTimeout));
 
   @override
   Future<void> close() async {
@@ -76,14 +82,16 @@ class SshShellTransport implements ShellTransport {
 
   /// A connection that a phone lost by changing network looks open until
   /// something is sent. An unanswered ping ends it.
-  void _startKeepAlive(Duration interval) {
-    _keepAliveTimer = Timer.periodic(interval, (_) async {
-      try {
-        await _client.ping().timeout(interval);
-      } catch (_) {
-        _finish(ShellEnd.lost);
-      }
-    });
+  void _startKeepAlive(Duration interval) =>
+      _keepAliveTimer = Timer.periodic(interval, (_) => _ping(interval));
+
+  Future<void> _ping(Duration timeout) async {
+    if (_done.isCompleted) return;
+    try {
+      await _client.ping().timeout(timeout);
+    } catch (_) {
+      _finish(ShellEnd.lost);
+    }
   }
 
   void _finish(ShellEnd end) {

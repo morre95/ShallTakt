@@ -117,10 +117,12 @@ class TerminalNotice extends StatelessWidget {
         return InlineBanner(
           tone: Tone.warning,
           leading: PulseIndicator(state: session.status.pulse),
-          message: l10n.terminalReconnecting(
-            session.reconnectAttempt,
-            maxAttempts,
-          ),
+          message: session.isWaitingForNetwork
+              ? l10n.terminalWaitingForNetwork
+              : l10n.terminalReconnecting(
+                  session.reconnectAttempt,
+                  maxAttempts,
+                ),
         );
       case SessionStatus.disconnected || SessionStatus.failed:
         final failure = session.failure;
@@ -138,9 +140,10 @@ class TerminalNotice extends StatelessWidget {
         if (session.isFullScreenProgram) {
           return InlineBanner(message: l10n.editorAppRunning);
         }
-        return session.isAtPasswordPrompt
-            ? InlineBanner(message: l10n.editorPasswordPrompt)
-            : null;
+        if (session.isAtPasswordPrompt) {
+          return InlineBanner(message: l10n.editorPasswordPrompt);
+        }
+        return session.isBusy ? InlineBanner(message: l10n.editorBusy) : null;
       default:
         return null;
     }

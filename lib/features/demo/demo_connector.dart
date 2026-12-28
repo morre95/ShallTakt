@@ -56,6 +56,10 @@ class DemoTransport implements ShellTransport {
     if (!_done.isCompleted) _shell.resize(columns, rows);
   }
 
+  /// There is no connection that could have gone away.
+  @override
+  void checkAlive() {}
+
   @override
   Future<void> close() async => _finish(ShellEnd.exited);
 

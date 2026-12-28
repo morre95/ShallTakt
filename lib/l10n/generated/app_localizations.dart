@@ -992,6 +992,12 @@ abstract class AppLocalizations {
   /// **'Reconnecting, attempt {attempt} of {max}. Earlier commands are not run again.'**
   String terminalReconnecting(int attempt, int max);
 
+  /// No description provided for @terminalWaitingForNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No network. Reconnects when it is back. Earlier commands are not run again.'**
+  String get terminalWaitingForNetwork;
+
   /// No description provided for @terminalMenuSnippets.
   ///
   /// In en, this message translates to:
@@ -1219,6 +1225,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This looks like a password prompt. The text is not saved in the history.'**
   String get editorPasswordPrompt;
+
+  /// No description provided for @editorBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The last command does not seem to have finished. What you run now may go to it.'**
+  String get editorBusy;
 
   /// No description provided for @editorDraftReplaceTitle.
   ///
@@ -1723,6 +1735,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Programs running in the terminal are ended. Your other sessions are not affected.'**
   String get sessionCloseBody;
+
+  /// No description provided for @sessionRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the session'**
+  String get sessionRenameTitle;
+
+  /// No description provided for @sessionRenameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The name lasts for as long as the session is open. The saved connection does not change.'**
+  String get sessionRenameBody;
 
   /// No description provided for @sessionCloseDontAsk.
   ///
@@ -2756,6 +2780,24 @@ abstract class AppLocalizations {
   /// **'Open sessions'**
   String get notificationChannel;
 
+  /// No description provided for @notificationDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Disconnect} other{Disconnect all}}'**
+  String notificationDisconnect(int count);
+
+  /// No description provided for @disconnectAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Disconnect the session?} other{Disconnect {count} sessions?}}'**
+  String disconnectAllTitle(int count);
+
+  /// No description provided for @disconnectAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs running in the terminal are ended. What the terminal shows can still be read.'**
+  String get disconnectAllBody;
+
   /// No description provided for @selectionStart.
   ///
   /// In en, this message translates to:
@@ -2833,6 +2875,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep editing'**
   String get formUnsavedKeep;
+
+  /// No description provided for @actionRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get actionRename;
 }
 
 class _AppLocalizationsDelegate

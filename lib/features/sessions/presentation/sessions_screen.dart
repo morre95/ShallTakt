@@ -14,6 +14,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../application/session_manager.dart';
 import '../application/terminal_session.dart';
 import 'close_session.dart';
+import 'rename_session.dart';
 import 'session_labels.dart';
 
 /// Every open session. Figma: 37 Active sessions.
@@ -103,6 +104,11 @@ class SessionCard extends ConsumerWidget {
                     ),
                   ],
                 ),
+              ),
+              ShellTaktIconButton(
+                icon: Icons.edit_rounded,
+                label: l10n.actionRename,
+                onPressed: () => renameSession(context, session),
               ),
               ShellTaktIconButton(
                 icon: Icons.close_rounded,

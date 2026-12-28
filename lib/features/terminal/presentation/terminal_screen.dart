@@ -15,6 +15,7 @@ import '../../keyboard/presentation/keyboard_toolbar.dart';
 import '../../sessions/application/session_manager.dart';
 import '../../sessions/application/terminal_session.dart';
 import '../../sessions/presentation/close_session.dart';
+import '../../sessions/presentation/rename_session.dart';
 import '../../sessions/presentation/session_switcher.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
@@ -363,6 +364,8 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
         showFontSizeSheet(context);
       case TerminalMenuItem.clear:
         _session.clearBuffer();
+      case TerminalMenuItem.rename:
+        renameSession(context, _session);
       case TerminalMenuItem.reconnect:
         _session.connect();
       case TerminalMenuItem.disconnect:

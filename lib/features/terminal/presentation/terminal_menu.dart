@@ -10,6 +10,7 @@ enum TerminalMenuItem {
   fullscreen(Icons.fullscreen_rounded),
   fontSize(Icons.format_size_rounded),
   clear(Icons.cleaning_services_rounded),
+  rename(Icons.edit_rounded),
   reconnect(Icons.refresh_rounded),
   disconnect(Icons.link_off_rounded),
   close(Icons.close_rounded);
@@ -68,6 +69,7 @@ class TerminalMenu extends StatelessWidget {
             : l10n.terminalMenuFullscreen,
       TerminalMenuItem.fontSize => l10n.terminalMenuFont,
       TerminalMenuItem.clear => l10n.terminalMenuClear,
+      TerminalMenuItem.rename => l10n.actionRename,
       TerminalMenuItem.reconnect => l10n.terminalReconnect,
       TerminalMenuItem.disconnect => l10n.terminalMenuDisconnect,
       TerminalMenuItem.close => l10n.terminalMenuCloseSession,

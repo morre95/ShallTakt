@@ -308,6 +308,7 @@
       }
     }
   },
+  "terminalWaitingForNetwork": "No network. Reconnects when it is back. Earlier commands are not run again.",
   "terminalMenuSnippets": "Snippets",
   "terminalMenuHistory": "Command history",
   "terminalMenuPrivate": "Private session",
@@ -363,6 +364,7 @@
   },
   "editorAppRunning": "A program is using the whole screen. The command goes to that program, not to the shell.",
   "editorPasswordPrompt": "This looks like a password prompt. The text is not saved in the history.",
+  "editorBusy": "The last command does not seem to have finished. What you run now may go to it.",
   "editorDraftReplaceTitle": "Replace the draft?",
   "editorDraftReplaceBody": "The editor already contains text.",
   "editorDraftReplace": "Replace",
@@ -527,6 +529,8 @@
     }
   },
   "sessionCloseBody": "Programs running in the terminal are ended. Your other sessions are not affected.",
+  "sessionRenameTitle": "Rename the session",
+  "sessionRenameBody": "The name lasts for as long as the session is open. The saved connection does not change.",
   "sessionCloseDontAsk": "Don’t ask again",
   "sessionCloseConfirm": "Close session",
   "sessionNoOutput": "No output yet",
@@ -819,6 +823,23 @@
   },
   "notificationBody": "Tap to return to the terminal",
   "notificationChannel": "Open sessions",
+  "notificationDisconnect": "{count, plural, =1{Disconnect} other{Disconnect all}}",
+  "@notificationDisconnect": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disconnectAllTitle": "{count, plural, =1{Disconnect the session?} other{Disconnect {count} sessions?}}",
+  "@disconnectAllTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disconnectAllBody": "Programs running in the terminal are ended. What the terminal shows can still be read.",
   "selectionStart": "Select output",
   "keyWithControl": "Control {letter}",
   "@keyWithControl": {
@@ -859,5 +880,6 @@
   "formUnsavedTitle": "Discard the changes?",
   "formUnsavedBody": "What you have changed is not saved.",
   "formUnsavedDiscard": "Discard",
-  "formUnsavedKeep": "Keep editing"
+  "formUnsavedKeep": "Keep editing",
+  "actionRename": "Rename"
 }

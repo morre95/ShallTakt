@@ -16,6 +16,7 @@ class FakeTransport implements ShellTransport {
   final _done = Completer<ShellEnd>();
   final _input = <int>[];
   final sizes = <(int columns, int rows)>[];
+  int aliveChecks = 0;
   bool isClosed = false;
 
   /// Everything the app has sent.
@@ -44,6 +45,9 @@ class FakeTransport implements ShellTransport {
   @override
   void resize(int columns, int rows, int pixelWidth, int pixelHeight) =>
       sizes.add((columns, rows));
+
+  @override
+  void checkAlive() => aliveChecks++;
 
   @override
   Future<void> close() async {
@@ -165,9 +169,14 @@ class FakeAuthenticator implements Authenticator {
 }
 
 class FakeDeviceService implements DeviceService {
+  late void Function(DeviceEvent event) emit;
   bool isScreenKeptOn = false;
   bool isSecure = false;
   String? notificationTitle;
+  String? disconnectLabel;
+
+  @override
+  void listen(void Function(DeviceEvent event) onEvent) => emit = onEvent;
 
   @override
   Future<void> setKeepScreenOn({required bool enabled}) async =>
@@ -185,7 +194,11 @@ class FakeDeviceService implements DeviceService {
     required String title,
     required String body,
     required String channelName,
-  }) async => notificationTitle = title;
+    required String disconnectLabel,
+  }) async {
+    notificationTitle = title;
+    this.disconnectLabel = disconnectLabel;
+  }
 
   @override
   Future<void> stopSessionService() async => notificationTitle = null;
