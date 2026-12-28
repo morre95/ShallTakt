@@ -13,6 +13,7 @@ import 'package:shelltakt/features/terminal/presentation/terminal_viewport.dart'
 import '../support/app.dart';
 import '../support/builders.dart';
 import '../support/fakes.dart';
+import '../support/system_keyboard.dart';
 
 void main() {
   late FakeConnector connector;
@@ -168,11 +169,15 @@ void main() {
   });
 
   group('direct mode', () {
-    Future<TestApp> openDirect(WidgetTester tester) async {
+    Future<TestApp> openDirect(
+      WidgetTester tester, {
+      TerminalSettings terminal = const TerminalSettings(),
+    }) async {
       const defaults = AppSettings();
       final app = await openTerminal(
         tester,
         settings: defaults.copyWith(
+          terminal: terminal,
           keyboard: defaults.keyboard.copyWith(defaultMode: InputMode.direct),
         ),
       );
@@ -180,54 +185,118 @@ void main() {
       return app;
     }
 
-    /// What the system keyboard reports after [text] was typed.
-    void typeOnKeyboard(WidgetTester tester, String text) =>
-        tester.testTextInput.updateEditingValue(
-          TextEditingValue(
-            text: '    $text',
-            selection: TextSelection.collapsed(offset: 4 + text.length),
-          ),
-        );
-
     testWidgets('sends every key at once', (tester) async {
       await openDirect(tester);
-      typeOnKeyboard(tester, 'l');
-      typeOnKeyboard(tester, 'å');
+      SystemKeyboard(tester)
+        ..insert('l')
+        ..insert('å');
       expect(connector.last.sent, 'lå');
+    });
+
+    testWidgets('sends each key once when they come fast', (tester) async {
+      await openDirect(tester);
+      SystemKeyboard(tester, receivesResets: false)
+        ..insert('r')
+        ..insert('m')
+        ..delete()
+        ..insert('\n');
+      expect(connector.last.sent, 'rm\x7f\r');
     });
 
     testWidgets('sends backspace and Enter', (tester) async {
       await openDirect(tester);
-      tester.testTextInput.updateEditingValue(
-        const TextEditingValue(
-          text: '   ',
-          selection: TextSelection.collapsed(offset: 3),
-        ),
-      );
-      typeOnKeyboard(tester, '\n');
+      SystemKeyboard(tester)
+        ..delete()
+        ..insert('\n');
       expect(connector.last.sent, '\x7f\r');
+    });
+
+    testWidgets('always has something to delete', (tester) async {
+      await openDirect(tester);
+      final keyboard = SystemKeyboard(tester);
+      for (var i = 0; i < 10; i++) {
+        keyboard.delete();
+      }
+      expect(connector.last.sent, '\x7f' * 10);
     });
 
     testWidgets('waits for composed text', (tester) async {
       await openDirect(tester);
-      tester.testTextInput.updateEditingValue(
-        const TextEditingValue(
-          text: '    に',
-          selection: TextSelection.collapsed(offset: 5),
-          composing: TextRange(start: 4, end: 5),
-        ),
-      );
+      final keyboard = SystemKeyboard(tester)..compose('に');
       expect(connector.last.sent, isEmpty);
-      typeOnKeyboard(tester, '日');
+      keyboard.insert('日');
       expect(connector.last.sent, '日');
+    });
+
+    testWidgets('sends a composed word when it is finished', (tester) async {
+      await openDirect(tester);
+      SystemKeyboard(tester)
+        ..compose('l')
+        ..compose('ls')
+        ..finishComposing()
+        ..insert(' ');
+      expect(connector.last.sent, 'ls ');
+    });
+
+    testWidgets('keeps a composed letter that crosses a reset', (tester) async {
+      await openDirect(tester);
+      final keyboard = SystemKeyboard(tester, receivesResets: false)
+        ..insert('a')
+        ..compose('b');
+      keyboard
+        ..receiveReset()
+        ..insert('c');
+      expect(connector.last.sent, 'abc');
     });
 
     testWidgets('an armed Ctrl applies to the system keyboard', (tester) async {
       final app = await openDirect(tester);
       await app.tap(key('Ctrl'));
-      typeOnKeyboard(tester, 'r');
-      typeOnKeyboard(tester, 'r');
+      SystemKeyboard(tester)
+        ..insert('r')
+        ..insert('r');
       expect(connector.last.sent, '\x12r');
+    });
+
+    testWidgets('never runs what the keyboard pastes', (tester) async {
+      final app = await openDirect(tester);
+      final keyboard = SystemKeyboard(tester)..insert('cd /tmp\nrm -r x\n');
+      await app.settle();
+      expect(connector.last.sent, isEmpty);
+      expect(find.text(app.l10n.pasteReviewTitle), findsOneWidget);
+
+      await app.tapText(app.l10n.actionCancel);
+      expect(connector.last.sent, isEmpty);
+      keyboard.insert('l');
+      expect(connector.last.sent, 'l');
+    });
+
+    testWidgets('reviews a paste that replaces composed text', (tester) async {
+      final app = await openDirect(tester);
+      SystemKeyboard(tester)
+        ..compose('l')
+        ..insert('reboot\n');
+      await app.settle();
+      expect(connector.last.sent, isEmpty);
+      expect(find.text(app.l10n.pasteReviewTitle), findsOneWidget);
+    });
+
+    testWidgets('sends one clean line from the keyboard', (tester) async {
+      await openDirect(tester);
+      SystemKeyboard(tester).insert('git status');
+      expect(connector.last.sent, 'git status');
+    });
+
+    testWidgets('shows every line when the user wants to', (tester) async {
+      const defaults = AppSettings();
+      final app = await openDirect(
+        tester,
+        terminal: defaults.terminal.copyWith(pasteReview: PasteReview.always),
+      );
+      SystemKeyboard(tester).insert('git status');
+      await app.settle();
+      expect(connector.last.sent, isEmpty);
+      expect(find.text(app.l10n.pasteReviewTitle), findsOneWidget);
     });
 
     testWidgets('a hardware keyboard works', (tester) async {

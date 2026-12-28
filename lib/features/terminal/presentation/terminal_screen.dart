@@ -237,6 +237,7 @@ class _TerminalViewState extends ConsumerState<_TerminalView> {
     onInput: _interaction.scrollToBottom,
     onCopy: () => copySelection(context, _interaction),
     onPaste: () => _actions.paste(context),
+    onTextBlock: (text) => _actions.pasteDirectly(context, text),
     child: TerminalViewport(
       interaction: _interaction,
       isInputActive: !_isEditing && _directFocus.hasFocus,

@@ -122,14 +122,14 @@ class TerminalActions {
     } else if (_isEditing) {
       session.editor.insert(stripControlCharacters(text));
     } else {
-      await _pasteDirectly(context, PasteAnalysis.of(text));
+      await pasteDirectly(context, text);
     }
   }
 
-  Future<void> _pasteDirectly(
-    BuildContext context,
-    PasteAnalysis analysis,
-  ) async {
+  /// Sends [text] to the shell, after a review when it could run something or
+  /// when the user wants to see every paste.
+  Future<void> pasteDirectly(BuildContext context, String text) async {
+    final analysis = PasteAnalysis.of(text);
     final review = _ref.read(settingsProvider).terminal.pasteReview;
     if (!analysis.needsReview && review != PasteReview.always) {
       session.paste(analysis.text);

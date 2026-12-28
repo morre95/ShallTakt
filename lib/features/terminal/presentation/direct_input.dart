@@ -5,12 +5,15 @@ import '../../../core/storage/tables.dart';
 import '../../keyboard/domain/toolbar_key.dart';
 import '../../sessions/application/terminal_session.dart';
 import '../domain/key_encoder.dart';
+import '../domain/terminal_text.dart';
 
 /// Sends what is typed on the system keyboard or a hardware keyboard straight
 /// to the shell, key by key.
 ///
-/// The system keyboard edits a hidden line that always holds [_sentinel].
-/// Whatever is added to it was typed; whatever is missing was deleted.
+/// The system keyboard edits a hidden line that starts as [_sentinel]. Whatever
+/// is added to it was typed; whatever is missing was deleted. The line is reset
+/// after every change, so that there is always something to delete and nothing
+/// that was typed stays in it.
 class DirectInput extends StatefulWidget {
   const DirectInput({
     required this.session,
@@ -19,6 +22,7 @@ class DirectInput extends StatefulWidget {
     required this.onInput,
     required this.onCopy,
     required this.onPaste,
+    required this.onTextBlock,
     required this.child,
     super.key,
   });
@@ -35,13 +39,19 @@ class DirectInput extends StatefulWidget {
   /// Ctrl+Shift+C and Ctrl+Shift+V.
   final VoidCallback onCopy;
   final VoidCallback onPaste;
+
+  /// Several characters that came at once. The keyboard does not say where they
+  /// are from, and it may be its own clipboard.
+  final ValueChanged<String> onTextBlock;
   final Widget child;
 
   @override
   State<DirectInput> createState() => _DirectInputState();
 }
 
-class _DirectInputState extends State<DirectInput> with TextInputClient {
+class _DirectInputState extends State<DirectInput>
+    with TextInputClient
+    implements DeltaTextInputClient {
   static const _sentinel = '    ';
   static const _emptyLine = TextEditingValue(
     text: _sentinel,
@@ -49,7 +59,12 @@ class _DirectInputState extends State<DirectInput> with TextInputClient {
   );
 
   TextInputConnection? _connection;
+
+  /// The hidden line as the keyboard sees it.
   TextEditingValue _value = _emptyLine;
+
+  /// The part of the line that has been dealt with. The rest is composed text.
+  String _handled = _sentinel;
 
   @override
   void initState() {
@@ -86,6 +101,7 @@ class _DirectInputState extends State<DirectInput> with TextInputClient {
   void _openConnection() {
     if (_connection?.attached ?? false) return;
     _value = _emptyLine;
+    _handled = _sentinel;
     _connection =
         TextInput.attach(
             this,
@@ -93,6 +109,7 @@ class _DirectInputState extends State<DirectInput> with TextInputClient {
               viewId: View.of(context).viewId,
               inputType: TextInputType.multiline,
               inputAction: TextInputAction.newline,
+              enableDeltaModel: true,
               // Together these ask Android for a keyboard without a dictionary, so
               // every key arrives at once and nothing is learned from it.
               autocorrect: false,
@@ -115,31 +132,71 @@ class _DirectInputState extends State<DirectInput> with TextInputClient {
   @override
   AutofillScope? get currentAutofillScope => null;
 
+  /// Not used by the platform when it sends deltas.
   @override
-  void updateEditingValue(TextEditingValue value) {
-    _value = value;
-    if (value.isComposingRangeValid && !value.composing.isCollapsed) {
-      widget.composing.value = value.composing.textInside(value.text);
-      return;
-    }
-    widget.composing.value = '';
-    if (value.text == _sentinel) return;
+  void updateEditingValue(TextEditingValue value) {}
 
-    final kept = _commonPrefixLength(value.text, _sentinel);
-    for (var i = kept; i < _sentinel.length; i++) {
-      widget.session.pressSpecial(SpecialKey.backspace);
+  @override
+  void updateEditingValueWithDeltas(List<TextEditingDelta> deltas) {
+    // Android reports the end of a composition as a change without deltas.
+    if (deltas.isEmpty) _commit();
+    for (final delta in deltas) {
+      if (delta.oldText != _value.text) _startFrom(delta.oldText);
+      final wasComposing = _isComposing;
+      _value = delta.apply(_value);
+      if (!_isComposing) _commit(wasComposed: wasComposing);
     }
-    _type(value.text.substring(kept));
-    widget.onInput();
-    _value = _emptyLine;
-    _connection?.setEditingState(_emptyLine);
+    widget.composing.value = _isComposing
+        ? _value.composing.textInside(_value.text)
+        : '';
+    if (!_isComposing) _resetLine();
   }
 
-  void _type(String text) {
-    for (final (index, line) in text.split('\n').indexed) {
-      if (index > 0) widget.session.pressSpecial(SpecialKey.enter);
-      widget.session.typeText(line);
+  bool get _isComposing =>
+      _value.isComposingRangeValid && !_value.composing.isCollapsed;
+
+  /// The keyboard changed a line from before or after the last reset, because
+  /// keys and resets cross each other on the way. What that line held has
+  /// already been dealt with, except for text that was still being composed.
+  void _startFrom(String line) {
+    _commit();
+    _value = TextEditingValue(text: line);
+    _handled = line;
+  }
+
+  /// Sends the difference between what was dealt with and what the line holds.
+  void _commit({bool wasComposed = true}) {
+    final line = _value.text;
+    _value = _value.copyWith(composing: TextRange.empty);
+    if (line == _handled) return;
+    final kept = _commonPrefixLength(line, _handled);
+    final deleted = _handled.substring(kept).characters.length;
+    _handled = line;
+    for (var i = 0; i < deleted; i++) {
+      widget.session.pressSpecial(SpecialKey.backspace);
     }
+    _insert(line.substring(kept), wasComposed: wasComposed);
+    widget.onInput();
+  }
+
+  void _insert(String text, {required bool wasComposed}) {
+    final isBlock = text.characters.length > 1;
+    if (isBlock && (!wasComposed || PasteAnalysis.of(text).needsReview)) {
+      widget.onTextBlock(text);
+    } else if (normalizeLineBreaks(text) == '\n') {
+      widget.session.pressSpecial(SpecialKey.enter);
+    } else {
+      widget.session.typeText(text);
+    }
+  }
+
+  void _resetLine() {
+    if (_value.text == _sentinel && _value.selection == _emptyLine.selection) {
+      return;
+    }
+    _value = _emptyLine;
+    _handled = _sentinel;
+    _connection?.setEditingState(_emptyLine);
   }
 
   static int _commonPrefixLength(String a, String b) {
