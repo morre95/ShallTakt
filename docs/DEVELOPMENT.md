@@ -11,6 +11,18 @@ flutter pub get
 flutter run
 ```
 
+A Flutter newer than 3.44.1 changes `pubspec.lock`, `analysis_options.yaml` and the
+generated texts. To use the version of the project next to another one, install
+[FVM](https://fvm.app). It reads `.fvmrc`:
+
+```bash
+fvm install
+fvm flutter run
+```
+
+Then write `fvm` in front of `flutter` and `dart` below, and `fvm exec` in front of the
+scripts, such as `fvm exec tool/ssh_check.sh`.
+
 The scripts need two Python packages. Git ignores the folder they end up in:
 
 ```bash
@@ -41,8 +53,8 @@ for `main`: formatting, analysis, tests, SSH, skills and links in one job, and a
 debug APK in another. It has no secrets, publishes nothing and can only read the
 repository.
 
-- The Flutter version is written in `.github/actions/flutter/action.yml`. Raise
-  it there when you raise it on your computer.
+- The Flutter version is written in `.github/actions/flutter/action.yml` and in
+  `.fvmrc`. Raise both together.
 - Actions are pinned to a commit. To upgrade one, read what has changed, and
   replace both the commit and the version in the comment.
 
