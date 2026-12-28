@@ -72,6 +72,7 @@ while printf 'check$ ' && IFS= read -r line; do
     long) seq 1 5000 ;;
     'echo '*) printf '%s\n' "${line#echo }" ;;
     fail) exit 3 ;;
+    drop) kill "$PPID" ;;
     exit) exit 0 ;;
     *) echo "unknown: $line" ;;
   esac

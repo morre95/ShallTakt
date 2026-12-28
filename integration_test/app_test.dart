@@ -24,14 +24,7 @@ void main() {
 
     // Editor mode: nothing runs until Run is pressed.
     await app.tap(find.byType(EditorField));
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(EditorField),
-        matching: find.byType(EditableText),
-      ),
-      'echo räksmörgås',
-    );
-    await tester.pump(const Duration(milliseconds: 500));
+    await app.write('echo räksmörgås');
     expect(app.terminalText, isNot(contains('räksmörgås')));
     await app.tap(find.text(app.l10n.editorRun));
     await app.waitForOutput('\nräksmörgås');
@@ -53,6 +46,37 @@ void main() {
     await app.waitFor(find.byType(KeyboardToolbar));
     expect(app.session, same(session));
     session.disconnect();
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('sessions keep their own drafts while the app is hidden', (
+    tester,
+  ) async {
+    final app = await DeviceApp.start(tester);
+    await app.tap(find.text(app.l10n.connectionsDemo));
+    await app.waitForOutput('demo@shelltakt');
+    final first = app.session;
+    await app.write('echo first');
+
+    await app.tap(find.byIcon(Icons.layers_rounded));
+    await app.tap(find.text(app.l10n.sessionsNewOn(first.profile.name)));
+    await app.waitUntil(() => app.session.isConnected, 'the second session');
+    final second = app.session;
+    expect(second, isNot(same(first)));
+    expect(second.editor.text.text, isEmpty);
+    await app.write('echo second');
+
+    await app.hideAndShow();
+    expect([first.isConnected, second.isConnected], [true, true]);
+    expect(second.editor.text.text, 'echo second');
+
+    await app.tap(find.byIcon(Icons.layers_rounded));
+    await app.tap(find.text(first.label));
+    await app.tap(find.text(app.l10n.editorRun));
+    await app.waitForOutput('\nfirst');
+    expect(second.terminal.buffer.getText(), isNot(contains('second')));
+    first.disconnect();
+    second.disconnect();
     await tester.pump(const Duration(seconds: 1));
   });
 

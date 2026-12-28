@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shelltakt/features/editor/presentation/editor_field.dart';
 import 'package:shelltakt/features/sessions/application/session_manager.dart';
 import 'package:shelltakt/features/sessions/application/terminal_session.dart';
 import 'package:shelltakt/l10n/generated/app_localizations.dart';
@@ -45,6 +46,38 @@ class DeviceApp {
 
   Future<void> waitForOutput(String text) =>
       waitUntil(() => terminalText.contains(text), 'the output "$text"');
+
+  /// Writes [command] in the editor. Does not run it.
+  Future<void> write(String command) async {
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(EditorField),
+        matching: find.byType(EditableText),
+      ),
+      command,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  Future<void> run(String command) async {
+    await write(command);
+    await tap(find.text(l10n.editorRun));
+  }
+
+  /// Tells the app that it was covered and then shown again.
+  Future<void> hideAndShow() async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump(const Duration(milliseconds: 350));
+  }
 
   Future<void> tap(Finder finder) async {
     await waitFor(finder);
