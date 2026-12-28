@@ -471,9 +471,12 @@ class TerminalSession extends ChangeNotifier {
   }
 
   /// Whether the running program scrolls its own contents, so a swipe belongs
-  /// to it instead of to the scrollback.
+  /// to it instead of to the scrollback. A program that has not asked for the
+  /// mouse gets arrow keys, and only in direct mode: in tmux they reach the
+  /// shell, which puts an old command on its line.
   bool get wantsScrollEvents =>
-      terminal.mouseMode.reportScroll || isFullScreenProgram;
+      terminal.mouseMode.reportScroll ||
+      (isFullScreenProgram && _mode == InputMode.direct);
 
   /// One step of scrolling in the running program.
   void scrollProgram({required bool up, required CellOffset cell}) {

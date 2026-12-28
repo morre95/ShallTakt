@@ -376,6 +376,32 @@ void main() {
       expect(find.text(app.l10n.editorAppRunning), findsOneWidget);
     });
 
+    for (final (direction, offset) in [
+      ('up', const Offset(0, -120)),
+      ('down', const Offset(0, 120)),
+      ('left and a little down', const Offset(-200, 40)),
+    ]) {
+      testWidgets('a swipe $direction sends nothing to a program', (
+        tester,
+      ) async {
+        final app = await openTerminal(tester);
+        await receive(app, '\x1b[?1049h');
+        await tester.drag(find.byType(TerminalViewport), offset);
+        await app.settle();
+        expect(connector.last.sent, isEmpty);
+      });
+    }
+
+    testWidgets('a swipe scrolls a program that supports a mouse', (
+      tester,
+    ) async {
+      final app = await openTerminal(tester);
+      await receive(app, '\x1b[?1049h\x1b[?1000h\x1b[?1006h');
+      await tester.drag(find.byType(TerminalViewport), const Offset(0, 120));
+      await app.settle();
+      expect(connector.last.sent, startsWith('\x1b[<64;'));
+    });
+
     testWidgets('grows to five lines and then scrolls', (tester) async {
       final app = await openTerminal(tester, settings: const AppSettings());
       double height() => tester.getSize(editor()).height;
@@ -406,6 +432,17 @@ void main() {
       await app.tap(find.byType(TerminalViewport));
       return app;
     }
+
+    testWidgets('a swipe scrolls a program with the arrow keys', (
+      tester,
+    ) async {
+      final app = await openDirect(tester);
+      await receive(app, '\x1b[?1049h');
+      connector.last.clearSent();
+      await tester.drag(find.byType(TerminalViewport), const Offset(0, 120));
+      await app.settle();
+      expect(connector.last.sent, startsWith('\x1b[A'));
+    });
 
     testWidgets('sends every key at once', (tester) async {
       await openDirect(tester);
