@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shelltakt/design_system/components/dialogs.dart';
 import 'package:shelltakt/features/sessions/application/session_manager.dart';
 import 'package:shelltakt/features/ssh/domain/connection_interactor.dart';
 
@@ -11,9 +12,10 @@ void main() {
   /// answer, or null when the user backs out.
   Future<(TestApp, List<T?>)> ask<T>(
     WidgetTester tester,
-    Future<T?> Function(ConnectionInteractor interactor) question,
-  ) async {
-    final app = await TestApp.start(tester);
+    Future<T?> Function(ConnectionInteractor interactor) question, {
+    Size size = mediumPhone,
+  }) async {
+    final app = await TestApp.start(tester, size: size);
     final answers = <T?>[];
     question(
       app.container.read(connectionInteractorProvider),
@@ -25,6 +27,28 @@ void main() {
   Finder fields() => find.byType(EditableText);
   bool isObscured(WidgetTester tester, Finder field) =>
       tester.widget<EditableText>(field).obscureText;
+
+  testWidgets('the field stays in view above the keyboard in landscape', (
+    tester,
+  ) async {
+    final (app, _) = await ask(
+      tester,
+      (i) => i.requestPassword(buildProfile(), isRetry: false),
+      size: landscapePhone,
+    );
+    const keyboard = 264.0;
+    await app.showKeyboard(height: keyboard);
+    final dialog = tester.getRect(
+      find.descendant(
+        of: find.byType(ShellTaktDialog),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    final field = tester.getRect(fields().last);
+    expect(dialog.bottom, lessThanOrEqualTo(landscapePhone.height - keyboard));
+    expect(field.top, greaterThanOrEqualTo(dialog.top));
+    expect(field.bottom, lessThanOrEqualTo(dialog.bottom));
+  });
 
   group('the password', () {
     Future<(TestApp, List<SecretAnswer?>)> askPassword(

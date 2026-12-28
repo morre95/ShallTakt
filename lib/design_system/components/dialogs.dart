@@ -31,7 +31,14 @@ class ShellTaktDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = tone.of(context);
     return Dialog(
-      insetPadding: const EdgeInsets.all(AppSpacing.s24),
+      // Every bit of height counts in landscape with the keyboard open.
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s24,
+        vertical: AppSpacing.s8,
+      ),
+      // Follows the keyboard's own movement. An animation on top of it is still
+      // running when Flutter scrolls the focused field into view.
+      insetAnimationDuration: Duration.zero,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSizes.maxDialogWidth),
         child: SingleChildScrollView(
